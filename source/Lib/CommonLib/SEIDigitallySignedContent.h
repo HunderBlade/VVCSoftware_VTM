@@ -210,23 +210,24 @@ private:
   std::vector<std::vector<bool>> m_refSubstreamFlag;
   bool m_implicitAssociationModeFlag = false;
   bool m_seiSigningFlag = false;
+  bool m_signedContentStartFlag = false;
 
 public:
   bool getDscAssociationModeFlag(){return m_implicitAssociationModeFlag;}
   bool getSeiSigningFlag(){return m_seiSigningFlag;}
-  void initDscSubstreamManager (int numSubstreams, int hashMethodType, const std::string &certUri, bool hasContentUuid, std::array<uint8_t,16> &contentUuid, const std::vector<std::vector<bool>> &refFlags, bool implicitAssociationFlag, bool seiSigningFlag);
+  void initDscSubstreamManager (int numSubstreams, int hashMethodType, const std::string &certUri, bool hasContentUuid, std::array<uint8_t,16> &contentUuid, const std::vector<std::vector<bool>> &refFlags, bool implicitAssociationFlag, bool seiSigningFlag, bool signedContentStartFlag);
 
   void initSignature   (const std::string &privKeyFile);
   bool initVerificator (const std::string &keyStoreDir, const std::string &trustStoreDir);
 
   void addToSubstream (int substreamId, const char *data, size_t lenght);
-  void signSubstream (int substreamId, std::vector<uint8_t> &signature);
-  bool verifySubstream (int substreamId, std::vector<uint8_t> &signature);
+  void signSubstream (int substreamId, bool signedContentEndFlag, std::vector<uint8_t> &signature);
+  bool verifySubstream (int substreamId, bool signedContentEndFlag, std::vector<uint8_t> &signature);
   void uninitDscSubstreamManager();
 
   bool isVerificationActive();
 protected:
-  void createDatapacket (int substreamId, std::vector<uint8_t> &dataPacket);
+  void createDatapacket (int substreamId, bool signedContentEndFlag, std::vector<uint8_t> &dataPacket);
 
 };
 

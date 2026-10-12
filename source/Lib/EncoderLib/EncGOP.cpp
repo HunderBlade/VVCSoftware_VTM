@@ -4115,9 +4115,10 @@ void EncGOP::compressGOP(int pocLast, int numPicRcvd, PicList &rcListPic, std::l
         {
           SEIMessages twcSeiMessages;
           std::vector<uint8_t> signature;
-          m_dscSubstreamManager.signSubstream(0, signature);
+          const bool signedContentEndFlag = false;
+          m_dscSubstreamManager.signSubstream(0, signedContentEndFlag, signature);
           SEIDigitallySignedContentVerification *sei = new SEIDigitallySignedContentVerification;
-          m_seiEncoder.initSEIDigitallySignedContentVerification(sei, 0, signature, false);
+          m_seiEncoder.initSEIDigitallySignedContentVerification(sei, 0, signature, signedContentEndFlag);
           twcSeiMessages.push_back(sei);
           xWriteTrailingSEIMessages(twcSeiMessages, accessUnit, m_prevPicTemporalId);
         }
@@ -4129,7 +4130,7 @@ void EncGOP::compressGOP(int pocLast, int numPicRcvd, PicList &rcListPic, std::l
           0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
         };
         const EncCfgParam::CfgSEIDigitallySignedContent &dscCfg = m_pcCfg->getDigitallySignedContentSEICfg();
-        m_dscSubstreamManager.initDscSubstreamManager(dscCfg.numVerificationSubstreams, dscCfg.hashMethod, dscCfg.publicKeyUri , false, contentUuid, dscCfg.refSubstreamFlag, dscCfg.implicitAssociationModeFlag, dscCfg.signAURSEI || dscCfg.signGFVSEI || dscCfg.signGFVESEI || dscCfg.signNNPFCSEI || dscCfg.signNNPFASEI);
+        m_dscSubstreamManager.initDscSubstreamManager(dscCfg.numVerificationSubstreams, dscCfg.hashMethod, dscCfg.publicKeyUri , false, contentUuid, dscCfg.refSubstreamFlag, dscCfg.implicitAssociationModeFlag, dscCfg.signAURSEI || dscCfg.signGFVSEI || dscCfg.signGFVESEI || dscCfg.signNNPFCSEI || dscCfg.signNNPFASEI, m_first);
         m_dscSubstreamManager.initSignature(dscCfg.privateKeyFile);
       }
 #endif
@@ -4753,9 +4754,10 @@ void EncGOP::compressGOP(int pocLast, int numPicRcvd, PicList &rcListPic, std::l
         {
           SEIMessages twcSeiMessages;
           std::vector<uint8_t> signature;
-          m_dscSubstreamManager.signSubstream(m_dscSubstreamId, signature);
+          const bool signedContentEndFlag = true;
+          m_dscSubstreamManager.signSubstream(m_dscSubstreamId, signedContentEndFlag, signature);
           SEIDigitallySignedContentVerification *sei = new SEIDigitallySignedContentVerification;
-          m_seiEncoder.initSEIDigitallySignedContentVerification(sei, m_dscSubstreamId, signature, true);
+          m_seiEncoder.initSEIDigitallySignedContentVerification(sei, m_dscSubstreamId, signature, signedContentEndFlag);
           twcSeiMessages.push_back(sei);
           xWriteTrailingSEIMessages(twcSeiMessages, accessUnit, pcSlice->getTLayer());
           if (isLastPicture && m_dscSubstreamId == (m_pcCfg->getDigitallySignedContentSEICfg().numVerificationSubstreams - 1))
