@@ -3083,7 +3083,7 @@ void SEIWriter::xWriteSEIDigitallySignedContentVerification(const SEIDigitallySi
   {
     xWriteCode(sei.dscvSignature[i], 8, "dscv_signature");
   }
-  xWriteFlag(sei.dscvSignedContentEndFlag, "dsci_signed_content_end_flag");
+  xWriteFlag(sei.dscvSignedContentEndFlag, "dscv_signed_content_end_flag");
 }
 #endif
 

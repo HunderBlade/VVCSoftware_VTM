@@ -5201,7 +5201,7 @@ void SEIReader::xParseSEIDigitallySignedContentVerification(SEIDigitallySignedCo
     sei_read_code(pDecodedMessageOutputStream, 8, val, "dscv_signature");
     sei.dscvSignature[i] = val;
   }
-  sei_read_flag(pDecodedMessageOutputStream, val, "dsci_signed_content_end_flag");
+  sei_read_flag(pDecodedMessageOutputStream, val, "dscv_signed_content_end_flag");
   sei.dscvSignedContentEndFlag = (val!=0);
 
 }
