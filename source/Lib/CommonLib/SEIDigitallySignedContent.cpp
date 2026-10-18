@@ -157,7 +157,7 @@ bool DscSubstream::calculateHash()
 }
 
 
-void DscSubstreamManager::initDscSubstreamManager (int numSubstreams, int hashMethodType, const std::string &certUri, bool hasContentUuid, std::array<uint8_t,16> &contentUuid, const std::vector<std::vector<bool>> &refFlags, bool implicitAssociationFlag, bool seiSigningFlag)
+void DscSubstreamManager::initDscSubstreamManager (int numSubstreams, int hashMethodType, const std::string &certUri, bool hasContentUuid, std::array<uint8_t,16> &contentUuid, const std::vector<std::vector<bool>> &refFlags, bool implicitAssociationFlag, bool seiSigningFlag, bool signedContentStartFlag)
 {
   if (!m_isInitialized)
   {
@@ -182,6 +182,7 @@ void DscSubstreamManager::initDscSubstreamManager (int numSubstreams, int hashMe
     m_refSubstreamFlag = refFlags;
     m_implicitAssociationModeFlag = implicitAssociationFlag;
     m_seiSigningFlag = seiSigningFlag;
+    m_signedContentStartFlag = signedContentStartFlag;
 
     printf ("DSC: initializing %d substreams\n", numSubstreams);
   }
@@ -192,28 +193,28 @@ void DscSubstreamManager::initDscSubstreamManager (int numSubstreams, int hashMe
     {
       printf ("DSC Warning: re-initializing with different number of substream, starting a new signed segment\n");
       uninitDscSubstreamManager();
-      initDscSubstreamManager(numSubstreams, hashMethodType, certUri, hasContentUuid, contentUuid, refFlags, implicitAssociationFlag, seiSigningFlag);
+      initDscSubstreamManager(numSubstreams, hashMethodType, certUri, hasContentUuid, contentUuid, refFlags, implicitAssociationFlag, seiSigningFlag, signedContentStartFlag);
       return;
     }
     if (hashMethodType  != m_hashMethodType)
     {
       printf ("DSC Warning: re-initializing with different hash method type, starting a new signed segment\n");
       uninitDscSubstreamManager();
-      initDscSubstreamManager(numSubstreams, hashMethodType, certUri, hasContentUuid, contentUuid, refFlags, implicitAssociationFlag, seiSigningFlag);
+      initDscSubstreamManager(numSubstreams, hashMethodType, certUri, hasContentUuid, contentUuid, refFlags, implicitAssociationFlag, seiSigningFlag, signedContentStartFlag);
       return;
     }
     if (certUri  != m_certUri)
     {
       printf ("DSC Warning: re-initializing with different certificate URI, starting a new signed segment\n");
       uninitDscSubstreamManager();
-      initDscSubstreamManager(numSubstreams, hashMethodType, certUri, hasContentUuid, contentUuid, refFlags, implicitAssociationFlag, seiSigningFlag);
+      initDscSubstreamManager(numSubstreams, hashMethodType, certUri, hasContentUuid, contentUuid, refFlags, implicitAssociationFlag, seiSigningFlag, signedContentStartFlag);
       return;
     }
     if (hasContentUuid  != m_hasContentUuid)
     {
       printf ("DSC Warning: re-initializing with different presence of content UUID, starting a new signed segment\n");
       uninitDscSubstreamManager();
-      initDscSubstreamManager(numSubstreams, hashMethodType, certUri, hasContentUuid, contentUuid, refFlags, implicitAssociationFlag, seiSigningFlag);
+      initDscSubstreamManager(numSubstreams, hashMethodType, certUri, hasContentUuid, contentUuid, refFlags, implicitAssociationFlag, seiSigningFlag, signedContentStartFlag);
       return;
     }
     for (auto &substream: m_substream)
@@ -228,6 +229,7 @@ void DscSubstreamManager::initDscSubstreamManager (int numSubstreams, int hashMe
       std::memcpy(m_contentUuid.data(), contentUuid.data(), 16);
     }
     m_isFirstSubstream = false;
+    m_signedContentStartFlag = signedContentStartFlag;
   }
 }
 
@@ -266,7 +268,7 @@ void DscSubstreamManager::addToSubstream (int substreamId, const char *data, siz
 }
 
 
-void DscSubstreamManager::createDatapacket (int substreamId, std::vector<uint8_t> &dataPacket)
+void DscSubstreamManager::createDatapacket (int substreamId, bool signedContentEndFlag, std::vector<uint8_t> &dataPacket)
 {
   std::vector<uint8_t> refDigest;
   std::vector<uint8_t> curDigest;
@@ -292,6 +294,9 @@ void DscSubstreamManager::createDatapacket (int substreamId, std::vector<uint8_t
   {
     m_substream[numRefs > 0 ? refSubstreamId[0] : substreamId].getLastDigest(refDigest);
   }
+  // signingStatus (8 bits) = ( dsci_signed_content_start_flag << 1 ) | dscv_signed_content_end_flag
+  const uint8_t signingStatus = ((m_signedContentStartFlag ? 1 : 0) << 1) | (signedContentEndFlag ? 1 : 0);
+  dataPacket.push_back(signingStatus);
   dataPacket.insert(dataPacket.end(), refDigest.begin(), refDigest.end());
   for (int i = 0; i < numRefs; i++)
   {
@@ -307,7 +312,7 @@ void DscSubstreamManager::createDatapacket (int substreamId, std::vector<uint8_t
 
 };
 
-void DscSubstreamManager::signSubstream (int substreamId, std::vector<uint8_t> &signature)
+void DscSubstreamManager::signSubstream (int substreamId, bool signedContentEndFlag, std::vector<uint8_t> &signature)
 {
   printf ("DSC: signing substream %d\n", substreamId);
   CHECK(substreamId >= m_substream.size(), "Invalid substream");
@@ -318,12 +323,12 @@ void DscSubstreamManager::signSubstream (int substreamId, std::vector<uint8_t> &
   }
 
   std::vector<uint8_t> dataPacket;
-  createDatapacket (substreamId, dataPacket);
+  createDatapacket (substreamId, signedContentEndFlag, dataPacket);
 
   m_dscSign.signPacket(dataPacket, signature);
 }
 
-bool DscSubstreamManager::verifySubstream (int substreamId, std::vector<uint8_t> &signature)
+bool DscSubstreamManager::verifySubstream (int substreamId, bool signedContentEndFlag, std::vector<uint8_t> &signature)
 {
   if (!m_isInitialized || !m_dscVerify.isInitialized() )
   {
@@ -338,7 +343,7 @@ bool DscSubstreamManager::verifySubstream (int substreamId, std::vector<uint8_t>
     return false;
   }
   std::vector<uint8_t> dataPacket;
-  createDatapacket (substreamId, dataPacket);
+  createDatapacket (substreamId, signedContentEndFlag, dataPacket);
 
   return m_dscVerify.verifyPacket(dataPacket, signature);
 }
