@@ -31,11 +31,11 @@ Kế hoạch tổng thể: `docs/superpowers/plans/2026-11-29-fix-and-sync-vtm-p
 
 | Job ID | Tên job | Nội dung | Trạng thái lúc nộp |
 |---|---|---|---|
-| `207953` | `VoQuangHung_trackA_train` | Build VTM, trích xuất `extra_y4m`, train RF không leakage, sinh `CuSplitPredictor.h`, rebuild `EncoderAppStatic` | `R` (đang chạy) |
-| `207954` | `VoQuangHung_34seq_w1` | Benchmark 34 chuỗi (`--workers 1`) | `PD (Dependency: 207953)` |
-| `207955` | `VoQuangHung_jvet_ctc_w1` | Benchmark 18 chuỗi JVET CTC (`--workers 1`) | `PD (Dependency: 207953)` |
-| `207956` | `VoQuangHung_jvet_4k_w1` | Benchmark 2 chuỗi UHD 4K (`--workers 1`) | `PD (Dependency: 207953)` |
-| `207957` | `VoQuangHung_ablation` | Ablation + Threshold Sweep 6 chuỗi (`--workers 1`) | `PD (Dependency: 207953)` |
+| `208214` | `VoQuangHung_trackA_train` | Train RF không leakage từ `vvc_cu_dataset_clean.csv` (180,649 mẫu đã trích ở `207953`), sinh `CuSplitPredictor.h`, rebuild `EncoderAppStatic` | `PD` (đang chạy/khởi động) |
+| `208215` | `VoQuangHung_34seq_w1` | Benchmark 34 chuỗi (`--workers 1`) | `PD (Dependency: 208214)` |
+| `208216` | `VoQuangHung_jvet_ctc_w1` | Benchmark 18 chuỗi JVET CTC (`--workers 1`) | `PD (Dependency: 208214)` |
+| `208217` | `VoQuangHung_jvet_4k_w1` | Benchmark 2 chuỗi UHD 4K (`--workers 1`) | `PD (Dependency: 208214)` |
+| `208218` | `VoQuangHung_ablation` | Ablation + Threshold Sweep 6 chuỗi (`--workers 1`) | `PD (Dependency: 208214)` |
 
 ---
 
@@ -45,9 +45,8 @@ Kế hoạch tổng thể: `docs/superpowers/plans/2026-11-29-fix-and-sync-vtm-p
 Mở PowerShell tại `E:\VVCSoftware_VTM` và chạy:
 ```powershell
 ssh binhvp@10.204.2.109 "SLURM_CONF=/cm/shared/apps/slurm/etc/slurm/slurm.conf /cm/local/apps/slurm/current/bin/squeue -u binhvp"
-ssh binhvp@10.204.2.109 "SLURM_CONF=/cm/shared/apps/slurm/etc/slurm/slurm.conf /cm/local/apps/slurm/current/bin/sacct -j 207953,207954,207955,207956,207957 -X --format=JobID,JobName%26,State,Elapsed,ExitCode"
 ```
-Đợi đến khi tất cả 5 job báo `COMPLETED` (`0:0`) và `squeue` trống.
+Đợi đến khi `squeue` trống, và kiểm tra cuối log trong `/datastore/binhvp/VoQuangHung/logs/` (`trackA_train_208214.out`, `34seq_w1_208215.out`, `jvet_ctc_w1_208216.out`, `jvet_4k_w1_208217.out`, `ablation_208218.out`) để xác nhận tất cả đều hoàn tất không lỗi.
 
 ### Bước 2: Gọi Antigravity chạy tiếp Phase 3 & Phase 4
 Nhắn cho agent câu sau:
