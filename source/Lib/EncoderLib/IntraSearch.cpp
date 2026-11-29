@@ -49,6 +49,178 @@
 
 #include <math.h>
 #include <limits>
+#include <vector>
+#include <cmath>
+#include <algorithm>
+#include <iostream>
+
+// =========================================================================================
+// THUẬT TOÁN SOBEL FAST INTRA MODE DECISION (DỰA TRÊN PHÂN TÍCH HƯỚNG BIÊN CẠNH)
+// 1. Áp dụng bộ lọc Sobel 3x3 tính Gx, Gy trên khối Luma gốc (chuẩn hóa về thang 8-bit)
+// 2. Ánh xạ chính xác hướng cạnh sang chế độ góc VVC qua bảng angTable chuẩn
+// 3. Xây dựng biểu đồ hướng tích lũy trọng số với ngưỡng động theo QP & độ phức tạp khung hình
+// 4. Rút gọn danh sách ứng viên còn Planar (0), DC (1), Hướng chính và ±1, ±2 lân cận
+// =========================================================================================
+static int mapEdgeVectorToVvcIntraMode(int gx, int gy)
+{
+  // Edge vector perpendicular to gradient (gx, gy): (dx, dy) = (-gy, gx)
+  const int dx = -gy;
+  const int dy = gx;
+  if (dx == 0 && dy == 0)
+  {
+    return HOR_IDX;
+  }
+
+  // Exact VVC angular offset table for offsets k = 0..16 (steps of 1/32)
+  static constexpr int kAngTable[17] = { 0, 1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 18, 20, 23, 26, 29, 32 };
+
+  auto nearestOffset = [](double absSlope) -> int {
+    int bestK = 0;
+    double bestDiff = 1e9;
+    for (int k = 0; k <= 16; k++)
+    {
+      double diff = std::abs(absSlope - (double)kAngTable[k]);
+      if (diff < bestDiff)
+      {
+        bestDiff = diff;
+        bestK = k;
+      }
+    }
+    return bestK;
+  };
+
+  int mode = HOR_IDX;
+  if (std::abs(dx) >= std::abs(dy))
+  {
+    // Near-horizontal modes around HOR_IDX (18)
+    double slope = ((double)dy / (double)dx) * 32.0;
+    int k = nearestOffset(std::abs(slope));
+    mode = (slope >= 0.0) ? (HOR_IDX + k) : (HOR_IDX - k);
+  }
+  else
+  {
+    // Near-vertical modes around VER_IDX (50)
+    double slope = ((double)dx / (double)dy) * 32.0;
+    int k = nearestOffset(std::abs(slope));
+    mode = (slope >= 0.0) ? (VER_IDX - k) : (VER_IDX + k);
+  }
+
+  if (mode < 2) mode = 2;
+  if (mode > 66) mode = 66;
+  return mode;
+}
+
+static void deriveSobelIntraModes(const PelBuf& orgBuf, int qp, int bitDepth, double frameAvgGrad, std::vector<uint32_t>& candModes)
+{
+  candModes.clear();
+  candModes.push_back(PLANAR_IDX); // Chế độ 0: Planar
+  candModes.push_back(DC_IDX);     // Chế độ 1: DC
+
+  const int width        = orgBuf.width;
+  const int height       = orgBuf.height;
+  const ptrdiff_t stride = orgBuf.stride;
+  const Pel* src         = orgBuf.buf;
+
+  if (width < 4 || height < 4)
+  {
+    candModes.push_back(HOR_IDX);
+    candModes.push_back(VER_IDX);
+    return;
+  }
+
+  // Normalize pixel difference scale to 8-bit equivalent; divide Sobel [1,2,1] sum by 4
+  const double bdScale    = (bitDepth > 8) ? (1.0 / double(1 << (bitDepth - 8))) : 1.0;
+  const double sobelScale = bdScale * 0.25;
+
+  // --- NGƯỠNG ĐỘNG (DYNAMIC THRESHOLD) TỰ ĐIỀU CHỈNH THEO QP VÀ ĐỘ PHỨC TẠP NỘI DUNG ---
+  double sQp = 1.0 + (qp - 22.0) / 32.0;
+  if (sQp < 0.7) sQp = 0.7;
+  if (sQp > 1.8) sQp = 1.8;
+
+  double sContent = frameAvgGrad / 10.0;
+  if (sContent < 0.5) sContent = 0.5;
+  if (sContent > 2.5) sContent = 2.5;
+
+  double thPixel = 3.0 * sContent;
+  if (thPixel < 2.0) thPixel = 2.0;
+
+  double thFlat = 3.5 * sQp * sContent;
+
+  double modeHist[NUM_LUMA_MODE] = { 0.0 };
+  double totalGradient = 0.0;
+
+  for (int y = 0; y < height; y++)
+  {
+    int ym1 = (y > 0) ? (y - 1) : 0;
+    int yp1 = (y < height - 1) ? (y + 1) : (height - 1);
+
+    const Pel* rowM1 = src + ym1 * stride;
+    const Pel* row0  = src + y * stride;
+    const Pel* rowP1 = src + yp1 * stride;
+
+    for (int x = 0; x < width; x++)
+    {
+      int xm1 = (x > 0) ? (x - 1) : 0;
+      int xp1 = (x < width - 1) ? (x + 1) : (width - 1);
+
+      int gx = (rowM1[xp1] - rowM1[xm1]) + 2 * (row0[xp1] - row0[xm1]) + (rowP1[xp1] - rowP1[xm1]);
+      int gy = (rowP1[xm1] - rowM1[xm1]) + 2 * (rowP1[x] - rowM1[x]) + (rowP1[xp1] - rowM1[xp1]);
+
+      double mag8 = (double)(std::abs(gx) + std::abs(gy)) * sobelScale;
+      totalGradient += mag8;
+
+      if (mag8 > thPixel)
+      {
+        int mode = mapEdgeVectorToVvcIntraMode(gx, gy);
+        modeHist[mode] += mag8;
+      }
+    }
+  }
+
+  double avgGrad = totalGradient / (width * height);
+  if (avgGrad < thFlat)
+  {
+    candModes.push_back(HOR_IDX); // 18
+    candModes.push_back(VER_IDX); // 50
+    candModes.push_back(DIA_IDX); // 34
+    return;
+  }
+
+  int bestAngularMode = HOR_IDX;
+  double maxWeight = -1.0;
+  for (int m = 2; m <= 66; m++)
+  {
+    if (modeHist[m] > maxWeight)
+    {
+      maxWeight = modeHist[m];
+      bestAngularMode = m;
+    }
+  }
+
+  double rSharpness = (totalGradient > 0.0) ? (maxWeight / totalGradient) : 0.0;
+
+  std::vector<int> offsets;
+  if (rSharpness >= 0.28)
+  {
+    offsets = { 0, -1, 1 };
+  }
+  else
+  {
+    offsets = { 0, -1, 1, -2, 2 };
+  }
+
+  for (int offset : offsets)
+  {
+    int m = bestAngularMode + offset;
+    if (m >= 2 && m <= 66)
+    {
+      if (std::find(candModes.begin(), candModes.end(), (uint32_t)m) == candModes.end())
+      {
+        candModes.push_back((uint32_t)m);
+      }
+    }
+  }
+}
  //! \ingroup EncoderLib
  //! \{
 #define PLTCtx(c) SubCtx( Ctx::Palette, c )
@@ -63,6 +235,8 @@ IntraSearch::IntraSearch()
   , m_CABACEstimator(nullptr)
   , m_ctxPool(nullptr)
   , m_isInitialized(false)
+  , m_sobelCachedPoc(-1)
+  , m_sobelFrameAvgGrad(10.0)
 {
   for( uint32_t ch = 0; ch < MAX_NUM_TBLOCKS; ch++ )
   {
@@ -688,47 +862,140 @@ bool IntraSearch::estIntraPredLumaQT(CodingUnit &cu, Partitioner &partitioner, c
 
           if (!lfnstLoadFlag)
           {
-            for (int modeIdx = 0; modeIdx < numModesAvailable; modeIdx++)
+            if (m_pcEncCfg->getUseFastSobelIntra())
             {
-              uint32_t   mode      = modeIdx;
-              Distortion minSadHad = 0;
+              const int bitDepth = sps.getBitDepth(ChannelType::LUMA);
+              const double bdScale = (bitDepth > 8) ? (1.0 / double(1 << (bitDepth - 8))) : 1.0;
 
-              // Skip checking extended Angular modes in the first round of SATD
-              if (mode > DC_IDX && (mode & 1))
+              if (cs.picture && cs.picture->poc != m_sobelCachedPoc)
               {
-                continue;
+                m_sobelCachedPoc = cs.picture->poc;
+                const CPelBuf picY = cs.picture->getOrigBuf().Y();
+                const int pW = picY.width;
+                const int pH = picY.height;
+                const ptrdiff_t pStride = picY.stride;
+                const Pel* pSrc = picY.buf;
+                double sumGrad = 0.0;
+                int sampleCount = 0;
+                for (int y = 2; y < pH - 2; y += 4)
+                {
+                  for (int x = 2; x < pW - 2; x += 4)
+                  {
+                    int gx = (pSrc[y * pStride + x + 1] - pSrc[y * pStride + x - 1]);
+                    int gy = (pSrc[(y + 1) * pStride + x] - pSrc[(y - 1) * pStride + x]);
+                    sumGrad += (double)(std::abs(gx) + std::abs(gy)) * bdScale;
+                    sampleCount++;
+                  }
+                }
+                m_sobelFrameAvgGrad = (sampleCount > 0) ? (sumGrad / sampleCount) : 10.0;
               }
 
-              satdChecked[mode] = true;
+              int qp = (cu.qp >= 0) ? cu.qp : (cu.slice ? cu.slice->getSliceQp() : 32);
+              std::vector<uint32_t> testModes;
+              deriveSobelIntraModes(piOrg, qp, bitDepth, m_sobelFrameAvgGrad, testModes);
 
-              pu.intraDir[ChannelType::LUMA] = modeIdx;
+              // Preserve MPMs on reference line 0 so probable modes are never dropped
+              unsigned mpmList[NUM_MOST_PROBABLE_MODES];
+              PU::getIntraMPMs(pu, mpmList);
+              for (int k = 0; k < NUM_MOST_PROBABLE_MODES; k++)
+              {
+                uint32_t mpmMode = mpmList[k];
+                if (mpmMode < NUM_LUMA_MODE && std::find(testModes.begin(), testModes.end(), mpmMode) == testModes.end())
+                {
+                  testModes.push_back(mpmMode);
+                }
+              }
 
-              initPredIntraParams(pu, pu.Y(), sps);
-              predIntraAng(COMPONENT_Y, piPred, pu);
-              // Use the min between SAD and HAD as the cost criterion
-              // SAD is scaled by 2 to align with the scaling of HAD
-              minSadHad += std::min(distParamSad.distFunc(distParamSad) * 2, distParamHad.distFunc(distParamHad));
+              static constexpr uint32_t kFallbackModes[] = { PLANAR_IDX, DC_IDX, HOR_IDX, VER_IDX, DIA_IDX, 2, 66, 10, 26, 42, 58 };
+              for (uint32_t fb : kFallbackModes)
+              {
+                if (testModes.size() >= (size_t)numModesForFullRD) break;
+                if (std::find(testModes.begin(), testModes.end(), fb) == testModes.end())
+                {
+                  testModes.push_back(fb);
+                }
+              }
 
-              // NB xFracModeBitsIntra will not affect the mode for chroma that may have already been pre-estimated.
-              m_CABACEstimator->getCtx() = SubCtx( Ctx::MipFlag, ctxStartMipFlag );
-              m_CABACEstimator->getCtx() = SubCtx( Ctx::ISPMode, ctxStartIspMode );
-              m_CABACEstimator->getCtx() = SubCtx(Ctx::IntraLumaPlanarFlag, ctxStartPlanarFlag);
-              m_CABACEstimator->getCtx() = SubCtx(Ctx::IntraLumaMpmFlag, ctxStartIntraMode);
-              m_CABACEstimator->getCtx() = SubCtx( Ctx::MultiRefLineIdx, ctxStartMrlIdx );
+              for (uint32_t mode : testModes)
+              {
+                Distortion minSadHad = 0;
+                satdChecked[mode] = true;
 
-              uint64_t fracModeBits = xFracModeBitsIntra(pu, mode, ChannelType::LUMA);
+                pu.intraDir[ChannelType::LUMA] = mode;
 
-              double cost = (double) minSadHad + (double) fracModeBits * sqrtLambdaForFirstPass;
+                initPredIntraParams(pu, pu.Y(), sps);
+                predIntraAng(COMPONENT_Y, piPred, pu);
+                // Use the min between SAD and HAD as the cost criterion
+                // SAD is scaled by 2 to align with the scaling of HAD
+                minSadHad += std::min(distParamSad.distFunc(distParamSad) * 2, distParamHad.distFunc(distParamHad));
 
-              DTRACE(g_trace_ctx, D_INTRA_COST, "IntraHAD: %u, %llu, %f (%d)\n", minSadHad, fracModeBits, cost, mode);
+                // NB xFracModeBitsIntra will not affect the mode for chroma that may have already been pre-estimated.
+                m_CABACEstimator->getCtx() = SubCtx( Ctx::MipFlag, ctxStartMipFlag );
+                m_CABACEstimator->getCtx() = SubCtx( Ctx::ISPMode, ctxStartIspMode );
+                m_CABACEstimator->getCtx() = SubCtx(Ctx::IntraLumaPlanarFlag, ctxStartPlanarFlag);
+                m_CABACEstimator->getCtx() = SubCtx(Ctx::IntraLumaMpmFlag, ctxStartIntraMode);
+                m_CABACEstimator->getCtx() = SubCtx( Ctx::MultiRefLineIdx, ctxStartMrlIdx );
+
+                uint64_t fracModeBits = xFracModeBitsIntra(pu, mode, ChannelType::LUMA);
+
+                double cost = (double) minSadHad + (double) fracModeBits * sqrtLambdaForFirstPass;
+
+                DTRACE(g_trace_ctx, D_INTRA_COST, "IntraHAD: %u, %llu, %f (%d)\n", minSadHad, fracModeBits, cost, mode);
 
 #if GDR_ENABLED
-              if (!isEncodeGdrClean || isValidIntraPredLuma(pu, mode))
+                if (!isEncodeGdrClean || isValidIntraPredLuma(pu, mode))
 #endif
+                {
+                  const ModeInfo mi(false, false, 0, ISPType::NONE, mode);
+                  updateCandList(mi, cost, rdModeList, candCostList, numModesForFullRD);
+                  updateCandList(mi, double(minSadHad), hadModeList, candHadList, numHadCand);
+                }
+              }
+            }
+            else
+            {
+              for (int modeIdx = 0; modeIdx < numModesAvailable; modeIdx++)
               {
-                const ModeInfo mi(false, false, 0, ISPType::NONE, mode);
-                updateCandList(mi, cost, rdModeList, candCostList, numModesForFullRD);
-                updateCandList(mi, double(minSadHad), hadModeList, candHadList, numHadCand);
+                uint32_t   mode      = modeIdx;
+                Distortion minSadHad = 0;
+
+                // Skip checking extended Angular modes in the first round of SATD
+                if (mode > DC_IDX && (mode & 1))
+                {
+                  continue;
+                }
+
+                satdChecked[mode] = true;
+
+                pu.intraDir[ChannelType::LUMA] = modeIdx;
+
+                initPredIntraParams(pu, pu.Y(), sps);
+                predIntraAng(COMPONENT_Y, piPred, pu);
+                // Use the min between SAD and HAD as the cost criterion
+                // SAD is scaled by 2 to align with the scaling of HAD
+                minSadHad += std::min(distParamSad.distFunc(distParamSad) * 2, distParamHad.distFunc(distParamHad));
+
+                // NB xFracModeBitsIntra will not affect the mode for chroma that may have already been pre-estimated.
+                m_CABACEstimator->getCtx() = SubCtx( Ctx::MipFlag, ctxStartMipFlag );
+                m_CABACEstimator->getCtx() = SubCtx( Ctx::ISPMode, ctxStartIspMode );
+                m_CABACEstimator->getCtx() = SubCtx(Ctx::IntraLumaPlanarFlag, ctxStartPlanarFlag);
+                m_CABACEstimator->getCtx() = SubCtx(Ctx::IntraLumaMpmFlag, ctxStartIntraMode);
+                m_CABACEstimator->getCtx() = SubCtx( Ctx::MultiRefLineIdx, ctxStartMrlIdx );
+
+                uint64_t fracModeBits = xFracModeBitsIntra(pu, mode, ChannelType::LUMA);
+
+                double cost = (double) minSadHad + (double) fracModeBits * sqrtLambdaForFirstPass;
+
+                DTRACE(g_trace_ctx, D_INTRA_COST, "IntraHAD: %u, %llu, %f (%d)\n", minSadHad, fracModeBits, cost, mode);
+
+#if GDR_ENABLED
+                if (!isEncodeGdrClean || isValidIntraPredLuma(pu, mode))
+#endif
+                {
+                  const ModeInfo mi(false, false, 0, ISPType::NONE, mode);
+                  updateCandList(mi, cost, rdModeList, candCostList, numModesForFullRD);
+                  updateCandList(mi, double(minSadHad), hadModeList, candHadList, numHadCand);
+                }
               }
             }
             if (!sps.getUseMIP() && lfnstSaveFlag)
@@ -756,62 +1023,65 @@ bool IntraSearch::estIntraPredLumaQT(CodingUnit &cu, Partitioner &partitioner, c
 
           if (!(sps.getUseMIP() && lfnstLoadFlag))
           {
-            static_vector<ModeInfo, FAST_UDI_MAX_RDMODE_NUM> parentCandList = rdModeList;
+            if (!m_pcEncCfg->getUseFastSobelIntra())
+            {
+              static_vector<ModeInfo, FAST_UDI_MAX_RDMODE_NUM> parentCandList = rdModeList;
 
-            // Second round of SATD for extended Angular modes
+              // Second round of SATD for extended Angular modes
 #if GDR_ENABLED
-            int nn = numModesForFullRD;
-            if (isEncodeGdrClean)
-            {
-              nn = std::min((int)numModesForFullRD, (int)parentCandList.size());
-            }
-
-            for (int modeIdx = 0; modeIdx < nn; modeIdx++)
-#else
-            for (int modeIdx = 0; modeIdx < numModesForFullRD; modeIdx++)
-#endif
-            {
-              unsigned parentMode = parentCandList[modeIdx].modeId;
-              if (parentMode > (DC_IDX + 1) && parentMode < (NUM_LUMA_MODE - 1))
+              int nn = numModesForFullRD;
+              if (isEncodeGdrClean)
               {
-                for (int subModeIdx = -1; subModeIdx <= 1; subModeIdx += 2)
+                nn = std::min((int)numModesForFullRD, (int)parentCandList.size());
+              }
+
+              for (int modeIdx = 0; modeIdx < nn; modeIdx++)
+#else
+              for (int modeIdx = 0; modeIdx < numModesForFullRD; modeIdx++)
+#endif
+              {
+                unsigned parentMode = parentCandList[modeIdx].modeId;
+                if (parentMode > (DC_IDX + 1) && parentMode < (NUM_LUMA_MODE - 1))
                 {
-                  unsigned mode = parentMode + subModeIdx;
-
-                  if (!satdChecked[mode])
+                  for (int subModeIdx = -1; subModeIdx <= 1; subModeIdx += 2)
                   {
-                    pu.intraDir[ChannelType::LUMA] = mode;
+                    unsigned mode = parentMode + subModeIdx;
 
-                    initPredIntraParams(pu, pu.Y(), sps);
-                    predIntraAng(COMPONENT_Y, piPred, pu);
+                    if (!satdChecked[mode])
+                    {
+                      pu.intraDir[ChannelType::LUMA] = mode;
 
-                    // Use the min between SAD and SATD as the cost criterion
-                    // SAD is scaled by 2 to align with the scaling of HAD
-                    Distortion minSadHad =
-                      std::min(distParamSad.distFunc(distParamSad) * 2, distParamHad.distFunc(distParamHad));
+                      initPredIntraParams(pu, pu.Y(), sps);
+                      predIntraAng(COMPONENT_Y, piPred, pu);
 
-                    // NB xFracModeBitsIntra will not affect the mode for chroma that may have already been
-                    // pre-estimated.
-                    m_CABACEstimator->getCtx() = SubCtx(Ctx::MipFlag, ctxStartMipFlag);
-                    m_CABACEstimator->getCtx() = SubCtx(Ctx::ISPMode, ctxStartIspMode);
-                    m_CABACEstimator->getCtx() = SubCtx(Ctx::IntraLumaPlanarFlag, ctxStartPlanarFlag);
-                    m_CABACEstimator->getCtx() = SubCtx(Ctx::IntraLumaMpmFlag, ctxStartIntraMode);
-                    m_CABACEstimator->getCtx() = SubCtx(Ctx::MultiRefLineIdx, ctxStartMrlIdx);
+                      // Use the min between SAD and SATD as the cost criterion
+                      // SAD is scaled by 2 to align with the scaling of HAD
+                      Distortion minSadHad =
+                        std::min(distParamSad.distFunc(distParamSad) * 2, distParamHad.distFunc(distParamHad));
 
-                    uint64_t fracModeBits = xFracModeBitsIntra(pu, mode, ChannelType::LUMA);
+                      // NB xFracModeBitsIntra will not affect the mode for chroma that may have already been
+                      // pre-estimated.
+                      m_CABACEstimator->getCtx() = SubCtx(Ctx::MipFlag, ctxStartMipFlag);
+                      m_CABACEstimator->getCtx() = SubCtx(Ctx::ISPMode, ctxStartIspMode);
+                      m_CABACEstimator->getCtx() = SubCtx(Ctx::IntraLumaPlanarFlag, ctxStartPlanarFlag);
+                      m_CABACEstimator->getCtx() = SubCtx(Ctx::IntraLumaMpmFlag, ctxStartIntraMode);
+                      m_CABACEstimator->getCtx() = SubCtx(Ctx::MultiRefLineIdx, ctxStartMrlIdx);
 
-                    double cost = (double) minSadHad + (double) fracModeBits * sqrtLambdaForFirstPass;
+                      uint64_t fracModeBits = xFracModeBitsIntra(pu, mode, ChannelType::LUMA);
+
+                      double cost = (double) minSadHad + (double) fracModeBits * sqrtLambdaForFirstPass;
 
 #if GDR_ENABLED
-                    if (!isEncodeGdrClean || isValidIntraPredLuma(pu, mode))
+                      if (!isEncodeGdrClean || isValidIntraPredLuma(pu, mode))
 #endif
-                    {
-                      const ModeInfo mi(false, false, 0, ISPType::NONE, mode);
-                      updateCandList(mi, cost, rdModeList, candCostList, numModesForFullRD);
-                      updateCandList(mi, double(minSadHad), hadModeList, candHadList, numHadCand);
-                    }
+                      {
+                        const ModeInfo mi(false, false, 0, ISPType::NONE, mode);
+                        updateCandList(mi, cost, rdModeList, candCostList, numModesForFullRD);
+                        updateCandList(mi, double(minSadHad), hadModeList, candHadList, numHadCand);
+                      }
 
-                    satdChecked[mode] = true;
+                      satdChecked[mode] = true;
+                    }
                   }
                 }
               }
