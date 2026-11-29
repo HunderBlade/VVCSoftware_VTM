@@ -13,8 +13,9 @@ import os
 import time
 import math
 import random
+import argparse
 import numpy as np
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import train_test_split, GroupShuffleSplit
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.metrics import classification_report, accuracy_score
@@ -109,20 +110,33 @@ def load_and_preprocess_dataset(dataset_path, per_qp=TARGET_PER_QP, random_state
             if len(parts) < 5:
                 skipped_meta += 1
                 continue
-            try:
-                w = int(parts[0])
-                h = int(parts[1])
-                qp = int(parts[2])
-                split = int(parts[3])
-            except ValueError:
-                skipped_meta += 1
-                continue
+            if len(parts) >= 6:
+                seq_name = parts[0].strip()
+                try:
+                    w = int(parts[1])
+                    h = int(parts[2])
+                    qp = int(parts[3])
+                    split = int(parts[4])
+                except ValueError:
+                    skipped_meta += 1
+                    continue
+                pix_raw = parts[5].strip()
+            else:
+                seq_name = "unknown"
+                try:
+                    w = int(parts[0])
+                    h = int(parts[1])
+                    qp = int(parts[2])
+                    split = int(parts[3])
+                except ValueError:
+                    skipped_meta += 1
+                    continue
+                pix_raw = parts[4].strip()
 
             if qp not in VALID_QPS or w not in VALID_DIMS or h not in VALID_DIMS or split < 0 or split > 5:
                 skipped_meta += 1
                 continue
 
-            pix_raw = parts[4].strip()
             # Fast reject negative heap-garbage values before sampling
             if "-" in pix_raw:
                 skipped_neg += 1
@@ -131,7 +145,7 @@ def load_and_preprocess_dataset(dataset_path, per_qp=TARGET_PER_QP, random_state
             seen_per_qp[qp] += 1
             n_seen = seen_per_qp[qp]
             res = reservoirs[qp]
-            item = (w, h, qp, split, pix_raw)
+            item = (seq_name, w, h, qp, split, pix_raw)
             if len(res) < RESERVOIR_PER_QP:
                 res.append(item)
             else:
@@ -144,13 +158,14 @@ def load_and_preprocess_dataset(dataset_path, per_qp=TARGET_PER_QP, random_state
 
     features_list = []
     labels_list = []
+    groups_list = []
     skipped_corrupt = 0
     kept_per_qp = {q: 0 for q in VALID_QPS}
 
     for qp in VALID_QPS:
         res = reservoirs[qp]
         rng.shuffle(res)
-        for w, h, q_val, split, pix_raw in res:
+        for seq_name, w, h, q_val, split, pix_raw in res:
             if kept_per_qp[qp] >= per_qp:
                 break
             arr_1d = np.fromstring(pix_raw, dtype=np.int32, sep=" ")
@@ -163,12 +178,14 @@ def load_and_preprocess_dataset(dataset_path, per_qp=TARGET_PER_QP, random_state
             arr = arr_1d.astype(np.float32).reshape((h, w))
             features_list.append(extract_features_from_array(w, h, q_val, arr))
             labels_list.append(split)
+            groups_list.append(seq_name)
             kept_per_qp[qp] += 1
 
     print(f"Clean balanced samples kept per QP: {kept_per_qp} (rejected {skipped_corrupt} corrupt/out-of-range rows)")
     X = np.array(features_list, dtype=np.float32)
     y = np.array(labels_list, dtype=np.int64)
-    return X, y
+    groups = np.array(groups_list)
+    return X, y, groups
 
 
 def select_nosplit_threshold(probs_nosplit, y_test_bin):
@@ -201,20 +218,36 @@ def select_nosplit_threshold(probs_nosplit, y_test_bin):
     return best_thresh
 
 
-def train_models(X, y):
+def train_models(X, y, groups=None):
     print("\n" + "=" * 65)
     print("Training Clean 4-QP Fast QTMT CU Partitioning Models")
     print("=" * 65)
 
-    # Stratify jointly by QP and Split label
-    strat_key = y * 100 + X[:, 2].astype(np.int64)
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.2, random_state=42, stratify=strat_key
-    )
-    print(f"Training set: {X_train.shape[0]:,} samples | Test set: {X_test.shape[0]:,} samples")
+    unique_groups = np.unique(groups) if groups is not None else np.array(["unknown"])
+    if groups is not None and len(unique_groups) >= 5:
+        gss1 = GroupShuffleSplit(n_splits=1, test_size=0.30, random_state=42)
+        train_idx, val_test_idx = next(gss1.split(X, y, groups))
+        X_train, y_train = X[train_idx], y[train_idx]
+        X_vt, y_vt, g_vt = X[val_test_idx], y[val_test_idx], groups[val_test_idx]
+        gss2 = GroupShuffleSplit(n_splits=1, test_size=0.50, random_state=42)
+        val_rel, test_rel = next(gss2.split(X_vt, y_vt, g_vt))
+        X_val, y_val = X_vt[val_rel], y_vt[val_rel]
+        X_test, y_test = X_vt[test_rel], y_vt[test_rel]
+        print(f"Sequence-level split ({len(unique_groups)} seqs): Train={len(np.unique(groups[train_idx]))} seqs ({X_train.shape[0]:,}), Val={len(np.unique(g_vt[val_rel]))} seqs ({X_val.shape[0]:,}), Test={len(np.unique(g_vt[test_rel]))} seqs ({X_test.shape[0]:,})")
+    else:
+        strat_key = y * 100 + X[:, 2].astype(np.int64)
+        X_train, X_vt, y_train, y_vt = train_test_split(
+            X, y, test_size=0.30, random_state=42, stratify=strat_key
+        )
+        strat_vt = y_vt * 100 + X_vt[:, 2].astype(np.int64)
+        X_val, X_test, y_val, y_test = train_test_split(
+            X_vt, y_vt, test_size=0.50, random_state=42, stratify=strat_vt
+        )
+        print(f"Stratified 70/15/15 split: Train={X_train.shape[0]:,} | Val={X_val.shape[0]:,} | Test={X_test.shape[0]:,}")
 
     # Binary target: 1 = NO_SPLIT (safe to early terminate), 0 = SPLIT
     y_train_nosplit = (y_train == 0).astype(np.int64)
+    y_val_nosplit = (y_val == 0).astype(np.int64)
     y_test_nosplit = (y_test == 0).astype(np.int64)
 
     # 1. Exported Binary Early-Termination RandomForest (12 compact trees, depth 6)
@@ -229,16 +262,18 @@ def train_models(X, y):
     )
     clf_rf_bin.fit(X_train, y_train_nosplit)
     t_rf = time.time() - t0
+    probs_val_ns = clf_rf_bin.predict_proba(X_val)[:, 1]
     probs_ns = clf_rf_bin.predict_proba(X_test)[:, 1]
     acc_rf = accuracy_score(y_test_nosplit, (probs_ns >= 0.5).astype(np.int64))
-    print(f"Binary RF Accuracy (@0.50): {acc_rf * 100:.2f}% (Trained in {t_rf:.2f}s)")
+    print(f"Binary RF Accuracy on Test (@0.50): {acc_rf * 100:.2f}% (Trained in {t_rf:.2f}s)")
     print("Top Feature Importances:")
     for name, imp in sorted(zip(FEATURE_NAMES, clf_rf_bin.feature_importances_), key=lambda x: -x[1])[:8]:
         print(f"  {name:14s}: {imp:.4f}")
     qp_imp = clf_rf_bin.feature_importances_[FEATURE_NAMES.index("qp")]
     print(f"  qp importance : {qp_imp:.4f}")
 
-    best_thresh = select_nosplit_threshold(probs_ns, y_test_nosplit)
+    best_thresh = select_nosplit_threshold(probs_val_ns, y_val_nosplit)
+    print("Held-out Test Set Evaluation at selected threshold:")
     print(classification_report(
         y_test_nosplit,
         (probs_ns >= best_thresh).astype(np.int64),
@@ -495,7 +530,12 @@ inline bool shouldEarlyTerminateNoSplit(const CuFeatures& f, float threshold = N
 
 
 if __name__ == "__main__":
-    X, y = load_and_preprocess_dataset(DATASET_PATH, per_qp=TARGET_PER_QP, random_state=42)
-    clf_rf_bin, best_thresh, clf_tree = train_models(X, y)
+    parser = argparse.ArgumentParser(description="Train Fast QTMT CU Partitioning Models")
+    parser.add_argument("--dataset", type=str, default=DATASET_PATH, help="Path to CU dataset CSV")
+    parser.add_argument("--per-qp", type=int, default=TARGET_PER_QP, help="Max samples per QP")
+    args = parser.parse_args()
+
+    X, y, groups = load_and_preprocess_dataset(args.dataset, per_qp=args.per_qp, random_state=42)
+    clf_rf_bin, best_thresh, clf_tree = train_models(X, y, groups=groups)
     generate_cpp_header(clf_rf_bin, best_thresh, clf_tree, CPP_HEADER_PATH)
     print("\nTraining & Export pipeline completed successfully!")

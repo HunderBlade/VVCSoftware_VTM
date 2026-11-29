@@ -52,6 +52,10 @@
 #include <stdio.h>
 #include <cmath>
 #include <algorithm>
+#include <fstream>
+#include <cstdlib>
+#include <filesystem>
+#include "CuSplitPredictor.h"
 
 //! \ingroup EncoderLib
 //! \{
@@ -477,6 +481,71 @@ bool EncCu::xCheckBestMode( CodingStructure *&tempCS, CodingStructure *&bestCS, 
   return bestCSUpdated;
 }
 
+// --- ĐOẠN MÃ TRÍCH XUẤT DỮ LIỆU HUẤN LUYỆN (INSERT INTO EncCu.cpp) ---
+void saveCuTrainingData(const CodingStructure* bestCS, const Partitioner& partitioner)
+{
+  const char* dumpEnv = std::getenv("VTM_DUMP_DATASET");
+  if (!dumpEnv || std::string(dumpEnv) == "0") return;
+
+  if (!bestCS || !bestCS->picture) return;
+  if (!isLuma(partitioner.chType)) return;
+
+  const CompArea& blk = partitioner.currArea().Y();
+  int width = blk.width;
+  int height = blk.height;
+
+  // Chỉ lấy các khối CU kích thước chuẩn (ví dụ: 64x64, 32x32, 16x16)
+  if (width < 16 || height < 16) return;
+
+  // Đảm bảo khối CU nằm hoàn toàn bên trong khung hình (tránh crash ở biên ảnh)
+  if (blk.x + width > bestCS->picture->lwidth() || blk.y + height > bestCS->picture->lheight()) return;
+
+  // Đảm bảo có CU hợp lệ được tìm thấy
+  if (bestCS->cus.empty() || !bestCS->cus.front()) return;
+
+  static std::string datasetPath = []() {
+    const char* pathEnv = std::getenv("VTM_DATASET_PATH");
+    if (pathEnv && *pathEnv) return std::string(pathEnv);
+    return std::filesystem::is_directory("data") ? std::string("data/vvc_cu_dataset.csv") : std::string("vvc_cu_dataset.csv");
+  }();
+
+  // Mở file xuất dữ liệu dạng append
+  static std::ofstream outFile(datasetPath, std::ios::app);
+  if (!outFile.is_open()) return;
+
+  // 1. Ghi tên chuỗi (nếu có VTM_SEQ_NAME), kích thước và QP
+  const char* seqEnv = std::getenv("VTM_SEQ_NAME");
+  int qp = bestCS->slice ? bestCS->slice->getSliceQp() : 32;
+  if (seqEnv && *seqEnv)
+  {
+    outFile << seqEnv << ",";
+  }
+  outFile << width << "," << height << "," << qp << ",";
+
+  // 2. Ghi nhãn Ground Truth (Quyết định phân chia tối ưu của VTM)
+  // SplitMode: 0: NO_SPLIT, 1: QT_SPLIT, 2: BTH_SPLIT, 3: BTV_SPLIT, 4: TTH_SPLIT, 5: TTV_SPLIT
+  int splitModeVal = 0;
+  PartSplit splitMode = CU::getSplitAtDepth(*bestCS->cus.front(), partitioner.currDepth);
+  if (splitMode == CU_QUAD_SPLIT) splitModeVal = 1;
+  else if (splitMode == CU_HORZ_SPLIT) splitModeVal = 2;
+  else if (splitMode == CU_VERT_SPLIT) splitModeVal = 3;
+  else if (splitMode == CU_TRIH_SPLIT) splitModeVal = 4;
+  else if (splitMode == CU_TRIV_SPLIT) splitModeVal = 5;
+  else splitModeVal = 0; // CU_DONT_SPLIT
+  outFile << splitModeVal << ",";
+
+  // 3. Trích xuất ma trận điểm ảnh Luma (Y)
+  const CPelBuf pelBuf = bestCS->getOrgBuf(blk);
+  for (int y = 0; y < height; y++)
+  {
+    for (int x = 0; x < width; x++)
+    {
+      outFile << (int)pelBuf.at(x, y) << ( (x == width - 1 && y == height - 1) ? "" : " " );
+    }
+  }
+  outFile << "\n";
+}
+
 void EncCu::xCompressCU( CodingStructure*& tempCS, CodingStructure*& bestCS, Partitioner& partitioner, double maxCostAllowed )
 {
   CHECK(maxCostAllowed < 0, "Wrong value of maxCostAllowed!");
@@ -697,6 +766,8 @@ void EncCu::xCompressCU( CodingStructure*& tempCS, CodingStructure*& bestCS, Par
     m_bestBcwCost.fill(std::numeric_limits<double>::max());
     m_bestBcwIdx.fill(BCW_NUM);
   }
+  bool aiSplitEvaluated = false;
+  bool aiEarlyTerminateNoSplit = false;
   do
   {
     for (int i = compBegin; i < (compBegin + numComp); i++)
@@ -865,6 +936,30 @@ void EncCu::xCompressCU( CodingStructure*& tempCS, CodingStructure*& bestCS, Par
     }
     else if( isModeSplit( currTestMode ) )
     {
+      // Early Termination: Chỉ tính đặc trưng 1 lần cho mỗi CU khi bật FastAIQTMT
+      if (m_pcEncCfg->getUseFastAIQTMT() && isLuma(partitioner.chType) && bestCS->cost != MAX_DOUBLE && !bestCS->cus.empty())
+      {
+        if (!aiSplitEvaluated)
+        {
+          aiSplitEvaluated = true;
+          const CompArea& blk = partitioner.currArea().Y();
+          // Tuyệt đối không can thiệp tại biên ảnh (boundary blocks phải chia theo chuẩn VVC)
+          // Chỉ can thiệp dừng sớm ở các khối sub-CTU (width <= 32 && height <= 32)
+          if (blk.width <= 32 && blk.height <= 32 && blk.width >= 16 && blk.height >= 16 &&
+              blk.x + blk.width <= bestCS->picture->lwidth() &&
+              blk.y + blk.height <= bestCS->picture->lheight())
+          {
+            const CPelBuf pelBuf = tempCS->getOrgBuf(blk);
+            int qp = tempCS->slice ? tempCS->slice->getSliceQp() : 32;
+            CuPredictor::CuFeatures feats = CuPredictor::extractFeatures(pelBuf.buf, pelBuf.stride, blk.width, blk.height, qp);
+            aiEarlyTerminateNoSplit = CuPredictor::shouldEarlyTerminateNoSplit(feats, (float)m_pcEncCfg->getFastAIQTMTThresh());
+          }
+        }
+        if (aiEarlyTerminateNoSplit)
+        {
+          continue; // Bỏ qua nhánh split này một cách an toàn, duy trì trạng thái máy phân vùng
+        }
+      }
       if (bestCS->cus.size() != 0)
       {
         splitmode = bestCS->cus[0]->splitSeries;
@@ -1030,6 +1125,8 @@ void EncCu::xCompressCU( CodingStructure*& tempCS, CodingStructure*& bestCS, Par
   CHECK( bestCS->cus.empty()                                   , "No possible encoding found" );
   CHECK( bestCS->cus[0]->predMode == NUMBER_OF_PREDICTION_MODES, "No possible encoding found" );
   CHECK( bestCS->cost             == MAX_DOUBLE                , "No possible encoding found" );
+
+  saveCuTrainingData(bestCS, partitioner);
 }
 
 #if SHARP_LUMA_DELTA_QP || ENABLE_QPA_SUB_CTU

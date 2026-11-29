@@ -126,7 +126,7 @@ def resolve_yuv_bps(name, bit_depth=None):
     return 1
 
 
-def run_extraction(sequences, frames=1, frame_skip=60, qps=[32], max_seq=None, encoder_path=None, bit_depth=None):
+def run_extraction(sequences, frames=1, frame_skip=60, qps=[32], max_seq=None, encoder_path=None, bit_depth=None, output_csv=OUTPUT_CSV, overwrite=False):
     encoder_exe = find_encoder_executable(encoder_path)
     if not os.path.exists(encoder_exe):
         print(f"Error: Encoder executable not found at: {encoder_exe}")
@@ -136,10 +136,12 @@ def run_extraction(sequences, frames=1, frame_skip=60, qps=[32], max_seq=None, e
     if max_seq:
         sequences = sequences[:max_seq]
 
-    os.makedirs(os.path.dirname(OUTPUT_CSV), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(output_csv)), exist_ok=True)
+    if overwrite and os.path.exists(output_csv):
+        os.remove(output_csv)
     env = os.environ.copy()
     env["VTM_DUMP_DATASET"] = "1"
-    env["VTM_DATASET_PATH"] = OUTPUT_CSV
+    env["VTM_DATASET_PATH"] = output_csv
 
     total_tasks = len(sequences) * len(qps)
     task_idx = 0
@@ -148,10 +150,11 @@ def run_extraction(sequences, frames=1, frame_skip=60, qps=[32], max_seq=None, e
     print("=" * 70)
     print(f"VVC CTC Data Extraction: {len(sequences)} sequences, {frames} frame(s), fs={frame_skip}, QPs={qps}")
     print(f"Encoder: {encoder_exe} (FastSobelIntra=0, FastAIQTMT=0)")
-    print(f"Output CSV: {OUTPUT_CSV}")
+    print(f"Output CSV: {output_csv}")
     print("=" * 70)
 
     for name, path, w, h, fps in sequences:
+        env["VTM_SEQ_NAME"] = name
         is_y4m = path.lower().endswith(".y4m")
         if is_y4m:
             yw, yh, _, hdr_len, chroma_mult, bps = parse_y4m_header(path)
@@ -202,10 +205,10 @@ def run_extraction(sequences, frames=1, frame_skip=60, qps=[32], max_seq=None, e
     total_elapsed = time.time() - start_time
     print("=" * 70)
     print(f"All done in {total_elapsed:.1f}s!")
-    if os.path.exists(OUTPUT_CSV):
-        with open(OUTPUT_CSV, "r") as f:
+    if os.path.exists(output_csv):
+        with open(output_csv, "r") as f:
             lines = sum(1 for _ in f)
-        size_mb = os.path.getsize(OUTPUT_CSV) / (1024 * 1024)
+        size_mb = os.path.getsize(output_csv) / (1024 * 1024)
         print(f"Dataset total samples: {lines} rows ({size_mb:.2f} MB)")
     print("=" * 70)
 
@@ -219,8 +222,10 @@ if __name__ == "__main__":
     parser.add_argument("--folder", type=str, default=os.path.join("VideoSequences", "benchmark_34seq"), help="Folder containing .yuv/.y4m sequences")
     parser.add_argument("--encoder", "-e", type=str, default=None, help="Path to EncoderApp.exe executable")
     parser.add_argument("--bit-depth", type=int, choices=[8, 10], default=None, help="Input YUV bit depth (8 or 10; auto-detected for Y4M, defaults to 8 for YUV)")
+    parser.add_argument("--output", type=str, default=OUTPUT_CSV, help="Output CSV path")
+    parser.add_argument("--overwrite", action="store_true", help="Overwrite existing output CSV before extraction")
 
     args = parser.parse_args()
     seqs = get_video_sequences(args.folder)
     print(f"Found {len(seqs)} valid sequences in '{args.folder}'")
-    run_extraction(seqs, frames=args.frames, frame_skip=args.frame_skip, qps=args.qp, max_seq=args.max_seq, encoder_path=args.encoder, bit_depth=args.bit_depth)
+    run_extraction(seqs, frames=args.frames, frame_skip=args.frame_skip, qps=args.qp, max_seq=args.max_seq, encoder_path=args.encoder, bit_depth=args.bit_depth, output_csv=args.output, overwrite=args.overwrite)
