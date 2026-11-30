@@ -17,3 +17,14 @@ deploy
 /doc/_minted-software-manual/
 /.idea/
 /cmake-build-*/
+__pycache__/
+*.yuv
+*.vvc
+!data/test_64x64.yuv
+data/*.csv
+!data/benchmark_results.csv
+data/models/
+VideoSequences/
+vvc_cu_dataset.csv
+graphify-out/
+so_sanh/

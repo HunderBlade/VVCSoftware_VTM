@@ -399,6 +399,8 @@ protected:
 
   bool            m_isInitialized;
   bool            m_bestEscape;
+  int             m_sobelCachedPoc;
+  double          m_sobelFrameAvgGrad;
   double*         m_indexError[MAXPLTSIZE + 1];
   uint8_t*        m_minErrorIndexMap; // store the best index in terms of distortion for each pixel
   uint8_t         m_indexMapRDOQ   [2][NUM_TRELLIS_STATE][2 * MAX_CU_BLKSIZE_PLT];

@@ -1092,6 +1092,9 @@ bool EncAppCfg::parseCfg( int argc, char* argv[] )
   ("MergeRdCandQuotaCiip",                            m_mergeRdCandQuotaCiip,                               1, "Quota of CIIP merge candidates in full RD checking")
   ("MergeRdCandQuotaGpm",                             m_mergeRdCandQuotaGpm,        GEO_MAX_TRY_WEIGHTED_SATD, "Quota of GPM merge candidates in full RD checking")
   ("PBIntraFast",                                     m_usePbIntraFast,                                 false, "Fast assertion if the intra mode is probable")
+  ("FastSobelIntra",                                  m_useFastSobelIntra,                               true, "Enable Sobel edge analysis fast intra mode decision")
+  ("FastAIQTMT",                                      m_useFastAIQTMT,                                   true, "Enable AI decision tree fast QTMT CU partitioning")
+  ("FastAIQTMTThresh",                                m_fastAIQTMTThresh,                                0.60, "NO_SPLIT probability threshold for FastAIQTMT early termination")
   ("AMaxBT",                                          m_useAMaxBT,                                      false, "Adaptive maximal BT-size")
   ("E0023FastEnc",                                    m_e0023FastEnc,                                    true, "Fast encoding setting for QTBT (proposal E0023)")
   ("MTTSkipping",                                     m_useMttSkip,                                     false, "MTT split modes early termination")
@@ -2565,7 +2568,7 @@ bool EncAppCfg::parseCfg( int argc, char* argv[] )
     int          width          = 0;
     int          height         = 0;
     Fraction     frameRate;
-    int          inputBitDepth  = 0;
+    int          inputBitDepth  = 8;
     ChromaFormat chromaFormat = ChromaFormat::_420;
     Chroma420LocType locType        = Chroma420LocType::UNSPECIFIED;
 
@@ -5613,6 +5616,7 @@ void EncAppCfg::xPrintParameter()
   msg( VERBOSE, "MergeRdCandQuotaSubBlk:%d MergeRdCandQuotaCiip:%d MergeRdCandQuotaGpm:%d ",
     m_mergeRdCandQuotaSubBlk, m_mergeRdCandQuotaCiip, m_mergeRdCandQuotaGpm);
   msg( VERBOSE, "PBIntraFast:%d ", m_usePbIntraFast );
+  msg( VERBOSE, "FastSobelIntra:%d FastAIQTMT:%d FastAIQTMTThresh:%.2f ", m_useFastSobelIntra, m_useFastAIQTMT, m_fastAIQTMTThresh );
   if( m_ImvMode ) msg( VERBOSE, "IMV4PelFast:%d ", m_Imv4PelFast );
   if (m_mtsMode)
   {

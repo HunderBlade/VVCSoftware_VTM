@@ -131,91 +131,105 @@ inline CuFeatures extractFeatures(const int16_t* src, ptrdiff_t stride, int widt
 // 12-Tree RandomForest Early-Termination Ensemble (returns P(NO_SPLIT) in [0, 1])
 inline float predictNoSplitTree_0(const CuFeatures& f)
 {
-  if (f.total_grad <= 26.14032f)
+  if (f.total_grad <= 22.85833f)
   {
-    if (f.mean_gx <= 3.28542f)
+    if (f.diff_vert <= 7.80859f)
     {
-      if (f.quad_var <= 12.22897f)
+      if (f.qp <= 24.50000f)
       {
-        if (f.std_val <= 6.34469f)
+        if (f.std_val <= 6.00353f)
         {
-          if (f.mean_val <= 365.26367f)
+          if (f.diff_horz <= 4.37500f)
           {
-            if (f.quad_var <= 0.95859f)
+            if (f.mean_gy <= 5.62292f)
             {
-              return 1.00000f;
+              return 0.98416f;
             }
             else
             {
-              return 0.99206f;
+              return 0.89130f;
             }
           }
           else
           {
-            if (f.qp <= 24.50000f)
-            {
-              return 0.91011f;
-            }
-            else
-            {
-              return 0.97009f;
-            }
+            return 0.85484f;
           }
         }
         else
         {
-          if (f.std_val <= 7.91410f)
+          if (f.aspect_ratio <= 0.75000f)
           {
-            return 0.91837f;
+            if (f.mean_gy <= 7.13710f)
+            {
+              return 0.39683f;
+            }
+            else
+            {
+              return 0.16183f;
+            }
           }
           else
           {
-            return 0.83908f;
+            if (f.grad_ratio <= 0.57899f)
+            {
+              return 0.42016f;
+            }
+            else
+            {
+              return 0.63433f;
+            }
           }
         }
       }
       else
       {
-        if (f.grad_ratio <= 0.22322f)
+        if (f.var_val <= 253.34172f)
         {
-          if (f.var_val <= 3251.21106f)
+          if (f.std_val <= 8.54481f)
           {
             if (f.qp <= 29.50000f)
             {
-              return 0.38318f;
+              return 0.93936f;
             }
             else
             {
-              return 0.74419f;
+              return 0.99116f;
             }
           }
           else
           {
-            return 0.23333f;
+            if (f.diff_vert <= 5.71875f)
+            {
+              return 0.88686f;
+            }
+            else
+            {
+              return 0.84211f;
+            }
           }
         }
         else
         {
-          if (f.total_grad <= 5.97272f)
+          if (f.diff_horz <= 18.84180f)
           {
-            if (f.mean_gy <= 2.15833f)
+            if (f.std_val <= 26.55653f)
             {
-              return 0.99242f;
+              return 0.59002f;
             }
             else
             {
-              return 0.93750f;
+              return 0.28025f;
             }
           }
           else
           {
-            if (f.mean_val <= 200.91406f)
+            if (f.std_val <= 28.60162f)
             {
-              return 0.59259f;
+              return 0.80418f;
             }
             else
             {
-              return 0.81425f;
+              return 0.64058f;
             }
           }
         }
@@ -223,108 +237,101 @@ inline float predictNoSplitTree_0(const CuFeatures& f)
     }
     else
     {
-      if (f.std_val <= 21.91435f)
+      if (f.qp <= 29.50000f)
       {
-        if (f.std_val <= 14.23080f)
+        if (f.quad_var <= 107.41579f)
         {
-          if (f.mean_gy <= 3.12917f)
+          if (f.var_val <= 207.74873f)
           {
-            if (f.grad_ratio <= 5.58921f)
+            if (f.grad_ratio <= 1.01480f)
             {
-              return 0.82662f;
+              return 0.66102f;
             }
             else
             {
-              return 0.93902f;
+              return 0.83696f;
             }
           }
           else
           {
-            if (f.var_val <= 104.23273f)
+            if (f.mean_gx <= 5.70625f)
             {
-              return 0.88199f;
+              return 0.07273f;
             }
             else
             {
-              return 0.71528f;
+              return 0.42053f;
             }
           }
         }
         else
         {
-          if (f.mean_gy <= 3.34167f)
+          if (f.std_val <= 17.65148f)
           {
-            if (f.diff_horz <= 14.79688f)
-            {
-              return 0.79377f;
-            }
-            else
-            {
-              return 0.96078f;
-            }
+            return 0.81818f;
           }
           else
           {
-            if (f.quad_var <= 63.19695f)
+            if (f.total_grad <= 13.97500f)
             {
-              return 0.58351f;
+              return 0.55801f;
             }
             else
             {
-              return 0.68781f;
+              return 0.24205f;
             }
           }
         }
       }
       else
       {
-        if (f.total_grad <= 15.92500f)
+        if (f.mean_gy <= 9.35208f)
         {
-          if (f.diff_vert <= 22.96875f)
+          if (f.total_grad <= 16.14943f)
           {
-            if (f.total_grad <= 12.89698f)
+            if (f.aspect_ratio <= 0.75000f)
             {
-              return 0.61677f;
+              return 0.67742f;
             }
             else
             {
-              return 0.45131f;
+              return 0.86093f;
             }
           }
           else
           {
-            if (f.width <= 24.00000f)
+            if (f.var_val <= 417.13298f)
             {
-              return 0.72037f;
+              return 0.92157f;
             }
             else
             {
-              return 0.48387f;
+              return 0.51365f;
             }
           }
         }
         else
         {
-          if (f.var_val <= 798.74747f)
+          if (f.std_val <= 28.87355f)
           {
-            if (f.qp <= 29.50000f)
+            if (f.mean_val <= 576.57129f)
             {
-              return 0.28932f;
+              return 0.79793f;
             }
             else
             {
-              return 0.70833f;
+              return 0.38462f;
             }
           }
           else
           {
-            if (f.height <= 24.00000f)
+            if (f.log2_h <= 4.50000f)
             {
-              return 0.37645f;
+              return 0.42617f;
             }
             else
             {
-              return 0.25108f;
+              return 0.13000f;
             }
           }
         }
@@ -333,25 +340,32 @@ inline float predictNoSplitTree_0(const CuFeatures& f)
   }
   else
   {
-    if (f.total_grad <= 42.97066f)
+    if (f.var_val <= 3478.62231f)
     {
-      if (f.var_val <= 961.53998f)
+      if (f.var_val <= 979.49805f)
       {
-        if (f.var_val <= 733.64197f)
+        if (f.diff_vert <= 9.67188f)
         {
-          if (f.diff_vert <= 0.48828f)
+          if (f.std_val <= 19.37626f)
           {
-            return 0.71233f;
-          }
-          else
-          {
-            if (f.diff_vert <= 4.31250f)
+            if (f.std_val <= 18.39771f)
             {
-              return 0.48942f;
+              return 0.79433f;
             }
             else
             {
-              return 0.60252f;
+              return 0.95082f;
+            }
+          }
+          else
+          {
+            if (f.mean_val <= 407.98047f)
+            {
+              return 0.52962f;
+            }
+            else
+            {
+              return 0.69650f;
             }
           }
         }
@@ -359,77 +373,77 @@ inline float predictNoSplitTree_0(const CuFeatures& f)
         {
           if (f.qp <= 34.50000f)
           {
-            if (f.diff_vert <= 19.66211f)
+            if (f.var_val <= 614.31866f)
             {
-              return 0.24540f;
+              return 0.58049f;
             }
             else
             {
-              return 0.58462f;
+              return 0.37067f;
             }
           }
           else
           {
-            if (f.diff_horz <= 9.64844f)
+            if (f.grad_ratio <= 0.96504f)
             {
-              return 0.67143f;
+              return 0.91875f;
             }
             else
             {
-              return 0.84043f;
+              return 0.71739f;
             }
           }
         }
       }
       else
       {
-        if (f.height <= 24.00000f)
+        if (f.width <= 24.00000f)
         {
-          if (f.grad_ratio <= 10.79432f)
+          if (f.mean_val <= 179.35547f)
           {
             if (f.qp <= 34.50000f)
             {
-              return 0.17859f;
+              return 0.09206f;
             }
             else
             {
-              return 0.40035f;
+              return 0.39024f;
             }
           }
           else
           {
-            if (f.std_val <= 73.74623f)
+            if (f.aspect_ratio <= 0.75000f)
             {
-              return 0.47273f;
+              return 0.14751f;
             }
             else
             {
-              return 0.84298f;
+              return 0.44604f;
             }
           }
         }
         else
         {
-          if (f.quad_var <= 795.69016f)
+          if (f.grad_ratio <= 0.59302f)
           {
-            if (f.mean_gy <= 9.15927f)
+            if (f.aspect_ratio <= 1.50000f)
             {
-              return 0.43478f;
+              return 0.20968f;
             }
             else
             {
-              return 0.10739f;
+              return 0.54088f;
             }
           }
           else
           {
-            if (f.var_val <= 4495.48755f)
+            if (f.var_val <= 1240.74622f)
             {
-              return 0.11628f;
+              return 0.32203f;
             }
             else
             {
-              return 0.04223f;
+              return 0.07647f;
             }
           }
         }
@@ -437,59 +451,108 @@ inline float predictNoSplitTree_0(const CuFeatures& f)
     }
     else
     {
-      if (f.mean_gy <= 2.45000f)
+      if (f.var_val <= 9252.33740f)
       {
-        return 1.00000f;
-      }
-      else
-      {
-        if (f.quad_var <= 2355.74988f)
+        if (f.quad_var <= 256.19492f)
         {
-          if (f.var_val <= 4059.93079f)
+          if (f.grad_ratio <= 0.48922f)
           {
-            if (f.total_grad <= 70.18988f)
+            if (f.log2_h <= 4.50000f)
             {
-              return 0.26846f;
+              return 0.49142f;
             }
             else
             {
-              return 0.54321f;
+              return 0.26144f;
             }
           }
           else
           {
-            if (f.qp <= 34.50000f)
+            if (f.std_val <= 67.50943f)
             {
-              return 0.11402f;
+              return 0.25714f;
             }
             else
             {
-              return 0.20228f;
+              return 0.07173f;
             }
           }
         }
         else
         {
-          if (f.std_val <= 157.02592f)
+          if (f.grad_ratio <= 0.71033f)
           {
-            if (f.mean_gx <= 7.89987f)
+            if (f.aspect_ratio <= 0.75000f)
             {
-              return 0.47518f;
+              return 0.08333f;
             }
             else
             {
-              return 0.09040f;
+              return 0.29323f;
+            }
+          }
+          else
+          {
+            if (f.quad_var <= 5111.20361f)
+            {
+              return 0.14607f;
+            }
+            else
+            {
+              return 0.66667f;
+            }
+          }
+        }
+      }
+      else
+      {
+        if (f.log2_w <= 4.50000f)
+        {
+          if (f.mean_gy <= 2.44792f)
+          {
+            if (f.diff_horz <= 1.39062f)
+            {
+              return 0.94828f;
+            }
+            else
+            {
+              return 0.52577f;
             }
           }
           else
           {
             if (f.log2_h <= 4.50000f)
             {
-              return 0.05588f;
+              return 0.13545f;
             }
             else
             {
-              return 0.00452f;
+              return 0.01920f;
+            }
+          }
+        }
+        else
+        {
+          if (f.diff_vert <= 4.45020f)
+          {
+            if (f.diff_horz <= 104.42188f)
+            {
+              return 0.26667f;
+            }
+            else
+            {
+              return 0.02740f;
+            }
+          }
+          else
+          {
+            if (f.mean_gx <= 96.13306f)
+            {
+              return 0.02245f;
+            }
+            else
+            {
+              return 0.13804f;
             }
           }
         }
@@ -499,193 +562,193 @@ inline float predictNoSplitTree_0(const CuFeatures& f)
 }
 inline float predictNoSplitTree_1(const CuFeatures& f)
 {
-  if (f.std_val <= 28.98044f)
+  if (f.std_val <= 34.59472f)
   {
-    if (f.total_grad <= 8.52876f)
+    if (f.total_grad <= 9.84126f)
     {
-      if (f.mean_gx <= 2.94792f)
+      if (f.mean_gx <= 4.86983f)
       {
-        if (f.mean_gy <= 3.22917f)
+        if (f.mean_gy <= 4.02762f)
         {
           if (f.log2_w <= 4.50000f)
           {
-            if (f.grad_ratio <= 0.93864f)
+            if (f.mean_gx <= 2.45417f)
             {
-              return 0.95041f;
+              return 0.99283f;
             }
             else
             {
-              return 0.98656f;
+              return 0.95309f;
             }
           }
           else
           {
-            if (f.std_val <= 3.27714f)
+            if (f.std_val <= 11.07059f)
             {
-              return 1.00000f;
+              return 0.92780f;
             }
             else
             {
-              return 0.95312f;
+              return 0.63265f;
             }
           }
         }
         else
         {
-          if (f.mean_gx <= 2.30753f)
+          if (f.total_grad <= 8.98125f)
           {
-            return 0.98039f;
-          }
-          else
-          {
-            if (f.mean_val <= 353.85156f)
+            if (f.log2_h <= 4.50000f)
             {
-              return 0.69231f;
+              return 0.92221f;
             }
             else
             {
-              return 0.96000f;
+              return 0.67308f;
+            }
+          }
+          else
+          {
+            if (f.grad_ratio <= 0.47868f)
+            {
+              return 0.79310f;
+            }
+            else
+            {
+              return 0.86944f;
             }
           }
         }
       }
       else
       {
-        if (f.grad_ratio <= 0.75667f)
+        if (f.qp <= 29.50000f)
         {
-          return 0.68182f;
-        }
-        else
-        {
-          if (f.qp <= 24.50000f)
+          if (f.std_val <= 8.83813f)
           {
-            if (f.diff_vert <= 2.50586f)
-            {
-              return 0.89109f;
-            }
-            else
-            {
-              return 0.69101f;
-            }
+            return 0.75000f;
           }
           else
           {
-            if (f.log2_w <= 4.50000f)
-            {
-              return 0.94875f;
-            }
-            else
-            {
-              return 0.82524f;
-            }
+            return 0.44000f;
+          }
+        }
+        else
+        {
+          if (f.std_val <= 9.84361f)
+          {
+            return 1.00000f;
+          }
+          else
+          {
+            return 0.76923f;
           }
         }
       }
     }
     else
     {
-      if (f.qp <= 29.50000f)
+      if (f.qp <= 24.50000f)
       {
-        if (f.var_val <= 210.62671f)
+        if (f.aspect_ratio <= 0.75000f)
         {
-          if (f.mean_val <= 873.81250f)
+          if (f.mean_val <= 573.19141f)
           {
-            if (f.mean_gy <= 3.02083f)
+            if (f.std_val <= 23.03356f)
             {
-              return 0.81250f;
+              return 0.52542f;
             }
             else
             {
-              return 0.61930f;
+              return 0.23529f;
             }
           }
           else
           {
-            if (f.diff_horz <= 3.38281f)
+            if (f.var_val <= 70.75439f)
             {
-              return 0.96552f;
+              return 0.32468f;
             }
             else
             {
-              return 0.71154f;
+              return 0.03876f;
             }
           }
         }
         else
         {
-          if (f.mean_val <= 777.54688f)
+          if (f.total_grad <= 19.27433f)
           {
-            if (f.mean_gy <= 3.58333f)
+            if (f.std_val <= 7.03413f)
             {
-              return 0.71514f;
+              return 0.64655f;
             }
             else
             {
-              return 0.37283f;
+              return 0.40900f;
             }
           }
           else
           {
-            if (f.total_grad <= 22.54167f)
+            if (f.quad_var <= 41.07007f)
             {
-              return 0.34459f;
+              return 0.77126f;
             }
             else
             {
-              return 0.07634f;
+              return 0.49315f;
             }
           }
         }
       }
       else
       {
-        if (f.quad_var <= 30.99325f)
+        if (f.diff_vert <= 4.88672f)
         {
-          if (f.qp <= 34.50000f)
+          if (f.var_val <= 275.84116f)
           {
-            if (f.var_val <= 401.00931f)
+            if (f.grad_ratio <= 0.46887f)
             {
-              return 0.88590f;
+              return 0.87593f;
             }
             else
             {
-              return 0.55435f;
+              return 0.92490f;
             }
           }
           else
           {
-            if (f.total_grad <= 18.21042f)
+            if (f.qp <= 34.50000f)
             {
-              return 0.99430f;
+              return 0.59438f;
             }
             else
             {
-              return 0.94571f;
+              return 0.83877f;
             }
           }
         }
         else
         {
-          if (f.var_val <= 430.64185f)
+          if (f.total_grad <= 16.14943f)
           {
-            if (f.var_val <= 278.34300f)
+            if (f.qp <= 29.50000f)
             {
-              return 0.91653f;
+              return 0.64718f;
             }
             else
             {
-              return 0.81878f;
+              return 0.85275f;
             }
           }
           else
           {
-            if (f.quad_var <= 197.62346f)
+            if (f.qp <= 34.50000f)
             {
-              return 0.64681f;
+              return 0.53014f;
             }
             else
             {
-              return 0.82096f;
+              return 0.80150f;
             }
           }
         }
@@ -694,186 +757,186 @@ inline float predictNoSplitTree_1(const CuFeatures& f)
   }
   else
   {
-    if (f.std_val <= 81.52285f)
+    if (f.std_val <= 81.12255f)
     {
-      if (f.total_grad <= 19.06415f)
+      if (f.mean_gy <= 49.10618f)
       {
-        if (f.qp <= 29.50000f)
+        if (f.height <= 24.00000f)
         {
-          if (f.quad_var <= 606.67270f)
+          if (f.var_val <= 2992.73413f)
           {
-            if (f.diff_vert <= 35.54688f)
+            if (f.mean_gy <= 27.33333f)
             {
-              return 0.13589f;
+              return 0.34034f;
             }
             else
             {
-              return 0.43056f;
+              return 0.57318f;
             }
           }
           else
           {
-            if (f.mean_gy <= 3.73118f)
+            if (f.width <= 24.00000f)
             {
-              return 0.70879f;
+              return 0.25181f;
             }
             else
             {
-              return 0.36215f;
+              return 0.09857f;
             }
           }
         }
         else
         {
-          if (f.grad_ratio <= 6.11080f)
+          if (f.mean_gx <= 5.05108f)
           {
-            if (f.log2_w <= 4.50000f)
-            {
-              return 0.67427f;
-            }
-            else
-            {
-              return 0.40860f;
-            }
+            return 0.40741f;
           }
           else
           {
-            return 0.94030f;
+            if (f.qp <= 34.50000f)
+            {
+              return 0.03887f;
+            }
+            else
+            {
+              return 0.15611f;
+            }
           }
         }
       }
       else
       {
-        if (f.log2_h <= 4.50000f)
+        if (f.mean_gy <= 62.25833f)
         {
-          if (f.grad_ratio <= 11.04324f)
+          if (f.var_val <= 3744.47046f)
           {
-            if (f.std_val <= 50.17804f)
+            if (f.std_val <= 56.44865f)
             {
-              return 0.34980f;
+              return 0.67949f;
             }
             else
             {
-              return 0.23153f;
+              return 0.85821f;
             }
           }
           else
           {
-            if (f.diff_horz <= 1.20508f)
+            if (f.mean_val <= 485.73438f)
             {
-              return 1.00000f;
+              return 0.27381f;
             }
             else
             {
-              return 0.55072f;
+              return 0.41897f;
             }
           }
         }
         else
         {
-          if (f.grad_ratio <= 7.37383f)
+          if (f.grad_ratio <= 0.29523f)
           {
-            if (f.qp <= 34.50000f)
-            {
-              return 0.06619f;
-            }
-            else
-            {
-              return 0.20248f;
-            }
+            return 0.37736f;
           }
           else
           {
-            return 0.82979f;
+            if (f.std_val <= 63.68707f)
+            {
+              return 0.91803f;
+            }
+            else
+            {
+              return 0.73259f;
+            }
           }
         }
       }
     }
     else
     {
-      if (f.grad_ratio <= 7.70709f)
+      if (f.log2_h <= 4.50000f)
       {
-        if (f.total_grad <= 36.06495f)
+        if (f.total_grad <= 37.28958f)
         {
-          if (f.qp <= 29.50000f)
+          if (f.grad_ratio <= 7.25963f)
           {
-            if (f.grad_ratio <= 0.14154f)
+            if (f.var_val <= 14143.21191f)
             {
-              return 0.53061f;
+              return 0.24350f;
             }
             else
             {
-              return 0.09240f;
+              return 0.10000f;
             }
           }
           else
           {
-            if (f.aspect_ratio <= 1.50000f)
+            if (f.mean_val <= 200.65625f)
             {
-              return 0.33442f;
+              return 0.91228f;
             }
             else
             {
-              return 0.12651f;
+              return 0.66423f;
             }
           }
         }
         else
         {
-          if (f.grad_ratio <= 0.10965f)
+          if (f.var_val <= 50323.95703f)
           {
-            if (f.std_val <= 121.21987f)
+            if (f.quad_var <= 3682.78406f)
             {
-              return 0.47445f;
+              return 0.17703f;
             }
             else
             {
-              return 0.28947f;
+              return 0.10569f;
             }
           }
           else
           {
-            if (f.quad_var <= 604.05191f)
+            if (f.mean_val <= 699.89844f)
             {
-              return 0.17973f;
+              return 0.04357f;
             }
             else
             {
-              return 0.07206f;
+              return 0.10108f;
             }
           }
         }
       }
       else
       {
-        if (f.grad_ratio <= 20.65386f)
+        if (f.mean_gy <= 2.43145f)
         {
-          if (f.diff_horz <= 11.66211f)
+          return 0.43478f;
+        }
+        else
+        {
+          if (f.var_val <= 20807.57715f)
           {
-            if (f.qp <= 29.50000f)
+            if (f.mean_val <= 877.74805f)
             {
-              return 0.28470f;
+              return 0.03833f;
             }
             else
             {
-              return 0.57285f;
+              return 0.26042f;
             }
           }
           else
           {
-            if (f.mean_val <= 601.75781f)
+            if (f.mean_gx <= 104.75269f)
             {
-              return 0.16364f;
+              return 0.00264f;
             }
             else
             {
-              return 0.04167f;
+              return 0.02749f;
             }
           }
-        }
-        else
-        {
-          return 0.96203f;
         }
       }
     }
@@ -881,105 +944,91 @@ inline float predictNoSplitTree_1(const CuFeatures& f)
 }
 inline float predictNoSplitTree_2(const CuFeatures& f)
 {
-  if (f.std_val <= 28.98044f)
+  if (f.std_val <= 36.67688f)
   {
-    if (f.std_val <= 14.59506f)
+    if (f.qp <= 24.50000f)
     {
-      if (f.mean_gy <= 2.83602f)
+      if (f.mean_gy <= 4.12708f)
       {
-        if (f.quad_var <= 15.54565f)
+        if (f.quad_var <= 22.06319f)
         {
-          if (f.diff_horz <= 0.71484f)
+          if (f.log2_h <= 4.50000f)
           {
-            if (f.var_val <= 12.48669f)
+            if (f.var_val <= 34.73544f)
             {
-              return 1.00000f;
+              return 0.98673f;
             }
             else
             {
-              return 0.96026f;
+              return 0.80000f;
             }
           }
           else
           {
-            if (f.var_val <= 21.44199f)
-            {
-              return 0.99729f;
-            }
-            else
-            {
-              return 0.92469f;
-            }
+            return 0.84524f;
           }
         }
         else
         {
-          if (f.mean_gx <= 3.45000f)
+          if (f.var_val <= 149.13548f)
           {
-            if (f.diff_vert <= 3.07031f)
-            {
-              return 0.85507f;
-            }
-            else
-            {
-              return 0.95631f;
-            }
+            return 0.78481f;
           }
           else
           {
-            if (f.mean_val <= 482.04688f)
-            {
-              return 0.51880f;
-            }
-            else
-            {
-              return 0.89968f;
-            }
+            return 0.39286f;
           }
         }
       }
       else
       {
-        if (f.var_val <= 74.99423f)
+        if (f.log2_h <= 4.50000f)
         {
-          if (f.quad_var <= 2.26974f)
+          if (f.mean_gy <= 7.26979f)
           {
-            return 0.98361f;
-          }
-          else
-          {
-            if (f.diff_vert <= 1.35156f)
+            if (f.grad_ratio <= 1.27369f)
             {
-              return 0.80734f;
+              return 0.65371f;
             }
             else
             {
-              return 0.92678f;
+              return 0.20438f;
+            }
+          }
+          else
+          {
+            if (f.mean_gy <= 12.14167f)
+            {
+              return 0.40733f;
+            }
+            else
+            {
+              return 0.58137f;
             }
           }
         }
         else
         {
-          if (f.qp <= 24.50000f)
+          if (f.grad_ratio <= 0.43740f)
           {
-            if (f.total_grad <= 6.78142f)
+            if (f.diff_vert <= 1.28223f)
             {
-              return 0.75758f;
+              return 0.00000f;
             }
             else
             {
-              return 0.48077f;
+              return 0.10448f;
             }
           }
           else
           {
-            if (f.mean_gy <= 6.09792f)
+            if (f.aspect_ratio <= 0.75000f)
             {
-              return 0.84358f;
+              return 0.27476f;
             }
             else
             {
-              return 0.90476f;
+              return 0.15888f;
             }
           }
         }
@@ -987,108 +1036,108 @@ inline float predictNoSplitTree_2(const CuFeatures& f)
     }
     else
     {
-      if (f.diff_horz <= 17.93164f)
+      if (f.std_val <= 17.49004f)
       {
-        if (f.mean_gy <= 3.72224f)
+        if (f.qp <= 29.50000f)
         {
-          if (f.diff_vert <= 12.91211f)
+          if (f.std_val <= 9.61696f)
           {
-            if (f.total_grad <= 16.67823f)
+            if (f.std_val <= 7.44048f)
             {
-              return 0.91601f;
+              return 0.96656f;
             }
             else
             {
-              return 0.55405f;
+              return 0.85855f;
             }
           }
           else
           {
-            if (f.qp <= 24.50000f)
+            if (f.mean_val <= 921.36914f)
             {
-              return 0.47445f;
+              return 0.73913f;
             }
             else
             {
-              return 0.78125f;
+              return 0.31915f;
             }
           }
         }
         else
         {
-          if (f.std_val <= 23.62645f)
+          if (f.var_val <= 123.39877f)
           {
-            if (f.qp <= 29.50000f)
+            if (f.mean_gx <= 3.93854f)
             {
-              return 0.34621f;
+              return 0.99539f;
             }
             else
             {
-              return 0.81220f;
+              return 0.98041f;
             }
           }
           else
           {
-            if (f.diff_horz <= 4.72266f)
+            if (f.std_val <= 11.29612f)
             {
-              return 0.55824f;
+              return 0.65909f;
             }
             else
             {
-              return 0.44421f;
+              return 0.91778f;
             }
           }
         }
       }
       else
       {
-        if (f.var_val <= 426.21881f)
+        if (f.height <= 24.00000f)
         {
-          if (f.quad_var <= 169.14401f)
+          if (f.grad_ratio <= 1.06622f)
           {
-            if (f.mean_gx <= 11.50833f)
+            if (f.std_val <= 28.60855f)
             {
-              return 0.73889f;
+              return 0.71803f;
             }
             else
             {
-              return 0.95385f;
+              return 0.58645f;
             }
           }
           else
           {
-            if (f.diff_horz <= 23.31250f)
+            if (f.diff_vert <= 38.61328f)
             {
-              return 0.98361f;
+              return 0.48829f;
             }
             else
             {
-              return 0.86628f;
+              return 0.86207f;
             }
           }
         }
         else
         {
-          if (f.mean_val <= 283.32031f)
+          if (f.var_val <= 650.68408f)
           {
-            if (f.total_grad <= 18.54325f)
+            if (f.qp <= 34.50000f)
             {
-              return 0.77473f;
+              return 0.41401f;
             }
             else
             {
-              return 0.39683f;
+              return 0.83654f;
             }
           }
           else
           {
-            if (f.qp <= 29.50000f)
+            if (f.mean_val <= 595.49023f)
             {
-              return 0.33494f;
+              return 0.39200f;
             }
             else
             {
-              return 0.71212f;
+              return 0.17143f;
             }
           }
         }
@@ -1097,89 +1146,103 @@ inline float predictNoSplitTree_2(const CuFeatures& f)
   }
   else
   {
-    if (f.var_val <= 4115.74414f)
+    if (f.diff_vert <= 12.29492f)
     {
-      if (f.total_grad <= 16.32500f)
+      if (f.height <= 24.00000f)
       {
-        if (f.mean_val <= 168.91406f)
+        if (f.mean_gx <= 33.89167f)
         {
-          return 0.12000f;
-        }
-        else
-        {
-          if (f.quad_var <= 464.75632f)
+          if (f.diff_horz <= 107.64062f)
           {
-            if (f.grad_ratio <= 1.44466f)
+            if (f.grad_ratio <= 0.78567f)
             {
-              return 0.29197f;
+              return 0.45015f;
             }
             else
             {
-              return 0.62264f;
+              return 0.20294f;
             }
           }
           else
           {
-            if (f.qp <= 29.50000f)
+            if (f.mean_gy <= 30.53333f)
             {
-              return 0.57870f;
+              return 0.30108f;
             }
             else
             {
-              return 0.78756f;
+              return 0.14243f;
+            }
+          }
+        }
+        else
+        {
+          if (f.total_grad <= 260.05162f)
+          {
+            if (f.mean_val <= 417.51367f)
+            {
+              return 0.16008f;
+            }
+            else
+            {
+              return 0.08353f;
+            }
+          }
+          else
+          {
+            if (f.std_val <= 202.32605f)
+            {
+              return 0.60000f;
+            }
+            else
+            {
+              return 0.09459f;
             }
           }
         }
       }
       else
       {
-        if (f.aspect_ratio <= 0.75000f)
+        if (f.mean_gx <= 5.20484f)
         {
-          if (f.var_val <= 1994.90106f)
+          if (f.std_val <= 74.22495f)
           {
-            if (f.qp <= 34.50000f)
-            {
-              return 0.11178f;
-            }
-            else
-            {
-              return 0.48466f;
-            }
+            return 0.14754f;
           }
           else
           {
-            if (f.mean_gx <= 8.97917f)
+            if (f.mean_gx <= 4.14140f)
             {
-              return 0.32500f;
+              return 0.64583f;
             }
             else
             {
-              return 0.09160f;
+              return 0.37079f;
             }
           }
         }
         else
         {
-          if (f.var_val <= 2154.39453f)
+          if (f.mean_gx <= 32.30860f)
           {
-            if (f.log2_w <= 4.50000f)
+            if (f.mean_gy <= 50.45464f)
             {
-              return 0.39135f;
+              return 0.07180f;
             }
             else
             {
-              return 0.23741f;
+              return 0.26000f;
             }
           }
           else
           {
-            if (f.mean_gx <= 36.65417f)
+            if (f.mean_gx <= 103.80164f)
             {
-              return 0.26024f;
+              return 0.01240f;
             }
             else
             {
-              return 0.41985f;
+              return 0.06818f;
             }
           }
         }
@@ -1187,101 +1250,108 @@ inline float predictNoSplitTree_2(const CuFeatures& f)
     }
     else
     {
-      if (f.var_val <= 12342.82520f)
+      if (f.std_val <= 83.62812f)
       {
-        if (f.total_grad <= 133.35000f)
+        if (f.grad_ratio <= 0.47537f)
         {
-          if (f.mean_gy <= 3.35417f)
+          if (f.mean_gy <= 60.40833f)
           {
-            if (f.mean_gy <= 2.18542f)
+            if (f.height <= 24.00000f)
             {
-              return 0.90877f;
+              return 0.36392f;
             }
             else
             {
-              return 0.49451f;
+              return 0.04545f;
             }
           }
           else
           {
-            if (f.mean_gx <= 4.79375f)
+            if (f.mean_gx <= 24.46667f)
             {
-              return 0.39796f;
+              return 0.76087f;
             }
             else
             {
-              return 0.13835f;
+              return 1.00000f;
             }
           }
         }
         else
         {
-          if (f.qp <= 24.50000f)
+          if (f.height <= 24.00000f)
           {
-            return 0.49333f;
-          }
-          else
-          {
-            if (f.diff_horz <= 31.98438f)
+            if (f.qp <= 34.50000f)
             {
-              return 0.82105f;
+              return 0.19362f;
             }
             else
             {
-              return 0.48936f;
+              return 0.38630f;
+            }
+          }
+          else
+          {
+            if (f.std_val <= 44.99766f)
+            {
+              return 0.24752f;
+            }
+            else
+            {
+              return 0.05103f;
             }
           }
         }
       }
       else
       {
-        if (f.grad_ratio <= 0.14120f)
+        if (f.grad_ratio <= 7.34938f)
         {
-          if (f.diff_horz <= 148.28516f)
+          if (f.mean_gx <= 86.66042f)
           {
-            if (f.mean_gx <= 7.36042f)
+            if (f.log2_w <= 4.50000f)
             {
-              return 0.53595f;
+              return 0.10434f;
             }
             else
             {
-              return 0.14925f;
+              return 0.02458f;
             }
           }
           else
           {
-            if (f.diff_horz <= 196.66797f)
+            if (f.var_val <= 45830.47656f)
             {
-              return 0.05263f;
+              return 0.22087f;
             }
             else
             {
-              return 0.26316f;
+              return 0.07073f;
             }
           }
         }
         else
         {
-          if (f.log2_w <= 4.50000f)
+          if (f.mean_gx <= 36.09896f)
           {
-            if (f.log2_h <= 4.50000f)
+            if (f.grad_ratio <= 32.87009f)
             {
-              return 0.09069f;
+              return 0.55676f;
             }
             else
             {
-              return 0.02558f;
+              return 0.90196f;
             }
           }
           else
           {
-            if (f.diff_horz <= 5.56152f)
+            if (f.diff_vert <= 43.28906f)
             {
-              return 0.08383f;
+              return 0.06522f;
             }
             else
             {
-              return 0.00705f;
+              return 0.24930f;
             }
           }
         }
@@ -1291,105 +1361,105 @@ inline float predictNoSplitTree_2(const CuFeatures& f)
 }
 inline float predictNoSplitTree_3(const CuFeatures& f)
 {
-  if (f.var_val <= 839.86603f)
+  if (f.var_val <= 1081.00934f)
   {
-    if (f.diff_horz <= 2.40234f)
+    if (f.diff_vert <= 7.68164f)
     {
-      if (f.var_val <= 77.43682f)
+      if (f.qp <= 24.50000f)
       {
-        if (f.var_val <= 19.78003f)
+        if (f.var_val <= 37.48290f)
         {
-          if (f.diff_vert <= 1.90820f)
+          if (f.var_val <= 27.08240f)
           {
-            return 1.00000f;
-          }
-          else
-          {
-            if (f.var_val <= 8.54459f)
+            if (f.mean_gx <= 2.45081f)
             {
-              return 1.00000f;
+              return 0.96809f;
             }
             else
             {
-              return 0.97633f;
+              return 1.00000f;
+            }
+          }
+          else
+          {
+            if (f.diff_vert <= 1.34375f)
+            {
+              return 0.81579f;
+            }
+            else
+            {
+              return 0.90265f;
             }
           }
         }
         else
         {
-          if (f.diff_vert <= 2.91016f)
+          if (f.height <= 24.00000f)
           {
-            if (f.qp <= 24.50000f)
+            if (f.grad_ratio <= 0.49644f)
             {
-              return 0.90526f;
+              return 0.47470f;
             }
             else
             {
-              return 1.00000f;
+              return 0.59269f;
             }
           }
           else
           {
-            if (f.mean_gx <= 4.67742f)
+            if (f.grad_ratio <= 0.50529f)
             {
-              return 0.93916f;
+              return 0.11157f;
             }
             else
             {
-              return 0.76471f;
+              return 0.32599f;
             }
           }
         }
       }
       else
       {
-        if (f.qp <= 29.50000f)
+        if (f.total_grad <= 14.55833f)
         {
-          if (f.total_grad <= 25.76405f)
+          if (f.grad_ratio <= 1.44617f)
           {
-            if (f.mean_val <= 469.87891f)
+            if (f.var_val <= 143.27852f)
             {
-              return 0.50787f;
+              return 0.93876f;
             }
             else
             {
-              return 0.68837f;
+              return 0.74189f;
             }
           }
           else
           {
-            if (f.var_val <= 565.05606f)
-            {
-              return 0.17273f;
-            }
-            else
-            {
-              return 0.50000f;
-            }
+            return 0.61333f;
           }
         }
         else
         {
-          if (f.log2_w <= 4.50000f)
+          if (f.qp <= 34.50000f)
           {
-            if (f.var_val <= 287.93755f)
+            if (f.var_val <= 299.49255f)
             {
-              return 0.93172f;
+              return 0.84250f;
             }
             else
             {
-              return 0.82353f;
+              return 0.58492f;
             }
           }
           else
           {
-            if (f.diff_horz <= 0.86523f)
+            if (f.mean_val <= 429.83594f)
             {
-              return 0.89286f;
+              return 0.77350f;
             }
             else
             {
-              return 0.67500f;
+              return 0.92203f;
             }
           }
         }
@@ -1397,101 +1467,87 @@ inline float predictNoSplitTree_3(const CuFeatures& f)
     }
     else
     {
-      if (f.total_grad <= 9.01250f)
+      if (f.total_grad <= 13.52345f)
       {
-        if (f.qp <= 24.50000f)
+        if (f.mean_val <= 950.87500f)
         {
-          if (f.std_val <= 8.22612f)
+          if (f.std_val <= 13.16527f)
           {
-            if (f.std_val <= 4.82456f)
+            if (f.mean_val <= 177.48242f)
             {
-              return 0.96341f;
+              return 0.78750f;
             }
             else
             {
-              return 0.87261f;
+              return 0.94256f;
             }
           }
           else
           {
-            if (f.total_grad <= 7.64167f)
+            if (f.grad_ratio <= 0.68607f)
             {
-              return 0.75263f;
+              return 0.43548f;
             }
             else
             {
-              return 0.48966f;
+              return 0.74146f;
             }
           }
         }
         else
         {
-          if (f.diff_vert <= 5.00781f)
-          {
-            if (f.qp <= 29.50000f)
-            {
-              return 0.92308f;
-            }
-            else
-            {
-              return 0.98400f;
-            }
-          }
-          else
-          {
-            if (f.qp <= 29.50000f)
-            {
-              return 0.85283f;
-            }
-            else
-            {
-              return 0.92081f;
-            }
-          }
+          return 0.45161f;
         }
       }
       else
       {
-        if (f.total_grad <= 17.75208f)
+        if (f.height <= 24.00000f)
         {
-          if (f.grad_ratio <= 2.78191f)
+          if (f.qp <= 29.50000f)
           {
-            if (f.std_val <= 11.06830f)
+            if (f.var_val <= 237.89615f)
             {
-              return 0.84713f;
+              return 0.78322f;
             }
             else
             {
-              return 0.59946f;
+              return 0.39703f;
             }
           }
           else
           {
-            if (f.grad_ratio <= 4.20256f)
+            if (f.grad_ratio <= 1.19671f)
             {
-              return 0.86068f;
+              return 0.78141f;
             }
             else
             {
-              return 0.70085f;
+              return 0.65993f;
             }
           }
         }
         else
         {
-          if (f.std_val <= 13.53249f)
+          if (f.std_val <= 23.93031f)
           {
-            return 0.89474f;
-          }
-          else
-          {
-            if (f.quad_var <= 243.05582f)
+            if (f.grad_ratio <= 1.11200f)
             {
-              return 0.51716f;
+              return 0.77419f;
             }
             else
             {
-              return 0.66372f;
+              return 0.62500f;
+            }
+          }
+          else
+          {
+            if (f.mean_gy <= 15.67137f)
+            {
+              return 0.19192f;
+            }
+            else
+            {
+              return 0.48000f;
             }
           }
         }
@@ -1500,103 +1556,96 @@ inline float predictNoSplitTree_3(const CuFeatures& f)
   }
   else
   {
-    if (f.total_grad <= 32.45067f)
+    if (f.std_val <= 81.03080f)
     {
-      if (f.qp <= 34.50000f)
+      if (f.mean_gy <= 50.64409f)
       {
-        if (f.total_grad <= 15.94973f)
+        if (f.var_val <= 2894.29248f)
         {
-          if (f.mean_gy <= 3.65833f)
+          if (f.height <= 24.00000f)
           {
-            if (f.grad_ratio <= 3.44431f)
+            if (f.mean_gy <= 23.10625f)
             {
-              return 0.63265f;
+              return 0.32919f;
             }
             else
             {
-              return 0.83673f;
+              return 0.51339f;
             }
           }
           else
           {
-            if (f.quad_var <= 518.87701f)
+            if (f.mean_gx <= 5.94167f)
             {
-              return 0.22819f;
+              return 0.36364f;
             }
             else
             {
-              return 0.56771f;
+              return 0.10909f;
             }
           }
         }
         else
         {
-          if (f.mean_gy <= 2.92634f)
+          if (f.diff_horz <= 62.15625f)
           {
-            if (f.mean_gx <= 20.64567f)
+            if (f.width <= 24.00000f)
             {
-              return 0.46774f;
+              return 0.19349f;
             }
             else
             {
-              return 0.81366f;
+              return 0.04304f;
             }
           }
           else
           {
-            if (f.log2_w <= 4.50000f)
+            if (f.quad_var <= 3279.29688f)
             {
-              return 0.25135f;
+              return 0.30927f;
             }
             else
             {
-              return 0.08898f;
+              return 0.56000f;
             }
           }
         }
       }
       else
       {
-        if (f.log2_h <= 4.50000f)
+        if (f.grad_ratio <= 0.27797f)
         {
-          if (f.aspect_ratio <= 1.50000f)
+          if (f.qp <= 29.50000f)
           {
-            if (f.grad_ratio <= 0.37954f)
-            {
-              return 0.46875f;
-            }
-            else
-            {
-              return 0.62657f;
-            }
+            return 0.08824f;
           }
           else
           {
-            if (f.quad_var <= 514.24966f)
-            {
-              return 0.46875f;
-            }
-            else
-            {
-              return 0.27059f;
-            }
+            return 0.28814f;
           }
         }
         else
         {
-          if (f.var_val <= 1183.95953f)
+          if (f.quad_var <= 440.35022f)
           {
-            return 0.71429f;
-          }
-          else
-          {
-            if (f.mean_gy <= 4.76512f)
+            if (f.aspect_ratio <= 0.75000f)
             {
-              return 0.61224f;
+              return 0.35938f;
             }
             else
             {
-              return 0.29740f;
+              return 0.74259f;
+            }
+          }
+          else
+          {
+            if (f.total_grad <= 88.48333f)
+            {
+              return 0.36486f;
+            }
+            else
+            {
+              return 0.59091f;
             }
           }
         }
@@ -1604,87 +1653,87 @@ inline float predictNoSplitTree_3(const CuFeatures& f)
     }
     else
     {
-      if (f.std_val <= 75.49539f)
+      if (f.grad_ratio <= 0.09287f)
       {
-        if (f.mean_gy <= 1.57870f)
+        if (f.var_val <= 20478.23828f)
         {
-          return 1.00000f;
-        }
-        else
-        {
-          if (f.log2_h <= 4.50000f)
+          if (f.var_val <= 10131.15723f)
           {
-            if (f.var_val <= 2432.12183f)
-            {
-              return 0.36248f;
-            }
-            else
-            {
-              return 0.23315f;
-            }
+            return 0.33333f;
           }
           else
           {
-            if (f.qp <= 34.50000f)
+            if (f.quad_var <= 1424.15027f)
             {
-              return 0.04722f;
+              return 0.83929f;
             }
             else
             {
-              return 0.18116f;
+              return 0.69231f;
             }
+          }
+        }
+        else
+        {
+          if (f.var_val <= 39613.78125f)
+          {
+            return 0.28846f;
+          }
+          else
+          {
+            return 0.52632f;
           }
         }
       }
       else
       {
-        if (f.std_val <= 111.11909f)
+        if (f.grad_ratio <= 7.61526f)
         {
-          if (f.mean_gy <= 3.35417f)
+          if (f.quad_var <= 6984.59644f)
           {
-            if (f.quad_var <= 2591.04102f)
+            if (f.aspect_ratio <= 0.75000f)
             {
-              return 0.67442f;
+              return 0.03804f;
             }
             else
             {
-              return 0.96154f;
+              return 0.14859f;
+            }
+          }
+          else
+          {
+            if (f.width <= 24.00000f)
+            {
+              return 0.08260f;
+            }
+            else
+            {
+              return 0.01509f;
+            }
+          }
+        }
+        else
+        {
+          if (f.total_grad <= 39.30830f)
+          {
+            if (f.diff_horz <= 1.49219f)
+            {
+              return 0.89024f;
+            }
+            else
+            {
+              return 0.59659f;
             }
           }
           else
           {
             if (f.qp <= 34.50000f)
             {
-              return 0.10179f;
+              return 0.10877f;
             }
             else
             {
-              return 0.20221f;
-            }
-          }
-        }
-        else
-        {
-          if (f.mean_gx <= 8.63958f)
-          {
-            if (f.qp <= 29.50000f)
-            {
-              return 0.09442f;
-            }
-            else
-            {
-              return 0.36223f;
-            }
-          }
-          else
-          {
-            if (f.mean_gy <= 4.60228f)
-            {
-              return 0.37368f;
-            }
-            else
-            {
-              return 0.06367f;
+              return 0.39200f;
             }
           }
         }
@@ -1694,200 +1743,214 @@ inline float predictNoSplitTree_3(const CuFeatures& f)
 }
 inline float predictNoSplitTree_4(const CuFeatures& f)
 {
-  if (f.quad_var <= 214.76244f)
+  if (f.quad_var <= 187.46179f)
   {
-    if (f.mean_gy <= 3.93125f)
+    if (f.mean_gy <= 8.40521f)
     {
-      if (f.var_val <= 64.49105f)
+      if (f.var_val <= 256.30034f)
       {
-        if (f.std_val <= 4.60718f)
+        if (f.qp <= 24.50000f)
         {
-          if (f.total_grad <= 4.61875f)
+          if (f.total_grad <= 8.98125f)
           {
-            if (f.total_grad <= 4.52093f)
+            if (f.diff_horz <= 6.73438f)
             {
-              return 0.99583f;
+              return 0.91477f;
             }
             else
             {
-              return 0.96512f;
+              return 0.76963f;
             }
           }
           else
           {
-            return 1.00000f;
+            if (f.log2_h <= 4.50000f)
+            {
+              return 0.53667f;
+            }
+            else
+            {
+              return 0.18243f;
+            }
           }
         }
         else
         {
-          if (f.mean_gx <= 7.42608f)
+          if (f.grad_ratio <= 1.50582f)
           {
-            if (f.total_grad <= 7.41250f)
+            if (f.std_val <= 10.69968f)
             {
-              return 0.94274f;
+              return 0.95513f;
             }
             else
             {
-              return 0.81111f;
+              return 0.86835f;
             }
           }
           else
           {
-            return 1.00000f;
+            if (f.mean_val <= 532.80859f)
+            {
+              return 0.89091f;
+            }
+            else
+            {
+              return 0.61111f;
+            }
           }
         }
       }
       else
       {
-        if (f.std_val <= 23.02862f)
+        if (f.std_val <= 22.44192f)
         {
-          if (f.mean_val <= 486.78906f)
+          if (f.mean_val <= 628.04346f)
           {
-            if (f.diff_horz <= 2.71484f)
+            if (f.qp <= 29.50000f)
             {
-              return 0.84388f;
+              return 0.43111f;
             }
             else
             {
-              return 0.68308f;
+              return 0.81659f;
             }
           }
           else
           {
-            if (f.mean_gy <= 3.47500f)
+            if (f.quad_var <= 71.51268f)
             {
-              return 0.90189f;
+              return 0.26984f;
             }
             else
             {
-              return 0.75472f;
+              return 0.47917f;
             }
           }
         }
         else
         {
-          if (f.std_val <= 53.27991f)
+          if (f.diff_vert <= 23.99219f)
           {
-            if (f.std_val <= 36.95359f)
+            if (f.mean_val <= 554.91016f)
             {
-              return 0.55866f;
+              return 0.24068f;
             }
             else
             {
-              return 0.22414f;
+              return 0.45946f;
             }
           }
           else
           {
-            return 0.78161f;
+            return 0.72222f;
           }
         }
       }
     }
     else
     {
-      if (f.grad_ratio <= 1.30924f)
+      if (f.std_val <= 31.20961f)
       {
-        if (f.total_grad <= 25.22083f)
+        if (f.qp <= 29.50000f)
         {
-          if (f.std_val <= 19.98027f)
+          if (f.height <= 24.00000f)
           {
-            if (f.qp <= 29.50000f)
+            if (f.mean_val <= 641.83398f)
             {
-              return 0.54750f;
+              return 0.59265f;
             }
             else
             {
-              return 0.88877f;
+              return 0.13750f;
             }
           }
           else
           {
-            if (f.height <= 24.00000f)
+            if (f.mean_val <= 532.03516f)
             {
-              return 0.50418f;
+              return 0.17692f;
             }
             else
             {
-              return 0.35664f;
+              return 0.39604f;
             }
           }
         }
         else
         {
-          if (f.std_val <= 27.34801f)
+          if (f.std_val <= 22.41529f)
           {
-            if (f.diff_horz <= 5.28906f)
+            if (f.total_grad <= 13.01351f)
             {
-              return 0.60000f;
+              return 0.97544f;
             }
             else
             {
-              return 0.48321f;
+              return 0.88300f;
             }
           }
           else
           {
-            if (f.height <= 24.00000f)
+            if (f.mean_val <= 427.84375f)
             {
-              return 0.32765f;
+              return 0.56836f;
             }
             else
             {
-              return 0.13832f;
+              return 0.72973f;
             }
           }
         }
       }
       else
       {
-        if (f.std_val <= 19.88031f)
+        if (f.total_grad <= 42.87292f)
         {
-          if (f.var_val <= 204.19312f)
+          if (f.std_val <= 42.66110f)
           {
-            if (f.total_grad <= 14.54214f)
+            if (f.mean_gy <= 22.83884f)
             {
-              return 0.81609f;
+              return 0.28970f;
             }
             else
             {
-              return 0.61364f;
+              return 0.59016f;
             }
           }
           else
           {
-            if (f.std_val <= 16.18143f)
+            if (f.diff_vert <= 5.48047f)
             {
-              return 0.44068f;
+              return 0.05385f;
             }
             else
             {
-              return 0.60289f;
+              return 0.13311f;
             }
           }
         }
         else
         {
-          if (f.total_grad <= 130.47860f)
+          if (f.std_val <= 67.61623f)
           {
-            if (f.width <= 24.00000f)
+            if (f.total_grad <= 70.33158f)
             {
-              return 0.28000f;
+              return 0.46043f;
             }
             else
             {
-              return 0.12136f;
+              return 0.70410f;
             }
           }
           else
           {
-            if (f.diff_horz <= 7.09766f)
+            if (f.mean_gy <= 62.46586f)
             {
-              return 0.64583f;
+              return 0.16284f;
             }
             else
             {
-              return 0.70588f;
+              return 0.48936f;
             }
           }
         }
@@ -1896,110 +1959,103 @@ inline float predictNoSplitTree_4(const CuFeatures& f)
   }
   else
   {
-    if (f.total_grad <= 27.40161f)
+    if (f.quad_var <= 1002.32626f)
     {
-      if (f.total_grad <= 16.40487f)
+      if (f.std_val <= 37.67324f)
       {
-        if (f.std_val <= 26.48776f)
+        if (f.std_val <= 28.58724f)
         {
-          if (f.mean_gy <= 4.47708f)
+          if (f.quad_var <= 469.91386f)
           {
-            if (f.grad_ratio <= 1.58471f)
+            if (f.mean_gx <= 4.32184f)
             {
-              return 1.00000f;
+              return 0.84492f;
             }
             else
             {
-              return 0.94393f;
+              return 0.60796f;
             }
           }
           else
           {
-            if (f.mean_val <= 402.69727f)
-            {
-              return 0.59633f;
-            }
-            else
-            {
-              return 0.88095f;
-            }
+            return 0.96429f;
           }
         }
         else
         {
-          if (f.mean_gy <= 3.45833f)
+          if (f.qp <= 29.50000f)
           {
-            if (f.width <= 24.00000f)
+            if (f.total_grad <= 36.12500f)
             {
-              return 0.77273f;
+              return 0.26055f;
             }
             else
             {
-              return 0.50794f;
+              return 0.63265f;
             }
           }
           else
           {
-            if (f.log2_w <= 4.50000f)
+            if (f.diff_vert <= 41.80859f)
             {
-              return 0.57045f;
+              return 0.59929f;
             }
             else
             {
-              return 0.32847f;
+              return 0.86842f;
             }
           }
         }
       }
       else
       {
-        if (f.qp <= 34.50000f)
+        if (f.height <= 24.00000f)
         {
-          if (f.diff_horz <= 2.14062f)
+          if (f.qp <= 34.50000f)
           {
-            if (f.total_grad <= 20.46667f)
+            if (f.grad_ratio <= 0.46537f)
             {
-              return 0.39623f;
+              return 0.35431f;
             }
             else
             {
-              return 0.74359f;
+              return 0.16748f;
             }
           }
           else
           {
-            if (f.var_val <= 797.34161f)
+            if (f.log2_w <= 4.50000f)
             {
-              return 0.49638f;
+              return 0.35517f;
             }
             else
             {
-              return 0.23835f;
+              return 0.18077f;
             }
           }
         }
         else
         {
-          if (f.log2_w <= 4.50000f)
+          if (f.diff_vert <= 2.78711f)
           {
-            if (f.quad_var <= 588.49478f)
+            if (f.std_val <= 72.82093f)
             {
-              return 0.71370f;
+              return 0.09412f;
             }
             else
             {
-              return 0.57393f;
+              return 0.44156f;
             }
           }
           else
           {
-            if (f.diff_vert <= 63.62500f)
+            if (f.quad_var <= 964.18198f)
             {
-              return 0.45614f;
+              return 0.05115f;
             }
             else
             {
-              return 0.25926f;
+              return 0.28571f;
             }
           }
         }
@@ -2007,74 +2063,102 @@ inline float predictNoSplitTree_4(const CuFeatures& f)
     }
     else
     {
-      if (f.grad_ratio <= 19.24036f)
+      if (f.std_val <= 83.62987f)
       {
-        if (f.total_grad <= 42.12030f)
+        if (f.grad_ratio <= 0.72537f)
         {
-          if (f.qp <= 34.50000f)
+          if (f.total_grad <= 23.84392f)
           {
-            if (f.var_val <= 1353.83746f)
+            if (f.qp <= 24.50000f)
             {
-              return 0.35860f;
+              return 0.12500f;
             }
             else
             {
-              return 0.15993f;
+              return 0.69643f;
             }
           }
           else
           {
-            if (f.width <= 24.00000f)
+            if (f.total_grad <= 61.89167f)
             {
-              return 0.43411f;
+              return 0.26714f;
             }
             else
             {
-              return 0.12012f;
+              return 0.54730f;
             }
           }
         }
         else
         {
-          if (f.width <= 24.00000f)
+          if (f.qp <= 34.50000f)
           {
-            if (f.qp <= 34.50000f)
+            if (f.std_val <= 44.90501f)
             {
-              return 0.10401f;
+              return 0.61111f;
             }
             else
             {
-              return 0.18068f;
+              return 0.18058f;
             }
           }
           else
           {
-            if (f.std_val <= 52.72213f)
+            if (f.mean_gy <= 9.75000f)
             {
-              return 0.32727f;
+              return 0.76250f;
             }
             else
             {
-              return 0.01542f;
+              return 0.32033f;
             }
           }
         }
       }
       else
       {
-        if (f.quad_var <= 538.08789f)
+        if (f.height <= 24.00000f)
         {
-          return 1.00000f;
-        }
-        else
-        {
-          if (f.diff_horz <= 0.96875f)
+          if (f.mean_gy <= 2.52083f)
           {
-            return 0.94545f;
+            if (f.grad_ratio <= 27.23043f)
+            {
+              return 0.59615f;
+            }
+            else
+            {
+              return 0.88333f;
+            }
           }
           else
           {
-            return 0.80851f;
+            if (f.mean_gx <= 3.11667f)
+            {
+              return 0.58537f;
+            }
+            else
+            {
+              return 0.11606f;
+            }
+          }
+        }
+        else
+        {
+          if (f.diff_horz <= 1.32031f)
+          {
+            return 0.31481f;
+          }
+          else
+          {
+            if (f.mean_gx <= 6.99167f)
+            {
+              return 0.16327f;
+            }
+            else
+            {
+              return 0.01827f;
+            }
           }
         }
       }
@@ -2083,70 +2167,70 @@ inline float predictNoSplitTree_4(const CuFeatures& f)
 }
 inline float predictNoSplitTree_5(const CuFeatures& f)
 {
-  if (f.std_val <= 28.26832f)
+  if (f.std_val <= 36.30939f)
   {
-    if (f.var_val <= 225.79353f)
+    if (f.var_val <= 257.05960f)
     {
-      if (f.log2_w <= 4.50000f)
+      if (f.height <= 24.00000f)
       {
-        if (f.mean_gx <= 3.26875f)
+        if (f.qp <= 24.50000f)
         {
-          if (f.total_grad <= 5.98125f)
+          if (f.grad_ratio <= 0.58335f)
           {
-            if (f.std_val <= 6.34469f)
+            if (f.mean_gx <= 2.98125f)
             {
-              return 0.99410f;
+              return 0.71154f;
             }
             else
             {
-              return 0.93460f;
+              return 0.42645f;
             }
           }
           else
           {
-            if (f.diff_vert <= 3.73828f)
+            if (f.std_val <= 6.56647f)
             {
-              return 0.92994f;
+              return 0.95066f;
             }
             else
             {
-              return 0.85279f;
+              return 0.68456f;
             }
           }
         }
         else
         {
-          if (f.grad_ratio <= 4.54172f)
+          if (f.qp <= 29.50000f)
           {
-            if (f.std_val <= 10.45211f)
+            if (f.width <= 24.00000f)
             {
-              return 0.88431f;
+              return 0.88893f;
             }
             else
             {
-              return 0.75136f;
+              return 0.84901f;
             }
           }
           else
           {
-            if (f.diff_vert <= 3.09375f)
+            if (f.quad_var <= 4.21190f)
             {
-              return 0.97904f;
+              return 0.99401f;
             }
             else
             {
-              return 0.88235f;
+              return 0.96681f;
             }
           }
         }
       }
       else
       {
-        if (f.std_val <= 3.27967f)
+        if (f.var_val <= 32.04155f)
         {
-          if (f.mean_gy <= 0.40726f)
+          if (f.qp <= 29.50000f)
           {
-            return 0.98592f;
+            return 0.92045f;
           }
           else
           {
@@ -2155,26 +2239,26 @@ inline float predictNoSplitTree_5(const CuFeatures& f)
         }
         else
         {
-          if (f.total_grad <= 11.40430f)
+          if (f.std_val <= 7.84305f)
           {
-            if (f.mean_val <= 714.64844f)
+            if (f.diff_horz <= 4.97461f)
             {
-              return 0.81915f;
+              return 0.76246f;
             }
             else
             {
-              return 0.69811f;
+              return 0.84375f;
             }
           }
           else
           {
-            if (f.quad_var <= 5.98251f)
+            if (f.grad_ratio <= 0.58977f)
             {
-              return 0.98438f;
+              return 0.63712f;
             }
             else
             {
-              return 0.92473f;
+              return 0.77410f;
             }
           }
         }
@@ -2182,108 +2266,101 @@ inline float predictNoSplitTree_5(const CuFeatures& f)
     }
     else
     {
-      if (f.std_val <= 19.30647f)
+      if (f.qp <= 34.50000f)
       {
-        if (f.diff_horz <= 17.91406f)
+        if (f.height <= 24.00000f)
         {
-          if (f.qp <= 29.50000f)
+          if (f.mean_val <= 131.20703f)
           {
-            if (f.mean_gx <= 9.49859f)
+            if (f.var_val <= 817.65652f)
             {
-              return 0.49370f;
+              return 0.35849f;
             }
             else
             {
-              return 0.30583f;
+              return 0.12000f;
             }
           }
           else
           {
-            if (f.grad_ratio <= 0.51836f)
+            if (f.diff_horz <= 21.74609f)
             {
-              return 0.80435f;
+              return 0.51340f;
             }
             else
             {
-              return 0.89302f;
+              return 0.63765f;
             }
           }
         }
         else
         {
-          if (f.mean_val <= 470.10352f)
+          if (f.mean_gy <= 23.48790f)
           {
-            if (f.diff_horz <= 22.33203f)
+            if (f.mean_val <= 626.61133f)
             {
-              return 0.84536f;
+              return 0.29375f;
             }
             else
             {
-              return 0.65060f;
+              return 0.01695f;
             }
           }
           else
           {
-            if (f.total_grad <= 14.21169f)
-            {
-              return 0.95000f;
-            }
-            else
-            {
-              return 0.80769f;
-            }
+            return 0.63793f;
           }
         }
       }
       else
       {
-        if (f.diff_vert <= 25.92969f)
+        if (f.std_val <= 28.73888f)
         {
-          if (f.diff_horz <= 24.60547f)
+          if (f.log2_w <= 4.50000f)
           {
-            if (f.qp <= 29.50000f)
+            if (f.mean_gy <= 12.23723f)
             {
-              return 0.32124f;
+              return 0.86278f;
             }
             else
             {
-              return 0.71257f;
+              return 0.94606f;
             }
           }
           else
           {
-            if (f.mean_val <= 446.04688f)
+            if (f.quad_var <= 74.58743f)
             {
-              return 0.62614f;
+              return 0.60000f;
             }
             else
             {
-              return 0.80508f;
+              return 0.85135f;
             }
           }
         }
         else
         {
-          if (f.qp <= 29.50000f)
+          if (f.mean_val <= 473.56250f)
           {
-            if (f.mean_val <= 411.28711f)
+            if (f.grad_ratio <= 0.50031f)
             {
-              return 0.34127f;
+              return 0.47826f;
             }
             else
             {
-              return 0.73793f;
+              return 0.68826f;
             }
           }
           else
           {
-            if (f.var_val <= 695.32416f)
+            if (f.mean_val <= 607.27344f)
             {
-              return 0.94915f;
+              return 0.85093f;
             }
             else
             {
-              return 0.74444f;
+              return 0.55670f;
             }
           }
         }
@@ -2292,96 +2369,110 @@ inline float predictNoSplitTree_5(const CuFeatures& f)
   }
   else
   {
-    if (f.qp <= 34.50000f)
+    if (f.height <= 24.00000f)
     {
-      if (f.std_val <= 81.88014f)
+      if (f.grad_ratio <= 0.49190f)
       {
-        if (f.diff_horz <= 2.19531f)
+        if (f.var_val <= 6572.68481f)
         {
-          if (f.grad_ratio <= 3.51151f)
+          if (f.mean_gy <= 60.60000f)
           {
-            if (f.var_val <= 1868.90021f)
+            if (f.var_val <= 4671.30005f)
             {
-              return 0.32812f;
+              return 0.49605f;
             }
             else
             {
-              return 0.13766f;
+              return 0.28381f;
             }
           }
           else
           {
-            if (f.quad_var <= 492.51471f)
+            if (f.qp <= 34.50000f)
             {
-              return 0.55752f;
+              return 0.73519f;
             }
             else
             {
-              return 0.83505f;
+              return 0.79279f;
             }
           }
         }
         else
         {
-          if (f.total_grad <= 16.38753f)
+          if (f.diff_vert <= 12.96484f)
           {
-            if (f.diff_horz <= 45.22656f)
+            if (f.std_val <= 134.31956f)
             {
-              return 0.46250f;
+              return 0.32168f;
             }
             else
             {
-              return 0.66346f;
+              return 0.15729f;
             }
           }
           else
           {
-            if (f.width <= 24.00000f)
+            if (f.std_val <= 119.93319f)
             {
-              return 0.22173f;
+              return 0.17562f;
             }
             else
             {
-              return 0.09091f;
+              return 0.07234f;
             }
           }
         }
       }
       else
       {
-        if (f.mean_gy <= 2.55417f)
+        if (f.var_val <= 3492.73499f)
         {
-          if (f.total_grad <= 41.11458f)
+          if (f.aspect_ratio <= 1.50000f)
           {
-            return 0.48780f;
+            if (f.mean_val <= 163.62695f)
+            {
+              return 0.15441f;
+            }
+            else
+            {
+              return 0.38195f;
+            }
           }
           else
           {
-            return 0.92500f;
+            if (f.diff_horz <= 23.04688f)
+            {
+              return 0.07080f;
+            }
+            else
+            {
+              return 0.29139f;
+            }
           }
         }
         else
         {
-          if (f.grad_ratio <= 7.67513f)
+          if (f.log2_w <= 4.50000f)
           {
-            if (f.grad_ratio <= 0.19423f)
+            if (f.mean_gy <= 2.52083f)
             {
-              return 0.22314f;
+              return 0.65041f;
             }
             else
             {
-              return 0.06878f;
+              return 0.14910f;
             }
           }
           else
           {
-            if (f.total_grad <= 42.57084f)
+            if (f.total_grad <= 19.99976f)
             {
-              return 0.43210f;
+              return 0.44615f;
             }
             else
             {
-              return 0.19143f;
+              return 0.04816f;
             }
           }
         }
@@ -2389,102 +2480,67 @@ inline float predictNoSplitTree_5(const CuFeatures& f)
     }
     else
     {
-      if (f.var_val <= 3650.61279f)
+      if (f.mean_gx <= 4.88958f)
       {
-        if (f.mean_gy <= 22.50417f)
+        if (f.grad_ratio <= 0.31353f)
         {
-          if (f.var_val <= 2116.64417f)
+          if (f.mean_gx <= 4.10528f)
           {
-            if (f.grad_ratio <= 0.78791f)
-            {
-              return 0.54644f;
-            }
-            else
-            {
-              return 0.67135f;
-            }
+            return 0.45283f;
           }
           else
           {
-            if (f.log2_w <= 4.50000f)
-            {
-              return 0.46301f;
-            }
-            else
-            {
-              return 0.26724f;
-            }
+            return 0.09259f;
           }
         }
         else
         {
-          if (f.grad_ratio <= 1.16017f)
-          {
-            if (f.std_val <= 46.33521f)
-            {
-              return 0.52786f;
-            }
-            else
-            {
-              return 0.36204f;
-            }
-          }
-          else
-          {
-            return 0.12676f;
-          }
+          return 0.77358f;
         }
       }
       else
       {
-        if (f.total_grad <= 52.33716f)
+        if (f.std_val <= 81.88283f)
         {
-          if (f.width <= 24.00000f)
+          if (f.mean_gy <= 49.00403f)
           {
-            if (f.mean_gy <= 5.36062f)
+            if (f.mean_gy <= 11.74093f)
             {
-              return 0.61864f;
+              return 0.17073f;
             }
             else
             {
-              return 0.29686f;
+              return 0.04323f;
             }
           }
           else
           {
-            if (f.mean_gy <= 4.19792f)
+            if (f.grad_ratio <= 0.39851f)
             {
-              return 0.62500f;
+              return 0.40000f;
             }
             else
             {
-              return 0.08889f;
+              return 0.70690f;
             }
           }
         }
         else
         {
-          if (f.std_val <= 115.51409f)
+          if (f.grad_ratio <= 8.57026f)
           {
-            if (f.mean_gx <= 83.27292f)
+            if (f.diff_vert <= 5.83984f)
             {
-              return 0.18243f;
+              return 0.07838f;
             }
             else
             {
-              return 0.68478f;
+              return 0.01172f;
             }
           }
           else
           {
-            if (f.width <= 24.00000f)
-            {
-              return 0.10588f;
-            }
-            else
-            {
-              return 0.01274f;
-            }
+            return 0.29577f;
           }
         }
       }
@@ -2493,207 +2549,200 @@ inline float predictNoSplitTree_5(const CuFeatures& f)
 }
 inline float predictNoSplitTree_6(const CuFeatures& f)
 {
-  if (f.var_val <= 798.74747f)
+  if (f.var_val <= 979.49805f)
   {
-    if (f.mean_gy <= 3.69687f)
+    if (f.mean_gy <= 7.11888f)
     {
-      if (f.var_val <= 66.18396f)
+      if (f.qp <= 24.50000f)
       {
-        if (f.qp <= 24.50000f)
+        if (f.grad_ratio <= 1.52247f)
         {
-          if (f.quad_var <= 3.36789f)
+          if (f.quad_var <= 2.43618f)
           {
-            if (f.mean_gy <= 0.92500f)
+            if (f.var_val <= 32.72255f)
             {
-              return 0.93182f;
+              return 0.97790f;
             }
             else
             {
-              return 0.99759f;
+              return 0.62069f;
             }
           }
           else
           {
-            if (f.quad_var <= 7.50527f)
+            if (f.diff_vert <= 1.69141f)
             {
-              return 0.75591f;
+              return 0.55056f;
             }
             else
             {
-              return 0.88136f;
+              return 0.70248f;
             }
           }
         }
         else
         {
-          if (f.quad_var <= 5.67538f)
+          if (f.quad_var <= 29.12276f)
           {
-            return 1.00000f;
+            return 0.31915f;
           }
           else
           {
-            if (f.diff_vert <= 1.36719f)
-            {
-              return 0.90625f;
-            }
-            else
-            {
-              return 0.98210f;
-            }
+            return 0.04918f;
           }
         }
       }
       else
       {
-        if (f.mean_gx <= 3.15833f)
+        if (f.var_val <= 412.65137f)
         {
-          if (f.diff_vert <= 5.25781f)
+          if (f.mean_gx <= 4.39375f)
           {
-            if (f.quad_var <= 68.99585f)
+            if (f.var_val <= 61.42498f)
             {
-              return 0.84000f;
+              return 0.98935f;
             }
             else
             {
-              return 0.96667f;
+              return 0.90155f;
             }
           }
           else
           {
-            if (f.grad_ratio <= 1.23612f)
+            if (f.mean_val <= 944.28125f)
             {
-              return 0.99219f;
+              return 0.90453f;
             }
             else
             {
-              return 0.89796f;
+              return 0.57534f;
             }
           }
         }
         else
         {
-          if (f.log2_w <= 4.50000f)
+          if (f.height <= 24.00000f)
           {
-            if (f.grad_ratio <= 7.53877f)
+            if (f.diff_vert <= 13.58203f)
             {
-              return 0.79694f;
+              return 0.42574f;
             }
             else
             {
-              return 0.95500f;
+              return 0.73077f;
             }
           }
           else
           {
-            if (f.diff_vert <= 10.60156f)
-            {
-              return 0.85714f;
-            }
-            else
-            {
-              return 0.54321f;
-            }
+            return 0.32099f;
           }
         }
       }
     }
     else
     {
-      if (f.mean_gx <= 9.55312f)
+      if (f.var_val <= 290.05473f)
       {
-        if (f.mean_gy <= 13.43958f)
+        if (f.grad_ratio <= 0.57544f)
         {
-          if (f.mean_gx <= 3.48125f)
+          if (f.total_grad <= 12.54120f)
           {
-            if (f.grad_ratio <= 0.25727f)
+            if (f.grad_ratio <= 0.48750f)
             {
-              return 0.54839f;
+              return 0.71206f;
             }
             else
             {
-              return 0.84973f;
+              return 0.77970f;
             }
           }
           else
           {
-            if (f.qp <= 29.50000f)
+            if (f.mean_val <= 566.02344f)
             {
-              return 0.49604f;
+              return 0.84906f;
             }
             else
             {
-              return 0.84501f;
+              return 0.61871f;
             }
           }
         }
         else
         {
-          if (f.diff_horz <= 7.38281f)
+          if (f.quad_var <= 4.68225f)
           {
-            if (f.mean_val <= 507.53711f)
+            if (f.qp <= 24.50000f)
             {
-              return 0.59751f;
+              return 0.40000f;
             }
             else
             {
-              return 0.74160f;
+              return 0.86111f;
             }
           }
           else
           {
-            if (f.grad_ratio <= 0.55131f)
+            if (f.mean_gy <= 11.63320f)
             {
-              return 0.55461f;
+              return 0.82307f;
             }
             else
             {
-              return 0.31579f;
+              return 0.93609f;
             }
           }
         }
       }
       else
       {
-        if (f.qp <= 29.50000f)
+        if (f.mean_val <= 608.03125f)
         {
-          if (f.quad_var <= 249.09640f)
+          if (f.diff_vert <= 4.12891f)
           {
-            if (f.mean_val <= 662.42188f)
+            if (f.qp <= 34.50000f)
             {
-              return 0.25832f;
+              return 0.64873f;
             }
             else
             {
-              return 0.13725f;
+              return 0.88825f;
             }
           }
           else
           {
-            return 0.60000f;
+            if (f.total_grad <= 24.41458f)
+            {
+              return 0.53895f;
+            }
+            else
+            {
+              return 0.66498f;
+            }
           }
         }
         else
         {
-          if (f.diff_vert <= 6.35547f)
+          if (f.mean_gy <= 16.72083f)
           {
-            if (f.qp <= 34.50000f)
+            if (f.diff_vert <= 19.12500f)
             {
-              return 0.72113f;
+              return 0.35040f;
             }
             else
             {
-              return 0.94678f;
+              return 0.67391f;
             }
           }
           else
           {
-            if (f.log2_w <= 4.50000f)
+            if (f.quad_var <= 26.73325f)
             {
-              return 0.71546f;
+              return 0.91071f;
             }
             else
             {
-              return 0.52239f;
+              return 0.60000f;
             }
           }
         }
@@ -2702,177 +2751,191 @@ inline float predictNoSplitTree_6(const CuFeatures& f)
   }
   else
   {
-    if (f.mean_gy <= 4.81458f)
+    if (f.var_val <= 6570.19312f)
     {
-      if (f.var_val <= 14153.58350f)
+      if (f.mean_gy <= 44.99167f)
       {
-        if (f.std_val <= 105.41959f)
+        if (f.std_val <= 48.78436f)
         {
-          if (f.mean_val <= 320.20801f)
+          if (f.height <= 24.00000f)
           {
-            if (f.std_val <= 52.89897f)
+            if (f.mean_val <= 170.07617f)
             {
-              return 0.49794f;
+              return 0.21628f;
             }
             else
             {
-              return 0.16949f;
+              return 0.44761f;
             }
           }
           else
           {
-            if (f.mean_gy <= 2.56458f)
+            if (f.std_val <= 45.12436f)
             {
-              return 0.74956f;
+              return 0.20961f;
             }
             else
             {
-              return 0.46988f;
+              return 0.08276f;
             }
           }
         }
         else
         {
-          if (f.std_val <= 107.44740f)
+          if (f.total_grad <= 23.58323f)
           {
-            return 0.82432f;
-          }
-          else
-          {
-            if (f.grad_ratio <= 9.13224f)
+            if (f.qp <= 24.50000f)
             {
-              return 0.36986f;
+              return 0.14074f;
             }
             else
             {
-              return 0.92000f;
+              return 0.46791f;
+            }
+          }
+          else
+          {
+            if (f.log2_w <= 4.50000f)
+            {
+              return 0.22091f;
+            }
+            else
+            {
+              return 0.05718f;
             }
           }
         }
       }
       else
       {
-        if (f.std_val <= 160.18877f)
+        if (f.std_val <= 66.20431f)
         {
-          if (f.mean_val <= 485.14844f)
+          if (f.mean_val <= 368.25195f)
           {
-            return 0.27381f;
+            return 0.36765f;
           }
           else
           {
-            return 0.44086f;
+            if (f.height <= 24.00000f)
+            {
+              return 0.74622f;
+            }
+            else
+            {
+              return 0.36667f;
+            }
           }
         }
         else
         {
-          return 0.09333f;
+          if (f.diff_horz <= 17.37891f)
+          {
+            if (f.mean_gx <= 20.15074f)
+            {
+              return 0.11017f;
+            }
+            else
+            {
+              return 0.55789f;
+            }
+          }
+          else
+          {
+            if (f.grad_ratio <= 0.27844f)
+            {
+              return 0.16949f;
+            }
+            else
+            {
+              return 0.60641f;
+            }
+          }
         }
       }
     }
     else
     {
-      if (f.total_grad <= 39.03465f)
+      if (f.height <= 24.00000f)
       {
-        if (f.height <= 24.00000f)
+        if (f.grad_ratio <= 7.35122f)
         {
-          if (f.var_val <= 2238.38623f)
+          if (f.var_val <= 14257.54248f)
           {
-            if (f.diff_vert <= 26.73633f)
+            if (f.total_grad <= 99.81458f)
             {
-              return 0.35633f;
+              return 0.16181f;
             }
             else
             {
-              return 0.49906f;
+              return 0.33973f;
             }
           }
           else
           {
-            if (f.qp <= 34.50000f)
+            if (f.total_grad <= 193.10001f)
             {
-              return 0.16218f;
+              return 0.08006f;
             }
             else
             {
-              return 0.40690f;
+              return 0.20351f;
             }
           }
         }
         else
         {
-          if (f.total_grad <= 15.29005f)
+          if (f.total_grad <= 33.99167f)
           {
-            if (f.quad_var <= 795.32281f)
+            if (f.diff_horz <= 1.50977f)
             {
-              return 0.20370f;
+              return 0.89831f;
             }
             else
             {
-              return 0.56667f;
+              return 0.67925f;
             }
           }
           else
           {
-            if (f.total_grad <= 26.15591f)
+            if (f.total_grad <= 67.26667f)
             {
-              return 0.14542f;
+              return 0.44076f;
             }
             else
             {
-              return 0.06218f;
+              return 0.17695f;
             }
           }
         }
       }
       else
       {
-        if (f.mean_val <= 233.33887f)
+        if (f.mean_gy <= 2.71270f)
         {
-          if (f.mean_gx <= 31.11458f)
-          {
-            if (f.diff_vert <= 79.00293f)
-            {
-              return 0.32268f;
-            }
-            else
-            {
-              return 0.07407f;
-            }
-          }
-          else
-          {
-            if (f.std_val <= 64.74976f)
-            {
-              return 0.31765f;
-            }
-            else
-            {
-              return 0.08065f;
-            }
-          }
+          return 0.54545f;
         }
         else
         {
-          if (f.std_val <= 59.63387f)
+          if (f.grad_ratio <= 0.20135f)
           {
-            if (f.mean_gx <= 36.21774f)
+            if (f.diff_horz <= 65.22656f)
             {
-              return 0.27139f;
+              return 0.38710f;
             }
             else
             {
-              return 0.54079f;
+              return 0.04545f;
             }
           }
           else
           {
-            if (f.qp <= 34.50000f)
+            if (f.total_grad <= 22.62107f)
             {
-              return 0.07499f;
+              return 0.22222f;
             }
             else
             {
-              return 0.14303f;
+              return 0.01669f;
             }
           }
         }
@@ -2882,105 +2945,112 @@ inline float predictNoSplitTree_6(const CuFeatures& f)
 }
 inline float predictNoSplitTree_7(const CuFeatures& f)
 {
-  if (f.std_val <= 28.96155f)
+  if (f.std_val <= 34.67613f)
   {
-    if (f.var_val <= 208.87040f)
+    if (f.var_val <= 255.26759f)
     {
-      if (f.std_val <= 8.75050f)
+      if (f.std_val <= 6.01427f)
       {
-        if (f.std_val <= 4.45238f)
+        if (f.std_val <= 5.19890f)
         {
-          if (f.mean_val <= 936.59375f)
+          if (f.mean_val <= 969.56641f)
           {
-            if (f.diff_vert <= 2.14453f)
+            if (f.diff_horz <= 0.07227f)
+            {
+              return 0.97778f;
+            }
+            else
+            {
+              return 0.99704f;
+            }
+          }
+          else
+          {
+            if (f.total_grad <= 3.26156f)
             {
               return 1.00000f;
             }
             else
             {
-              return 0.99693f;
+              return 0.95522f;
             }
-          }
-          else
-          {
-            return 0.89610f;
           }
         }
         else
         {
-          if (f.grad_ratio <= 1.03241f)
+          if (f.mean_val <= 628.95703f)
           {
-            if (f.std_val <= 7.70556f)
+            if (f.std_val <= 5.30225f)
             {
-              return 0.96862f;
+              return 0.86047f;
             }
             else
             {
-              return 0.88742f;
+              return 0.95745f;
             }
           }
           else
           {
-            if (f.mean_gy <= 0.75833f)
+            if (f.total_grad <= 8.57708f)
             {
-              return 0.72222f;
+              return 0.79310f;
             }
             else
             {
-              return 0.90407f;
+              return 0.95122f;
             }
           }
         }
       }
       else
       {
-        if (f.qp <= 24.50000f)
+        if (f.mean_gy <= 7.27050f)
         {
-          if (f.mean_gy <= 3.02083f)
+          if (f.mean_val <= 188.07812f)
           {
-            if (f.var_val <= 118.15697f)
+            if (f.mean_gy <= 5.22500f)
             {
-              return 0.54545f;
+              return 0.74424f;
             }
             else
             {
-              return 0.84729f;
+              return 0.59914f;
             }
           }
           else
           {
-            if (f.mean_gy <= 8.16667f)
+            if (f.mean_val <= 592.42383f)
             {
-              return 0.43161f;
+              return 0.89827f;
             }
             else
             {
-              return 0.64486f;
+              return 0.80495f;
             }
           }
         }
         else
         {
-          if (f.height <= 24.00000f)
+          if (f.mean_val <= 585.56445f)
           {
-            if (f.mean_gy <= 1.82917f)
+            if (f.total_grad <= 15.99597f)
             {
-              return 0.67647f;
+              return 0.77831f;
             }
             else
             {
-              return 0.89780f;
+              return 0.91455f;
             }
           }
           else
           {
-            if (f.quad_var <= 29.79203f)
+            if (f.diff_horz <= 4.48633f)
             {
-              return 0.72727f;
+              return 0.71014f;
             }
             else
             {
-              return 0.86301f;
+              return 0.65819f;
             }
           }
         }
@@ -2988,109 +3058,95 @@ inline float predictNoSplitTree_7(const CuFeatures& f)
     }
     else
     {
-      if (f.diff_horz <= 18.80664f)
+      if (f.log2_h <= 4.50000f)
       {
-        if (f.total_grad <= 22.42500f)
+        if (f.grad_ratio <= 1.17231f)
         {
-          if (f.var_val <= 508.58444f)
+          if (f.std_val <= 28.60323f)
           {
-            if (f.mean_val <= 450.20312f)
+            if (f.qp <= 34.50000f)
             {
-              return 0.60183f;
+              return 0.61847f;
             }
             else
             {
-              return 0.69170f;
+              return 0.89512f;
             }
           }
           else
           {
-            if (f.qp <= 29.50000f)
+            if (f.mean_val <= 260.49609f)
             {
-              return 0.29284f;
+              return 0.29536f;
             }
             else
             {
-              return 0.65607f;
+              return 0.60088f;
             }
           }
         }
         else
         {
-          if (f.grad_ratio <= 1.17897f)
+          if (f.mean_gx <= 10.17204f)
           {
-            if (f.diff_horz <= 2.07422f)
+            if (f.qp <= 29.50000f)
             {
-              return 0.64809f;
+              return 0.33582f;
             }
             else
             {
-              return 0.51992f;
+              return 0.75658f;
             }
           }
           else
           {
-            if (f.qp <= 29.50000f)
+            if (f.diff_horz <= 2.10938f)
             {
-              return 0.16292f;
+              return 0.54167f;
             }
             else
             {
-              return 0.55333f;
+              return 0.38532f;
             }
           }
         }
       }
       else
       {
-        if (f.var_val <= 473.73441f)
+        if (f.mean_val <= 423.82031f)
         {
-          if (f.mean_gy <= 4.56458f)
+          if (f.mean_gx <= 11.72083f)
           {
-            if (f.mean_val <= 520.65430f)
+            if (f.var_val <= 641.80603f)
             {
-              return 0.88421f;
+              return 0.14667f;
             }
             else
             {
-              return 0.95794f;
+              return 0.32075f;
             }
           }
           else
           {
-            if (f.mean_gy <= 6.62292f)
-            {
-              return 0.67424f;
-            }
-            else
-            {
-              return 0.81092f;
-            }
+            return 0.39130f;
           }
         }
         else
         {
-          if (f.diff_horz <= 29.73242f)
+          if (f.mean_gy <= 21.59274f)
           {
-            if (f.total_grad <= 10.87708f)
+            if (f.std_val <= 25.65499f)
             {
-              return 0.79365f;
+              return 0.54167f;
             }
             else
             {
-              return 0.50000f;
+              return 0.27811f;
             }
           }
           else
           {
-            if (f.mean_gy <= 5.73125f)
-            {
-              return 0.93651f;
-            }
-            else
-            {
-              return 0.68534f;
-            }
+            return 0.71154f;
           }
         }
       }
@@ -3098,110 +3154,110 @@ inline float predictNoSplitTree_7(const CuFeatures& f)
   }
   else
   {
-    if (f.std_val <= 64.86427f)
+    if (f.mean_gx <= 35.90417f)
     {
-      if (f.var_val <= 1989.69238f)
+      if (f.var_val <= 7045.24463f)
       {
-        if (f.qp <= 34.50000f)
+        if (f.grad_ratio <= 0.49143f)
         {
-          if (f.mean_gy <= 4.04375f)
+          if (f.total_grad <= 70.79167f)
           {
-            if (f.quad_var <= 733.17783f)
+            if (f.grad_ratio <= 0.22613f)
             {
-              return 0.57407f;
+              return 0.18690f;
             }
             else
             {
-              return 0.92982f;
+              return 0.38743f;
             }
           }
           else
           {
-            if (f.quad_var <= 429.28659f)
+            if (f.log2_h <= 4.50000f)
             {
-              return 0.24323f;
+              return 0.70864f;
             }
             else
             {
-              return 0.42921f;
+              return 0.41129f;
             }
           }
         }
         else
         {
-          if (f.mean_val <= 286.13574f)
+          if (f.qp <= 34.50000f)
           {
-            if (f.quad_var <= 841.91666f)
+            if (f.mean_gy <= 48.78333f)
             {
-              return 0.73629f;
+              return 0.19493f;
             }
             else
             {
-              return 0.48000f;
+              return 0.67949f;
             }
           }
           else
           {
-            if (f.quad_var <= 633.63202f)
+            if (f.std_val <= 59.36836f)
             {
-              return 0.52657f;
+              return 0.48506f;
             }
             else
             {
-              return 0.84270f;
+              return 0.21891f;
             }
           }
         }
       }
       else
       {
-        if (f.diff_horz <= 1.26367f)
+        if (f.total_grad <= 36.50605f)
         {
-          if (f.mean_gx <= 21.48081f)
+          if (f.diff_horz <= 6.15820f)
           {
-            if (f.mean_gy <= 5.71042f)
+            if (f.grad_ratio <= 2.77069f)
             {
-              return 0.79433f;
+              return 0.20370f;
             }
             else
             {
-              return 0.14925f;
+              return 0.73418f;
             }
           }
           else
           {
-            if (f.mean_val <= 318.87891f)
+            if (f.diff_vert <= 13.25781f)
             {
-              return 0.46000f;
+              return 0.30196f;
             }
             else
             {
-              return 0.15873f;
+              return 0.12007f;
             }
           }
         }
         else
         {
-          if (f.quad_var <= 1419.77844f)
+          if (f.mean_gx <= 3.74496f)
           {
-            if (f.qp <= 34.50000f)
+            if (f.quad_var <= 1531.52649f)
             {
-              return 0.19473f;
+              return 0.79710f;
             }
             else
             {
-              return 0.36496f;
+              return 0.60920f;
             }
           }
           else
           {
-            if (f.diff_horz <= 36.48438f)
+            if (f.height <= 24.00000f)
             {
-              return 0.28178f;
+              return 0.12903f;
             }
             else
             {
-              return 0.44415f;
+              return 0.01601f;
             }
           }
         }
@@ -3209,108 +3265,101 @@ inline float predictNoSplitTree_7(const CuFeatures& f)
     }
     else
     {
-      if (f.diff_horz <= 2.89258f)
+      if (f.quad_var <= 6971.37891f)
       {
-        if (f.mean_gy <= 2.73646f)
+        if (f.height <= 24.00000f)
         {
-          if (f.diff_horz <= 1.07422f)
+          if (f.grad_ratio <= 1.30556f)
           {
-            if (f.std_val <= 107.15532f)
+            if (f.diff_vert <= 139.99219f)
             {
-              return 0.99091f;
-            }
-            else
-            {
-              return 0.93478f;
-            }
-          }
-          else
-          {
-            if (f.diff_vert <= 110.23438f)
-            {
-              return 0.94805f;
-            }
-            else
-            {
-              return 0.59722f;
-            }
-          }
-        }
-        else
-        {
-          if (f.mean_gy <= 6.27500f)
-          {
-            if (f.mean_val <= 468.07031f)
-            {
-              return 0.53636f;
-            }
-            else
-            {
-              return 0.29134f;
-            }
-          }
-          else
-          {
-            if (f.total_grad <= 139.14583f)
-            {
-              return 0.09964f;
+              return 0.16837f;
             }
             else
             {
               return 0.33333f;
             }
           }
-        }
-      }
-      else
-      {
-        if (f.var_val <= 13283.07617f)
-        {
-          if (f.mean_gx <= 83.42292f)
-          {
-            if (f.mean_gy <= 4.17204f)
-            {
-              return 0.38941f;
-            }
-            else
-            {
-              return 0.13153f;
-            }
-          }
           else
           {
-            if (f.var_val <= 10930.23828f)
+            if (f.qp <= 34.50000f)
             {
-              return 0.72603f;
+              return 0.06261f;
             }
             else
             {
-              return 0.49714f;
+              return 0.14062f;
             }
           }
         }
         else
         {
-          if (f.total_grad <= 42.06462f)
+          if (f.total_grad <= 56.67292f)
           {
-            if (f.mean_gy <= 25.28931f)
+            return 0.13043f;
+          }
+          else
+          {
+            if (f.mean_gx <= 75.32541f)
             {
-              return 0.11718f;
+              return 0.00129f;
             }
             else
             {
-              return 0.29231f;
+              return 0.03414f;
+            }
+          }
+        }
+      }
+      else
+      {
+        if (f.total_grad <= 189.22501f)
+        {
+          if (f.diff_horz <= 8.20312f)
+          {
+            if (f.total_grad <= 51.70000f)
+            {
+              return 0.33962f;
+            }
+            else
+            {
+              return 0.09030f;
             }
           }
           else
           {
-            if (f.mean_gx <= 9.22292f)
+            if (f.diff_vert <= 8.67383f)
             {
-              return 0.26463f;
+              return 0.14286f;
             }
             else
             {
-              return 0.06218f;
+              return 0.03454f;
+            }
+          }
+        }
+        else
+        {
+          if (f.diff_vert <= 196.04688f)
+          {
+            if (f.mean_gy <= 145.75833f)
+            {
+              return 0.19369f;
+            }
+            else
+            {
+              return 0.07538f;
+            }
+          }
+          else
+          {
+            if (f.var_val <= 58364.61133f)
+            {
+              return 0.04000f;
+            }
+            else
+            {
+              return 0.00000f;
             }
           }
         }
@@ -3320,112 +3369,112 @@ inline float predictNoSplitTree_7(const CuFeatures& f)
 }
 inline float predictNoSplitTree_8(const CuFeatures& f)
 {
-  if (f.total_grad <= 26.28364f)
+  if (f.total_grad <= 23.30208f)
   {
-    if (f.total_grad <= 14.86035f)
+    if (f.quad_var <= 113.37842f)
     {
-      if (f.qp <= 29.50000f)
+      if (f.qp <= 24.50000f)
       {
-        if (f.total_grad <= 7.53804f)
+        if (f.total_grad <= 9.19546f)
         {
-          if (f.var_val <= 23.04492f)
+          if (f.var_val <= 62.45885f)
           {
-            if (f.quad_var <= 3.38849f)
+            if (f.quad_var <= 1.13622f)
             {
-              return 0.99870f;
+              return 0.99587f;
             }
             else
             {
-              return 0.94146f;
+              return 0.90815f;
             }
           }
           else
           {
-            if (f.log2_w <= 4.50000f)
+            if (f.var_val <= 114.92244f)
             {
-              return 0.85731f;
+              return 0.54444f;
             }
             else
             {
-              return 0.60274f;
+              return 0.70526f;
             }
           }
         }
         else
         {
-          if (f.std_val <= 10.46843f)
+          if (f.height <= 24.00000f)
           {
-            if (f.std_val <= 7.32307f)
+            if (f.mean_val <= 586.94531f)
             {
-              return 0.87417f;
+              return 0.60049f;
             }
             else
             {
-              return 0.70588f;
+              return 0.44319f;
             }
           }
           else
           {
-            if (f.mean_gy <= 3.32897f)
+            if (f.mean_gy <= 7.17440f)
             {
-              return 0.73885f;
+              return 0.29530f;
             }
             else
             {
-              return 0.46123f;
+              return 0.12715f;
             }
           }
         }
       }
       else
       {
-        if (f.std_val <= 16.59740f)
+        if (f.std_val <= 18.04341f)
         {
-          if (f.qp <= 34.50000f)
+          if (f.qp <= 29.50000f)
           {
-            if (f.var_val <= 108.52448f)
+            if (f.var_val <= 63.12460f)
             {
-              return 0.98280f;
+              return 0.95585f;
             }
             else
             {
-              return 0.88063f;
+              return 0.77033f;
             }
           }
           else
           {
-            if (f.std_val <= 11.85866f)
+            if (f.qp <= 34.50000f)
             {
-              return 0.99402f;
+              return 0.94645f;
             }
             else
             {
-              return 0.97126f;
+              return 0.99008f;
             }
           }
         }
         else
         {
-          if (f.quad_var <= 149.83246f)
+          if (f.var_val <= 650.18875f)
           {
-            if (f.grad_ratio <= 1.95358f)
+            if (f.mean_gy <= 13.38481f)
             {
-              return 0.67890f;
+              return 0.54644f;
             }
             else
             {
-              return 0.82400f;
+              return 0.82114f;
             }
           }
           else
           {
-            if (f.quad_var <= 316.29163f)
+            if (f.aspect_ratio <= 0.75000f)
             {
-              return 0.90000f;
+              return 0.16000f;
             }
             else
             {
-              return 0.75787f;
+              return 0.36502f;
             }
           }
         }
@@ -3433,108 +3482,101 @@ inline float predictNoSplitTree_8(const CuFeatures& f)
     }
     else
     {
-      if (f.var_val <= 708.81427f)
+      if (f.var_val <= 756.12732f)
       {
-        if (f.qp <= 29.50000f)
+        if (f.mean_gy <= 7.26458f)
         {
-          if (f.std_val <= 14.46838f)
+          if (f.grad_ratio <= 1.05432f)
           {
-            if (f.std_val <= 13.82539f)
+            if (f.qp <= 29.50000f)
             {
-              return 0.77850f;
+              return 0.79487f;
             }
             else
             {
-              return 0.61538f;
-            }
-          }
-          else
-          {
-            if (f.std_val <= 19.41440f)
-            {
-              return 0.46263f;
-            }
-            else
-            {
-              return 0.33462f;
-            }
-          }
-        }
-        else
-        {
-          if (f.qp <= 34.50000f)
-          {
-            if (f.mean_gx <= 13.36048f)
-            {
-              return 0.68713f;
-            }
-            else
-            {
-              return 0.90840f;
-            }
-          }
-          else
-          {
-            if (f.std_val <= 18.05870f)
-            {
-              return 0.99362f;
-            }
-            else
-            {
-              return 0.90188f;
-            }
-          }
-        }
-      }
-      else
-      {
-        if (f.std_val <= 40.56447f)
-        {
-          if (f.var_val <= 898.02704f)
-          {
-            if (f.diff_horz <= 19.02344f)
-            {
-              return 0.39362f;
-            }
-            else
-            {
-              return 0.60870f;
+              return 0.96795f;
             }
           }
           else
           {
             if (f.qp <= 29.50000f)
             {
-              return 0.27325f;
+              return 0.26882f;
             }
             else
             {
-              return 0.56031f;
+              return 0.76531f;
             }
           }
         }
         else
         {
-          if (f.mean_gx <= 20.64567f)
+          if (f.var_val <= 286.73523f)
           {
-            if (f.grad_ratio <= 2.89832f)
+            return 0.84337f;
+          }
+          else
+          {
+            if (f.diff_horz <= 35.14062f)
             {
-              return 0.26772f;
+              return 0.56211f;
             }
             else
             {
-              return 0.43727f;
+              return 0.85714f;
+            }
+          }
+        }
+      }
+      else
+      {
+        if (f.qp <= 29.50000f)
+        {
+          if (f.log2_h <= 4.50000f)
+          {
+            if (f.std_val <= 56.77641f)
+            {
+              return 0.26212f;
+            }
+            else
+            {
+              return 0.45509f;
             }
           }
           else
           {
-            if (f.log2_w <= 4.50000f)
+            if (f.diff_vert <= 5.72656f)
             {
-              return 0.53226f;
+              return 0.22222f;
             }
             else
             {
-              return 0.83221f;
+              return 0.04321f;
+            }
+          }
+        }
+        else
+        {
+          if (f.height <= 24.00000f)
+          {
+            if (f.quad_var <= 326.60822f)
+            {
+              return 0.45385f;
+            }
+            else
+            {
+              return 0.67757f;
+            }
+          }
+          else
+          {
+            if (f.diff_horz <= 69.76758f)
+            {
+              return 0.21244f;
+            }
+            else
+            {
+              return 0.61194f;
             }
           }
         }
@@ -3543,89 +3585,110 @@ inline float predictNoSplitTree_8(const CuFeatures& f)
   }
   else
   {
-    if (f.total_grad <= 48.92292f)
+    if (f.grad_ratio <= 0.84200f)
     {
-      if (f.mean_gy <= 2.80726f)
+      if (f.total_grad <= 42.65323f)
       {
-        if (f.mean_gx <= 40.79688f)
+        if (f.diff_vert <= 13.93555f)
         {
-          if (f.diff_vert <= 45.64258f)
+          if (f.var_val <= 1002.27237f)
           {
-            return 0.71429f;
+            if (f.total_grad <= 40.78542f)
+            {
+              return 0.71903f;
+            }
+            else
+            {
+              return 0.98795f;
+            }
           }
           else
           {
-            return 0.41096f;
+            if (f.diff_horz <= 122.59375f)
+            {
+              return 0.34056f;
+            }
+            else
+            {
+              return 0.11538f;
+            }
           }
         }
         else
         {
-          if (f.mean_val <= 324.19531f)
+          if (f.quad_var <= 215.52377f)
           {
-            if (f.diff_horz <= 1.26758f)
+            if (f.var_val <= 1699.65698f)
             {
-              return 1.00000f;
+              return 0.56364f;
             }
             else
             {
-              return 0.93023f;
+              return 0.08511f;
             }
           }
           else
           {
-            return 0.88235f;
+            if (f.quad_var <= 4296.77686f)
+            {
+              return 0.23966f;
+            }
+            else
+            {
+              return 0.05899f;
+            }
           }
         }
       }
       else
       {
-        if (f.width <= 24.00000f)
+        if (f.var_val <= 6116.83887f)
         {
-          if (f.height <= 24.00000f)
+          if (f.std_val <= 46.70573f)
           {
-            if (f.std_val <= 36.29853f)
+            if (f.total_grad <= 55.46021f)
             {
-              return 0.48934f;
+              return 0.58904f;
             }
             else
             {
-              return 0.23510f;
+              return 0.78495f;
             }
           }
           else
           {
-            if (f.var_val <= 682.87170f)
+            if (f.total_grad <= 70.37500f)
             {
-              return 0.54412f;
+              return 0.24934f;
             }
             else
             {
-              return 0.08682f;
+              return 0.63867f;
             }
           }
         }
         else
         {
-          if (f.diff_horz <= 14.08301f)
+          if (f.var_val <= 15210.73486f)
           {
-            if (f.std_val <= 29.36684f)
+            if (f.mean_gx <= 4.96875f)
             {
-              return 0.58025f;
+              return 0.60194f;
             }
             else
             {
-              return 0.12291f;
+              return 0.20066f;
             }
           }
           else
           {
-            if (f.grad_ratio <= 0.17774f)
+            if (f.mean_gx <= 74.74167f)
             {
-              return 0.17778f;
+              return 0.06797f;
             }
             else
             {
-              return 0.03133f;
+              return 0.19339f;
             }
           }
         }
@@ -3633,108 +3696,101 @@ inline float predictNoSplitTree_8(const CuFeatures& f)
     }
     else
     {
-      if (f.quad_var <= 1331.46851f)
+      if (f.diff_horz <= 34.78516f)
       {
-        if (f.var_val <= 2780.25623f)
+        if (f.std_val <= 36.49298f)
         {
-          if (f.mean_gx <= 29.95833f)
+          if (f.mean_val <= 592.11719f)
           {
-            if (f.var_val <= 2366.97388f)
+            if (f.mean_val <= 171.06445f)
             {
-              return 0.39817f;
+              return 0.25664f;
             }
             else
             {
-              return 0.21963f;
+              return 0.56624f;
             }
           }
           else
           {
-            if (f.grad_ratio <= 1.32091f)
+            if (f.diff_horz <= 10.08594f)
             {
-              return 0.58663f;
+              return 0.12389f;
             }
             else
             {
-              return 0.23288f;
+              return 0.38824f;
             }
           }
         }
         else
         {
-          if (f.width <= 24.00000f)
+          if (f.grad_ratio <= 30.78736f)
           {
-            if (f.total_grad <= 126.53068f)
+            if (f.width <= 24.00000f)
             {
-              return 0.17242f;
+              return 0.18165f;
             }
             else
             {
-              return 0.39964f;
+              return 0.03584f;
             }
           }
           else
           {
-            if (f.total_grad <= 54.56882f)
-            {
-              return 0.11650f;
-            }
-            else
-            {
-              return 0.02259f;
-            }
+            return 0.81159f;
           }
         }
       }
       else
       {
-        if (f.var_val <= 6751.87061f)
+        if (f.std_val <= 79.97766f)
         {
-          if (f.quad_var <= 1483.46674f)
+          if (f.aspect_ratio <= 0.75000f)
           {
-            if (f.mean_val <= 267.00391f)
+            if (f.var_val <= 4191.28345f)
             {
-              return 0.25806f;
+              return 0.10465f;
             }
             else
             {
-              return 0.02759f;
+              return 0.00000f;
             }
           }
           else
           {
-            if (f.qp <= 24.50000f)
+            if (f.log2_w <= 4.50000f)
             {
-              return 0.11050f;
+              return 0.26974f;
             }
             else
             {
-              return 0.27129f;
+              return 0.02190f;
             }
           }
         }
         else
         {
-          if (f.mean_gx <= 9.29792f)
+          if (f.log2_w <= 4.50000f)
           {
-            if (f.quad_var <= 5506.56519f)
+            if (f.total_grad <= 203.63957f)
             {
-              return 0.40994f;
+              return 0.08141f;
             }
             else
             {
-              return 0.19672f;
+              return 0.21242f;
             }
           }
           else
           {
-            if (f.qp <= 34.50000f)
+            if (f.diff_horz <= 60.89062f)
             {
-              return 0.05342f;
+              return 0.01807f;
             }
             else
             {
-              return 0.10085f;
+              return 0.00129f;
             }
           }
         }
@@ -3744,105 +3800,112 @@ inline float predictNoSplitTree_8(const CuFeatures& f)
 }
 inline float predictNoSplitTree_9(const CuFeatures& f)
 {
-  if (f.total_grad <= 26.16042f)
+  if (f.total_grad <= 26.60000f)
   {
-    if (f.quad_var <= 12.12075f)
+    if (f.quad_var <= 75.54919f)
     {
-      if (f.mean_gy <= 3.04301f)
+      if (f.mean_gy <= 7.34274f)
       {
-        if (f.grad_ratio <= 1.42393f)
+        if (f.mean_gy <= 4.05417f)
         {
-          if (f.mean_val <= 605.56641f)
+          if (f.var_val <= 96.97533f)
           {
-            if (f.var_val <= 11.45679f)
+            if (f.var_val <= 26.58024f)
             {
-              return 0.99943f;
+              return 0.99300f;
             }
             else
             {
-              return 0.98329f;
+              return 0.92329f;
             }
           }
           else
           {
-            if (f.mean_gx <= 2.14167f)
+            if (f.quad_var <= 65.32834f)
             {
-              return 0.96296f;
+              return 0.52667f;
             }
             else
             {
-              return 0.87500f;
+              return 0.95652f;
             }
           }
         }
         else
         {
-          if (f.mean_val <= 461.58398f)
+          if (f.grad_ratio <= 1.28430f)
           {
-            return 0.71698f;
-          }
-          else
-          {
-            if (f.diff_horz <= 0.89844f)
+            if (f.total_grad <= 8.98125f)
             {
-              return 0.98235f;
+              return 0.88351f;
             }
             else
             {
-              return 0.88679f;
+              return 0.79532f;
+            }
+          }
+          else
+          {
+            if (f.mean_gy <= 6.09435f)
+            {
+              return 0.67518f;
+            }
+            else
+            {
+              return 0.54098f;
             }
           }
         }
       }
       else
       {
-        if (f.mean_gy <= 11.17083f)
+        if (f.log2_h <= 4.50000f)
         {
-          if (f.diff_vert <= 0.90234f)
+          if (f.std_val <= 18.13847f)
           {
-            if (f.mean_gx <= 7.78125f)
+            if (f.qp <= 24.50000f)
             {
-              return 0.60145f;
+              return 0.46081f;
             }
             else
             {
-              return 0.93443f;
+              return 0.88784f;
             }
           }
           else
           {
-            if (f.var_val <= 293.55998f)
+            if (f.grad_ratio <= 0.66779f)
             {
-              return 0.85608f;
+              return 0.64844f;
             }
             else
             {
-              return 0.56667f;
+              return 0.37079f;
             }
           }
         }
         else
         {
-          if (f.std_val <= 16.67480f)
+          if (f.qp <= 24.50000f)
           {
-            if (f.diff_horz <= 3.04688f)
+            if (f.mean_gx <= 6.24140f)
             {
-              return 0.85393f;
+              return 0.07177f;
             }
             else
             {
-              return 0.56716f;
+              return 0.38182f;
             }
           }
           else
           {
-            if (f.qp <= 29.50000f)
+            if (f.total_grad <= 18.16334f)
             {
-              return 0.26829f;
+              return 0.77358f;
             }
             else
             {
-              return 0.83871f;
+              return 0.51724f;
             }
           }
         }
@@ -3850,108 +3913,108 @@ inline float predictNoSplitTree_9(const CuFeatures& f)
     }
     else
     {
-      if (f.quad_var <= 179.40009f)
+      if (f.total_grad <= 15.53958f)
       {
-        if (f.mean_gx <= 4.04375f)
+        if (f.std_val <= 24.07738f)
         {
-          if (f.grad_ratio <= 0.41491f)
+          if (f.mean_val <= 607.45215f)
           {
-            if (f.std_val <= 19.40766f)
+            if (f.total_grad <= 12.09311f)
             {
-              return 0.69027f;
+              return 0.88642f;
             }
             else
             {
-              return 0.54913f;
+              return 0.72669f;
             }
           }
           else
           {
-            if (f.mean_gy <= 3.97500f)
+            if (f.total_grad <= 9.70000f)
             {
-              return 0.89026f;
+              return 0.90164f;
             }
             else
             {
-              return 0.74615f;
+              return 0.59412f;
             }
           }
         }
         else
         {
-          if (f.qp <= 29.50000f)
+          if (f.diff_horz <= 21.90625f)
           {
-            if (f.std_val <= 19.42087f)
+            if (f.log2_w <= 4.50000f)
             {
-              return 0.54171f;
+              return 0.45342f;
             }
             else
             {
-              return 0.28911f;
+              return 0.29592f;
             }
           }
           else
           {
-            if (f.var_val <= 506.71365f)
+            if (f.diff_vert <= 2.60938f)
             {
-              return 0.85751f;
+              return 0.82667f;
             }
             else
             {
-              return 0.57362f;
+              return 0.62896f;
             }
           }
         }
       }
       else
       {
-        if (f.var_val <= 792.33463f)
+        if (f.qp <= 29.50000f)
         {
-          if (f.var_val <= 670.96655f)
+          if (f.var_val <= 816.66959f)
           {
-            if (f.grad_ratio <= 1.93847f)
+            if (f.mean_gy <= 15.58333f)
             {
-              return 0.73697f;
+              return 0.41203f;
             }
             else
             {
-              return 0.88535f;
+              return 0.78431f;
             }
           }
           else
           {
-            if (f.quad_var <= 439.91943f)
+            if (f.mean_gy <= 15.40417f)
             {
-              return 0.52575f;
+              return 0.20159f;
             }
             else
             {
-              return 0.82927f;
+              return 0.38380f;
             }
           }
         }
         else
         {
-          if (f.mean_gy <= 3.73763f)
+          if (f.height <= 24.00000f)
           {
-            if (f.diff_vert <= 29.21094f)
+            if (f.diff_vert <= 9.63281f)
             {
-              return 0.22642f;
+              return 0.74327f;
             }
             else
             {
-              return 0.68156f;
+              return 0.54406f;
             }
           }
           else
           {
-            if (f.total_grad <= 13.77755f)
+            if (f.mean_gx <= 9.75208f)
             {
-              return 0.62772f;
+              return 0.47297f;
             }
             else
             {
-              return 0.34437f;
+              return 0.18788f;
             }
           }
         }
@@ -3960,212 +4023,205 @@ inline float predictNoSplitTree_9(const CuFeatures& f)
   }
   else
   {
-    if (f.total_grad <= 43.14792f)
+    if (f.total_grad <= 42.66996f)
     {
-      if (f.width <= 24.00000f)
+      if (f.var_val <= 1193.77039f)
       {
-        if (f.aspect_ratio <= 0.75000f)
+        if (f.qp <= 34.50000f)
         {
-          if (f.std_val <= 28.83405f)
+          if (f.mean_val <= 493.32812f)
           {
-            return 0.57534f;
-          }
-          else
-          {
-            if (f.grad_ratio <= 6.03833f)
+            if (f.mean_val <= 126.60156f)
             {
-              return 0.07549f;
+              return 0.27174f;
             }
             else
             {
-              return 0.52941f;
+              return 0.50240f;
+            }
+          }
+          else
+          {
+            if (f.quad_var <= 173.30078f)
+            {
+              return 0.70956f;
+            }
+            else
+            {
+              return 0.22951f;
             }
           }
         }
         else
         {
-          if (f.std_val <= 31.93898f)
+          if (f.var_val <= 873.23816f)
           {
-            if (f.mean_gx <= 21.12292f)
+            if (f.mean_gx <= 9.71976f)
             {
-              return 0.55263f;
+              return 0.78000f;
             }
             else
             {
-              return 0.26582f;
+              return 0.93808f;
             }
           }
           else
           {
-            if (f.mean_gx <= 36.67083f)
+            if (f.quad_var <= 185.45852f)
             {
-              return 0.26471f;
+              return 0.80645f;
             }
             else
             {
-              return 0.66146f;
+              return 0.63918f;
             }
           }
         }
       }
       else
       {
-        if (f.qp <= 34.50000f)
+        if (f.grad_ratio <= 10.36171f)
         {
-          if (f.std_val <= 37.95834f)
+          if (f.log2_w <= 4.50000f)
           {
-            if (f.mean_gx <= 14.61391f)
+            if (f.mean_gy <= 35.93387f)
             {
-              return 0.50000f;
+              return 0.23235f;
             }
             else
             {
-              return 0.01724f;
+              return 0.65591f;
             }
           }
           else
           {
-            if (f.diff_horz <= 1.52539f)
+            if (f.mean_gy <= 27.77917f)
             {
-              return 0.12766f;
+              return 0.05159f;
             }
             else
             {
-              return 0.02461f;
+              return 0.21250f;
             }
           }
         }
         else
         {
-          if (f.diff_horz <= 13.91699f)
+          if (f.total_grad <= 35.37500f)
           {
-            if (f.std_val <= 47.36307f)
+            if (f.grad_ratio <= 30.83022f)
             {
-              return 0.59259f;
+              return 0.31667f;
             }
             else
             {
-              return 0.24038f;
+              return 0.81356f;
             }
           }
           else
           {
-            if (f.mean_gx <= 10.71069f)
-            {
-              return 0.32075f;
-            }
-            else
-            {
-              return 0.08796f;
-            }
+            return 0.79310f;
           }
         }
       }
     }
     else
     {
-      if (f.var_val <= 4387.97949f)
+      if (f.height <= 24.00000f)
       {
-        if (f.grad_ratio <= 1.14512f)
+        if (f.std_val <= 81.03080f)
         {
-          if (f.std_val <= 50.44963f)
+          if (f.total_grad <= 75.26875f)
           {
-            if (f.total_grad <= 45.16240f)
+            if (f.mean_val <= 135.33789f)
             {
-              return 0.14595f;
+              return 0.07391f;
             }
             else
             {
-              return 0.47510f;
+              return 0.34102f;
             }
           }
           else
           {
-            if (f.diff_horz <= 59.72656f)
+            if (f.mean_gy <= 49.25000f)
             {
-              return 0.25044f;
+              return 0.23923f;
             }
             else
             {
-              return 0.53514f;
+              return 0.71319f;
             }
           }
         }
         else
         {
-          if (f.grad_ratio <= 1.56815f)
+          if (f.var_val <= 14509.13916f)
           {
-            if (f.diff_vert <= 43.60156f)
+            if (f.mean_val <= 147.26758f)
             {
-              return 0.17865f;
+              return 0.02941f;
             }
             else
             {
-              return 0.38462f;
+              return 0.18191f;
             }
           }
           else
           {
-            if (f.quad_var <= 635.15649f)
+            if (f.total_grad <= 193.88844f)
             {
-              return 0.08683f;
+              return 0.08176f;
             }
             else
             {
-              return 0.18750f;
+              return 0.19286f;
             }
           }
         }
       }
       else
       {
-        if (f.width <= 24.00000f)
+        if (f.mean_gx <= 33.91398f)
         {
-          if (f.height <= 24.00000f)
+          if (f.quad_var <= 202.89963f)
           {
-            if (f.std_val <= 111.14309f)
+            if (f.mean_gy <= 49.06048f)
             {
-              return 0.16410f;
+              return 0.15190f;
             }
             else
             {
-              return 0.08801f;
+              return 0.41353f;
             }
           }
           else
           {
-            if (f.mean_val <= 494.50098f)
+            if (f.total_grad <= 81.33508f)
             {
-              return 0.05044f;
+              return 0.00941f;
             }
             else
             {
-              return 0.00717f;
+              return 0.07343f;
             }
           }
         }
         else
         {
-          if (f.diff_vert <= 53.59570f)
+          if (f.total_grad <= 52.60232f)
           {
-            if (f.grad_ratio <= 0.16966f)
-            {
-              return 0.29508f;
-            }
-            else
-            {
-              return 0.01502f;
-            }
+            return 0.14286f;
           }
           else
           {
-            if (f.quad_var <= 4361.28320f)
+            if (f.grad_ratio <= 3.91058f)
             {
-              return 0.01418f;
+              return 0.00726f;
             }
             else
             {
-              return 0.00000f;
+              return 0.03333f;
             }
           }
         }
@@ -4175,207 +4231,200 @@ inline float predictNoSplitTree_9(const CuFeatures& f)
 }
 inline float predictNoSplitTree_10(const CuFeatures& f)
 {
-  if (f.var_val <= 1109.82794f)
+  if (f.var_val <= 1161.98767f)
   {
-    if (f.total_grad <= 8.52876f)
+    if (f.total_grad <= 9.02826f)
     {
-      if (f.std_val <= 6.35390f)
+      if (f.std_val <= 5.61122f)
       {
-        if (f.total_grad <= 5.83750f)
+        if (f.diff_horz <= 4.34375f)
         {
-          if (f.diff_horz <= 4.01953f)
+          if (f.height <= 24.00000f)
           {
-            if (f.mean_gx <= 3.11042f)
+            if (f.quad_var <= 7.88953f)
             {
-              return 0.99414f;
+              return 0.99715f;
             }
             else
             {
-              return 0.89796f;
+              return 0.95652f;
             }
           }
           else
           {
-            if (f.diff_horz <= 5.46484f)
+            if (f.mean_val <= 488.97559f)
             {
-              return 0.94286f;
+              return 1.00000f;
             }
             else
             {
-              return 1.00000f;
+              return 0.95455f;
             }
           }
         }
         else
         {
-          if (f.mean_gy <= 2.84792f)
+          if (f.diff_horz <= 5.82031f)
           {
-            if (f.total_grad <= 6.45806f)
-            {
-              return 0.68627f;
-            }
-            else
-            {
-              return 0.87037f;
-            }
+            return 0.89091f;
           }
           else
           {
-            if (f.quad_var <= 5.28487f)
-            {
-              return 0.97674f;
-            }
-            else
-            {
-              return 1.00000f;
-            }
+            return 1.00000f;
           }
         }
       }
       else
       {
-        if (f.total_grad <= 6.89698f)
+        if (f.height <= 24.00000f)
         {
-          if (f.total_grad <= 5.85349f)
+          if (f.mean_val <= 146.91406f)
           {
-            if (f.mean_gy <= 2.75833f)
+            if (f.var_val <= 59.78877f)
             {
-              return 0.89415f;
+              return 0.91379f;
             }
             else
             {
-              return 0.97333f;
+              return 0.61111f;
             }
           }
           else
           {
-            if (f.mean_val <= 216.40625f)
+            if (f.quad_var <= 3.68472f)
             {
-              return 0.74419f;
+              return 0.75229f;
             }
             else
             {
-              return 0.90345f;
+              return 0.92593f;
             }
           }
         }
         else
         {
-          if (f.mean_gy <= 2.26667f)
+          if (f.qp <= 29.50000f)
           {
-            return 0.57143f;
-          }
-          else
-          {
-            if (f.mean_val <= 200.60156f)
+            if (f.mean_gy <= 2.87097f)
             {
-              return 0.65306f;
+              return 0.84091f;
             }
             else
             {
-              return 0.86667f;
+              return 0.51429f;
             }
+          }
+          else
+          {
+            return 0.90411f;
           }
         }
       }
     }
     else
     {
-      if (f.var_val <= 290.48784f)
+      if (f.var_val <= 252.41685f)
       {
-        if (f.grad_ratio <= 2.78280f)
+        if (f.mean_val <= 587.71680f)
         {
-          if (f.mean_gx <= 10.63229f)
+          if (f.total_grad <= 16.89301f)
           {
-            if (f.total_grad <= 10.58750f)
+            if (f.aspect_ratio <= 1.50000f)
             {
-              return 0.66365f;
+              return 0.81941f;
             }
             else
             {
-              return 0.74076f;
+              return 0.69189f;
             }
-          }
-          else
-          {
-            if (f.std_val <= 14.71405f)
-            {
-              return 0.44643f;
-            }
-            else
-            {
-              return 0.62092f;
-            }
-          }
-        }
-        else
-        {
-          if (f.total_grad <= 9.45833f)
-          {
-            return 0.63333f;
           }
           else
           {
             if (f.qp <= 29.50000f)
             {
-              return 0.86898f;
+              return 0.89045f;
             }
             else
             {
-              return 0.98034f;
+              return 0.98020f;
+            }
+          }
+        }
+        else
+        {
+          if (f.height <= 24.00000f)
+          {
+            if (f.mean_gy <= 8.65417f)
+            {
+              return 0.78226f;
+            }
+            else
+            {
+              return 0.66376f;
+            }
+          }
+          else
+          {
+            if (f.grad_ratio <= 0.59062f)
+            {
+              return 0.63490f;
+            }
+            else
+            {
+              return 0.84000f;
             }
           }
         }
       }
       else
       {
-        if (f.qp <= 29.50000f)
+        if (f.std_val <= 29.55060f)
         {
-          if (f.total_grad <= 13.79375f)
+          if (f.total_grad <= 24.78925f)
           {
-            if (f.mean_val <= 190.37500f)
+            if (f.log2_h <= 4.50000f)
             {
-              return 0.18627f;
+              return 0.59774f;
             }
             else
             {
-              return 0.60304f;
+              return 0.39394f;
             }
           }
           else
           {
-            if (f.diff_vert <= 5.37891f)
+            if (f.mean_gy <= 17.09167f)
             {
-              return 0.25506f;
+              return 0.59885f;
             }
             else
             {
-              return 0.33573f;
+              return 0.75630f;
             }
           }
         }
         else
         {
-          if (f.qp <= 34.50000f)
+          if (f.total_grad <= 36.18333f)
           {
-            if (f.var_val <= 716.62085f)
+            if (f.qp <= 34.50000f)
             {
-              return 0.67035f;
+              return 0.33197f;
             }
             else
             {
-              return 0.45095f;
+              return 0.67474f;
             }
           }
           else
           {
-            if (f.var_val <= 580.24490f)
+            if (f.var_val <= 1051.25116f)
             {
-              return 0.92358f;
+              return 0.71958f;
             }
             else
             {
-              return 0.76796f;
+              return 0.54777f;
             }
           }
         }
@@ -4384,178 +4433,185 @@ inline float predictNoSplitTree_10(const CuFeatures& f)
   }
   else
   {
-    if (f.std_val <= 64.15285f)
+    if (f.mean_gx <= 33.54583f)
     {
-      if (f.total_grad <= 16.32500f)
+      if (f.qp <= 34.50000f)
       {
-        if (f.quad_var <= 606.67270f)
+        if (f.quad_var <= 176.97855f)
         {
-          if (f.total_grad <= 14.74785f)
+          if (f.height <= 24.00000f)
           {
-            return 0.41176f;
+            if (f.mean_gy <= 31.20833f)
+            {
+              return 0.21963f;
+            }
+            else
+            {
+              return 0.54158f;
+            }
           }
           else
           {
-            return 0.23077f;
+            if (f.mean_gy <= 49.79436f)
+            {
+              return 0.03965f;
+            }
+            else
+            {
+              return 0.47826f;
+            }
           }
         }
         else
         {
-          if (f.qp <= 24.50000f)
+          if (f.std_val <= 81.03080f)
           {
-            if (f.mean_val <= 391.44727f)
+            if (f.diff_vert <= 5.60156f)
             {
-              return 0.33333f;
+              return 0.38390f;
             }
             else
             {
-              return 0.57282f;
+              return 0.21546f;
             }
           }
           else
           {
-            if (f.mean_val <= 775.24219f)
+            if (f.height <= 24.00000f)
             {
-              return 0.69451f;
+              return 0.14075f;
             }
             else
             {
-              return 0.97368f;
+              return 0.02803f;
             }
           }
         }
       }
       else
       {
-        if (f.grad_ratio <= 13.17207f)
+        if (f.log2_h <= 4.50000f)
         {
-          if (f.qp <= 34.50000f)
+          if (f.quad_var <= 2050.33630f)
           {
-            if (f.mean_gx <= 36.65417f)
+            if (f.std_val <= 58.88221f)
             {
-              return 0.21927f;
+              return 0.55234f;
             }
             else
             {
-              return 0.40896f;
+              return 0.36136f;
             }
           }
           else
           {
-            if (f.std_val <= 47.51230f)
+            if (f.mean_gy <= 8.18750f)
             {
-              return 0.59134f;
+              return 0.69863f;
             }
             else
             {
-              return 0.38927f;
+              return 0.21785f;
             }
           }
         }
         else
         {
-          return 0.93333f;
+          if (f.std_val <= 43.04235f)
+          {
+            return 0.40845f;
+          }
+          else
+          {
+            if (f.quad_var <= 312.78705f)
+            {
+              return 0.16667f;
+            }
+            else
+            {
+              return 0.06485f;
+            }
+          }
         }
       }
     }
     else
     {
-      if (f.mean_gy <= 3.31875f)
+      if (f.aspect_ratio <= 0.75000f)
       {
-        if (f.mean_val <= 472.41406f)
+        if (f.mean_gy <= 9.70968f)
         {
-          if (f.quad_var <= 537.42508f)
-          {
-            if (f.var_val <= 7586.00952f)
-            {
-              return 1.00000f;
-            }
-            else
-            {
-              return 0.73438f;
-            }
-          }
-          else
-          {
-            if (f.diff_horz <= 2.91406f)
-            {
-              return 0.85484f;
-            }
-            else
-            {
-              return 0.49524f;
-            }
-          }
+          return 0.17647f;
         }
         else
         {
-          if (f.grad_ratio <= 11.19617f)
+          if (f.std_val <= 128.43880f)
           {
-            if (f.std_val <= 73.29837f)
+            if (f.total_grad <= 105.64045f)
             {
-              return 0.22917f;
+              return 0.02961f;
             }
             else
             {
-              return 0.50781f;
+              return 0.20930f;
             }
           }
           else
           {
-            return 0.14286f;
+            if (f.mean_gx <= 132.55729f)
+            {
+              return 0.00493f;
+            }
+            else
+            {
+              return 0.07500f;
+            }
           }
         }
       }
       else
       {
-        if (f.var_val <= 14493.02002f)
+        if (f.std_val <= 220.54812f)
         {
-          if (f.mean_gx <= 83.44046f)
+          if (f.std_val <= 67.23511f)
           {
-            if (f.qp <= 34.50000f)
+            if (f.quad_var <= 375.40176f)
             {
-              return 0.10809f;
+              return 0.43089f;
             }
             else
             {
-              return 0.21009f;
+              return 0.20149f;
             }
           }
           else
           {
-            if (f.quad_var <= 1796.92560f)
+            if (f.total_grad <= 193.73750f)
             {
-              return 0.63073f;
+              return 0.10128f;
             }
             else
             {
-              return 0.27174f;
+              return 0.22277f;
             }
           }
         }
         else
         {
-          if (f.mean_gy <= 8.59167f)
+          if (f.grad_ratio <= 7.72147f)
           {
-            if (f.std_val <= 153.86021f)
+            if (f.total_grad <= 292.42326f)
             {
-              return 0.24869f;
+              return 0.03819f;
             }
             else
             {
-              return 0.08333f;
+              return 0.15894f;
             }
           }
           else
           {
-            if (f.var_val <= 33045.43750f)
-            {
-              return 0.07788f;
-            }
-            else
-            {
-              return 0.03689f;
-            }
+            return 0.23611f;
           }
         }
       }
@@ -4564,196 +4620,87 @@ inline float predictNoSplitTree_10(const CuFeatures& f)
 }
 inline float predictNoSplitTree_11(const CuFeatures& f)
 {
-  if (f.mean_gx <= 12.00208f)
+  if (f.mean_gx <= 10.11875f)
   {
-    if (f.var_val <= 697.83755f)
+    if (f.var_val <= 756.12732f)
     {
-      if (f.mean_gy <= 3.68750f)
+      if (f.qp <= 24.50000f)
       {
-        if (f.std_val <= 8.13534f)
+        if (f.std_val <= 6.11739f)
         {
-          if (f.mean_val <= 887.53906f)
+          if (f.diff_horz <= 1.82422f)
           {
-            if (f.std_val <= 4.79361f)
+            if (f.std_val <= 5.54543f)
             {
-              return 0.99809f;
+              return 0.99424f;
             }
             else
             {
-              return 0.93969f;
+              return 0.92308f;
             }
           }
           else
           {
-            if (f.mean_val <= 898.05469f)
+            if (f.mean_gy <= 3.77604f)
             {
-              return 0.65517f;
+              return 0.94845f;
             }
             else
             {
-              return 0.95890f;
+              return 0.73016f;
             }
           }
         }
         else
         {
-          if (f.total_grad <= 5.86458f)
+          if (f.total_grad <= 8.98125f)
           {
-            if (f.mean_gx <= 2.71250f)
+            if (f.mean_gx <= 3.94583f)
             {
-              return 0.96795f;
+              return 0.81277f;
             }
             else
             {
-              return 0.86667f;
+              return 0.64835f;
             }
           }
           else
           {
-            if (f.grad_ratio <= 4.34144f)
+            if (f.height <= 24.00000f)
             {
-              return 0.80785f;
+              return 0.51280f;
             }
             else
             {
-              return 0.62857f;
+              return 0.16972f;
             }
           }
         }
       }
       else
       {
-        if (f.var_val <= 204.05597f)
+        if (f.var_val <= 255.26759f)
         {
-          if (f.mean_val <= 608.92480f)
+          if (f.width <= 24.00000f)
           {
-            if (f.mean_gx <= 9.63542f)
+            if (f.std_val <= 11.25825f)
             {
-              return 0.83685f;
+              return 0.95658f;
             }
             else
             {
-              return 0.57143f;
+              return 0.86534f;
             }
           }
           else
           {
-            if (f.qp <= 29.50000f)
+            if (f.grad_ratio <= 0.44755f)
             {
-              return 0.44882f;
+              return 0.77492f;
             }
             else
             {
-              return 0.95283f;
-            }
-          }
-        }
-        else
-        {
-          if (f.quad_var <= 164.78409f)
-          {
-            if (f.quad_var <= 69.20522f)
-            {
-              return 0.61951f;
-            }
-            else
-            {
-              return 0.55530f;
-            }
-          }
-          else
-          {
-            if (f.mean_gy <= 4.47708f)
-            {
-              return 0.91071f;
-            }
-            else
-            {
-              return 0.68251f;
-            }
-          }
-        }
-      }
-    }
-    else
-    {
-      if (f.std_val <= 42.02569f)
-      {
-        if (f.qp <= 29.50000f)
-        {
-          if (f.total_grad <= 13.74167f)
-          {
-            if (f.diff_vert <= 39.54688f)
-            {
-              return 0.51445f;
-            }
-            else
-            {
-              return 0.77333f;
-            }
-          }
-          else
-          {
-            if (f.qp <= 24.50000f)
-            {
-              return 0.20033f;
-            }
-            else
-            {
-              return 0.32516f;
-            }
-          }
-        }
-        else
-        {
-          if (f.total_grad <= 16.38753f)
-          {
-            if (f.quad_var <= 514.06055f)
-            {
-              return 0.65254f;
-            }
-            else
-            {
-              return 0.87562f;
-            }
-          }
-          else
-          {
-            if (f.quad_var <= 372.31940f)
-            {
-              return 0.45101f;
-            }
-            else
-            {
-              return 0.64045f;
-            }
-          }
-        }
-      }
-      else
-      {
-        if (f.quad_var <= 810.53076f)
-        {
-          if (f.var_val <= 7255.09766f)
-          {
-            if (f.qp <= 34.50000f)
-            {
-              return 0.14973f;
-            }
-            else
-            {
-              return 0.34483f;
-            }
-          }
-          else
-          {
-            if (f.log2_h <= 4.50000f)
-            {
-              return 0.12222f;
-            }
-            else
-            {
-              return 0.00000f;
+              return 0.89042f;
             }
           }
         }
@@ -4761,24 +4708,119 @@ inline float predictNoSplitTree_11(const CuFeatures& f)
         {
           if (f.qp <= 34.50000f)
           {
-            if (f.mean_gy <= 4.03750f)
+            if (f.quad_var <= 85.39725f)
             {
-              return 0.61538f;
+              return 0.51343f;
             }
             else
             {
-              return 0.21501f;
+              return 0.66066f;
             }
           }
           else
           {
-            if (f.var_val <= 4249.56030f)
+            if (f.width <= 24.00000f)
             {
-              return 0.62171f;
+              return 0.87440f;
             }
             else
             {
-              return 0.37037f;
+              return 0.68182f;
+            }
+          }
+        }
+      }
+    }
+    else
+    {
+      if (f.var_val <= 1390.36511f)
+      {
+        if (f.log2_h <= 4.50000f)
+        {
+          if (f.mean_gy <= 16.27083f)
+          {
+            if (f.grad_ratio <= 1.13905f)
+            {
+              return 0.44610f;
+            }
+            else
+            {
+              return 0.73256f;
+            }
+          }
+          else
+          {
+            if (f.total_grad <= 30.78333f)
+            {
+              return 0.63374f;
+            }
+            else
+            {
+              return 0.77419f;
+            }
+          }
+        }
+        else
+        {
+          if (f.mean_gy <= 11.48286f)
+          {
+            return 0.18824f;
+          }
+          else
+          {
+            return 0.37255f;
+          }
+        }
+      }
+      else
+      {
+        if (f.mean_val <= 284.17578f)
+        {
+          if (f.mean_gx <= 5.33199f)
+          {
+            if (f.grad_ratio <= 0.21766f)
+            {
+              return 0.41844f;
+            }
+            else
+            {
+              return 0.72637f;
+            }
+          }
+          else
+          {
+            if (f.grad_ratio <= 0.44853f)
+            {
+              return 0.32420f;
+            }
+            else
+            {
+              return 0.15294f;
+            }
+          }
+        }
+        else
+        {
+          if (f.diff_vert <= 47.39453f)
+          {
+            if (f.log2_h <= 4.50000f)
+            {
+              return 0.25624f;
+            }
+            else
+            {
+              return 0.11787f;
+            }
+          }
+          else
+          {
+            if (f.width <= 24.00000f)
+            {
+              return 0.74026f;
+            }
+            else
+            {
+              return 0.20588f;
             }
           }
         }
@@ -4787,199 +4829,213 @@ inline float predictNoSplitTree_11(const CuFeatures& f)
   }
   else
   {
-    if (f.var_val <= 3539.17529f)
+    if (f.mean_gx <= 24.05417f)
     {
-      if (f.log2_h <= 4.50000f)
+      if (f.var_val <= 2053.56348f)
       {
-        if (f.grad_ratio <= 7.36206f)
+        if (f.qp <= 34.50000f)
         {
-          if (f.var_val <= 930.67212f)
+          if (f.total_grad <= 36.08333f)
           {
-            if (f.mean_val <= 504.17969f)
+            if (f.log2_h <= 4.50000f)
             {
-              return 0.46363f;
+              return 0.40506f;
             }
             else
             {
-              return 0.57961f;
+              return 0.12261f;
             }
           }
           else
           {
-            if (f.total_grad <= 64.01442f)
+            if (f.var_val <= 1007.03125f)
             {
-              return 0.30915f;
+              return 0.78133f;
             }
             else
             {
-              return 0.50459f;
+              return 0.49020f;
             }
           }
         }
         else
         {
-          if (f.quad_var <= 9.74072f)
+          if (f.var_val <= 979.49805f)
           {
-            if (f.mean_val <= 884.07812f)
+            if (f.mean_gy <= 13.01250f)
             {
-              return 0.90000f;
+              return 0.76136f;
             }
             else
             {
-              return 0.98026f;
+              return 0.92513f;
             }
           }
           else
           {
-            if (f.grad_ratio <= 11.20469f)
+            if (f.width <= 24.00000f)
             {
-              return 0.52475f;
+              return 0.62454f;
             }
             else
             {
-              return 0.77358f;
+              return 0.38298f;
             }
           }
         }
       }
       else
       {
-        if (f.total_grad <= 23.08649f)
+        if (f.std_val <= 78.24417f)
         {
-          if (f.diff_horz <= 2.55469f)
+          if (f.diff_vert <= 12.51562f)
           {
-            return 0.84146f;
-          }
-          else
-          {
-            if (f.mean_val <= 377.06055f)
+            if (f.total_grad <= 70.33158f)
             {
-              return 0.06000f;
+              return 0.25298f;
             }
             else
             {
-              return 0.56863f;
+              return 0.70833f;
+            }
+          }
+          else
+          {
+            if (f.width <= 24.00000f)
+            {
+              return 0.26141f;
+            }
+            else
+            {
+              return 0.07197f;
             }
           }
         }
         else
         {
-          if (f.total_grad <= 63.17282f)
+          if (f.std_val <= 118.92416f)
           {
-            if (f.mean_gy <= 14.09980f)
+            if (f.quad_var <= 5355.26953f)
             {
-              return 0.18410f;
+              return 0.13844f;
             }
             else
             {
-              return 0.07589f;
+              return 0.30222f;
             }
           }
           else
           {
-            return 0.33333f;
+            if (f.mean_gy <= 2.56008f)
+            {
+              return 0.75385f;
+            }
+            else
+            {
+              return 0.05654f;
+            }
           }
         }
       }
     }
     else
     {
-      if (f.grad_ratio <= 5.58381f)
+      if (f.quad_var <= 747.68433f)
       {
-        if (f.var_val <= 12124.16016f)
+        if (f.grad_ratio <= 0.45991f)
         {
-          if (f.log2_h <= 4.50000f)
+          if (f.var_val <= 13717.60645f)
           {
-            if (f.log2_w <= 4.50000f)
+            if (f.mean_gy <= 61.32258f)
             {
-              return 0.17771f;
+              return 0.47436f;
             }
             else
             {
-              return 0.05147f;
+              return 0.78804f;
             }
           }
           else
           {
-            if (f.diff_horz <= 6.73828f)
+            if (f.total_grad <= 172.94167f)
             {
-              return 0.13402f;
+              return 0.16393f;
             }
             else
             {
-              return 0.04053f;
+              return 0.06897f;
             }
           }
         }
         else
         {
-          if (f.mean_gx <= 96.99479f)
+          if (f.std_val <= 59.13544f)
           {
-            if (f.log2_w <= 4.50000f)
+            if (f.grad_ratio <= 0.90905f)
             {
-              return 0.06586f;
+              return 0.77778f;
             }
             else
             {
-              return 0.00883f;
+              return 0.20157f;
             }
           }
           else
           {
-            if (f.mean_val <= 616.93164f)
+            if (f.mean_gx <= 82.78750f)
             {
-              return 0.14135f;
+              return 0.11340f;
             }
             else
             {
-              return 0.01111f;
+              return 0.24879f;
             }
           }
         }
       }
       else
       {
-        if (f.diff_vert <= 148.62891f)
+        if (f.log2_h <= 4.50000f)
         {
-          if (f.total_grad <= 26.13831f)
+          if (f.width <= 24.00000f)
           {
-            if (f.mean_gy <= 2.30632f)
+            if (f.mean_val <= 83.13672f)
             {
-              return 0.86000f;
+              return 0.80392f;
             }
             else
             {
-              return 0.53125f;
+              return 0.13013f;
             }
           }
           else
           {
-            if (f.diff_horz <= 1.68359f)
+            if (f.total_grad <= 242.04678f)
             {
-              return 0.67857f;
+              return 0.03154f;
             }
             else
             {
-              return 0.27052f;
+              return 0.28148f;
             }
           }
         }
         else
         {
-          if (f.std_val <= 117.91172f)
+          if (f.grad_ratio <= 7.30975f)
           {
-            return 0.45833f;
-          }
-          else
-          {
-            if (f.total_grad <= 73.13985f)
+            if (f.std_val <= 113.72146f)
             {
-              return 0.19619f;
+              return 0.03226f;
             }
             else
             {
-              return 0.01493f;
+              return 0.00818f;
             }
+          }
+          else
+          {
+            return 0.20755f;
           }
         }
       }
@@ -5008,27 +5064,115 @@ inline float predictNoSplitProb(const CuFeatures& f)
 // Compact 6-Class Decision Tree
 inline int predictSplitMode(const CuFeatures& f)
 {
-  if (f.std_val <= 28.98044f)
+  if (f.std_val <= 35.58727f)
   {
-    if (f.mean_gy <= 3.66801f)
+    if (f.qp <= 24.50000f)
     {
-      if (f.diff_vert <= 3.10156f)
+      if (f.total_grad <= 9.09425f)
       {
         return 0; // mode: NO_SPLIT
       }
       else
       {
-        if (f.qp <= 24.50000f)
+        if (f.log2_h <= 4.50000f)
         {
-          if (f.total_grad <= 5.38495f)
+          if (f.mean_gx <= 5.21458f)
           {
-            return 0; // mode: NO_SPLIT
+            if (f.mean_gy <= 7.26458f)
+            {
+              return 0; // mode: NO_SPLIT
+            }
+            else
+            {
+              if (f.total_grad <= 12.61667f)
+              {
+                return 0; // mode: NO_SPLIT
+              }
+              else
+              {
+                return 2; // mode: BTH
+              }
+            }
           }
           else
           {
-            if (f.mean_val <= 485.96582f)
+            if (f.grad_ratio <= 1.23420f)
             {
-              if (f.total_grad <= 7.65040f)
+              return 0; // mode: NO_SPLIT
+            }
+            else
+            {
+              if (f.var_val <= 176.65198f)
+              {
+                return 0; // mode: NO_SPLIT
+              }
+              else
+              {
+                return 5; // mode: TTV
+              }
+            }
+          }
+        }
+        else
+        {
+          if (f.grad_ratio <= 0.75861f)
+          {
+            if (f.mean_gx <= 9.30000f)
+            {
+              return 2; // mode: BTH
+            }
+            else
+            {
+              return 0; // mode: NO_SPLIT
+            }
+          }
+          else
+          {
+            if (f.std_val <= 18.37103f)
+            {
+              return 0; // mode: NO_SPLIT
+            }
+            else
+            {
+              return 2; // mode: BTH
+            }
+          }
+        }
+      }
+    }
+    else
+    {
+      if (f.std_val <= 16.00386f)
+      {
+        return 0; // mode: NO_SPLIT
+      }
+      else
+      {
+        if (f.qp <= 34.50000f)
+        {
+          if (f.grad_ratio <= 1.20304f)
+          {
+            if (f.log2_h <= 4.50000f)
+            {
+              return 0; // mode: NO_SPLIT
+            }
+            else
+            {
+              if (f.mean_val <= 494.47656f)
+              {
+                return 2; // mode: BTH
+              }
+              else
+              {
+                return 0; // mode: NO_SPLIT
+              }
+            }
+          }
+          else
+          {
+            if (f.mean_gy <= 7.02917f)
+            {
+              if (f.width <= 24.00000f)
               {
                 return 0; // mode: NO_SPLIT
               }
@@ -5039,7 +5183,7 @@ inline int predictSplitMode(const CuFeatures& f)
             }
             else
             {
-              if (f.var_val <= 529.85687f)
+              if (f.grad_ratio <= 1.38365f)
               {
                 return 0; // mode: NO_SPLIT
               }
@@ -5056,23 +5200,198 @@ inline int predictSplitMode(const CuFeatures& f)
         }
       }
     }
-    else
+  }
+  else
+  {
+    if (f.grad_ratio <= 0.87611f)
     {
-      if (f.qp <= 29.50000f)
+      if (f.var_val <= 7396.77661f)
       {
-        if (f.mean_gx <= 9.50833f)
+        if (f.total_grad <= 71.18320f)
         {
-          if (f.std_val <= 14.45235f)
+          if (f.log2_h <= 4.50000f)
           {
-            if (f.qp <= 24.50000f)
+            if (f.var_val <= 3377.30469f)
             {
-              if (f.mean_val <= 588.08105f)
+              return 0; // mode: NO_SPLIT
+            }
+            else
+            {
+              if (f.total_grad <= 24.23310f)
               {
                 return 0; // mode: NO_SPLIT
               }
               else
               {
+                return 2; // mode: BTH
+              }
+            }
+          }
+          else
+          {
+            if (f.total_grad <= 16.29412f)
+            {
+              if (f.diff_vert <= 2.28906f)
+              {
+                return 0; // mode: NO_SPLIT
+              }
+              else
+              {
+                return 2; // mode: BTH
+              }
+            }
+            else
+            {
+              return 2; // mode: BTH
+            }
+          }
+        }
+        else
+        {
+          if (f.grad_ratio <= 0.46415f)
+          {
+            if (f.grad_ratio <= 0.27761f)
+            {
+              if (f.diff_horz <= 8.56641f)
+              {
+                return 4; // mode: TTH
+              }
+              else
+              {
+                return 2; // mode: BTH
+              }
+            }
+            else
+            {
+              if (f.aspect_ratio <= 0.75000f)
+              {
+                return 2; // mode: BTH
+              }
+              else
+              {
+                return 0; // mode: NO_SPLIT
+              }
+            }
+          }
+          else
+          {
+            if (f.var_val <= 3880.37073f)
+            {
+              return 0; // mode: NO_SPLIT
+            }
+            else
+            {
+              return 2; // mode: BTH
+            }
+          }
+        }
+      }
+      else
+      {
+        if (f.log2_w <= 4.50000f)
+        {
+          if (f.log2_h <= 4.50000f)
+          {
+            if (f.mean_gx <= 4.39167f)
+            {
+              if (f.mean_gy <= 36.10000f)
+              {
+                return 4; // mode: TTH
+              }
+              else
+              {
+                return 0; // mode: NO_SPLIT
+              }
+            }
+            else
+            {
+              if (f.grad_ratio <= 0.57807f)
+              {
+                return 4; // mode: TTH
+              }
+              else
+              {
+                return 2; // mode: BTH
+              }
+            }
+          }
+          else
+          {
+            if (f.mean_gx <= 5.23750f)
+            {
+              if (f.diff_vert <= 2.77344f)
+              {
+                return 0; // mode: NO_SPLIT
+              }
+              else
+              {
+                return 4; // mode: TTH
+              }
+            }
+            else
+            {
+              return 2; // mode: BTH
+            }
+          }
+        }
+        else
+        {
+          if (f.log2_h <= 4.50000f)
+          {
+            if (f.grad_ratio <= 0.71729f)
+            {
+              if (f.diff_vert <= 38.05469f)
+              {
+                return 4; // mode: TTH
+              }
+              else
+              {
                 return 3; // mode: BTV
+              }
+            }
+            else
+            {
+              return 3; // mode: BTV
+            }
+          }
+          else
+          {
+            if (f.diff_vert <= 96.42676f)
+            {
+              if (f.grad_ratio <= 0.32167f)
+              {
+                return 2; // mode: BTH
+              }
+              else
+              {
+                return 1; // mode: QT
+              }
+            }
+            else
+            {
+              return 1; // mode: QT
+            }
+          }
+        }
+      }
+    }
+    else
+    {
+      if (f.log2_h <= 4.50000f)
+      {
+        if (f.aspect_ratio <= 1.50000f)
+        {
+          if (f.total_grad <= 37.29792f)
+          {
+            if (f.qp <= 34.50000f)
+            {
+              if (f.grad_ratio <= 17.43053f)
+              {
+                return 3; // mode: BTV
+              }
+              else
+              {
+                return 0; // mode: NO_SPLIT
               }
             }
             else
@@ -5082,16 +5401,69 @@ inline int predictSplitMode(const CuFeatures& f)
           }
           else
           {
-            return 0; // mode: NO_SPLIT
+            if (f.grad_ratio <= 1.23644f)
+            {
+              if (f.diff_horz <= 76.70312f)
+              {
+                return 3; // mode: BTV
+              }
+              else
+              {
+                return 2; // mode: BTH
+              }
+            }
+            else
+            {
+              if (f.diff_horz <= 64.67188f)
+              {
+                return 3; // mode: BTV
+              }
+              else
+              {
+                return 5; // mode: TTV
+              }
+            }
           }
         }
         else
         {
-          if (f.grad_ratio <= 0.82586f)
+          if (f.mean_gy <= 2.54479f)
           {
-            if (f.quad_var <= 51.50378f)
+            return 0; // mode: NO_SPLIT
+          }
+          else
+          {
+            if (f.mean_gy <= 15.04063f)
             {
-              if (f.std_val <= 18.45046f)
+              return 3; // mode: BTV
+            }
+            else
+            {
+              if (f.grad_ratio <= 2.83020f)
+              {
+                return 3; // mode: BTV
+              }
+              else
+              {
+                return 5; // mode: TTV
+              }
+            }
+          }
+        }
+      }
+      else
+      {
+        if (f.log2_w <= 4.50000f)
+        {
+          if (f.grad_ratio <= 1.70829f)
+          {
+            return 2; // mode: BTH
+          }
+          else
+          {
+            if (f.grad_ratio <= 3.89957f)
+            {
+              if (f.var_val <= 59535.85156f)
               {
                 return 2; // mode: BTH
               }
@@ -5102,77 +5474,7 @@ inline int predictSplitMode(const CuFeatures& f)
             }
             else
             {
-              if (f.mean_val <= 448.79688f)
-              {
-                return 2; // mode: BTH
-              }
-              else
-              {
-                return 0; // mode: NO_SPLIT
-              }
-            }
-          }
-          else
-          {
-            if (f.grad_ratio <= 1.51436f)
-            {
-              if (f.mean_val <= 852.33887f)
-              {
-                return 0; // mode: NO_SPLIT
-              }
-              else
-              {
-                return 3; // mode: BTV
-              }
-            }
-            else
-            {
-              if (f.mean_val <= 395.83984f)
-              {
-                return 5; // mode: TTV
-              }
-              else
-              {
-                return 0; // mode: NO_SPLIT
-              }
-            }
-          }
-        }
-      }
-      else
-      {
-        return 0; // mode: NO_SPLIT
-      }
-    }
-  }
-  else
-  {
-    if (f.grad_ratio <= 1.09398f)
-    {
-      if (f.std_val <= 64.15285f)
-      {
-        if (f.qp <= 34.50000f)
-        {
-          if (f.grad_ratio <= 0.74097f)
-          {
-            if (f.total_grad <= 16.38958f)
-            {
-              return 0; // mode: NO_SPLIT
-            }
-            else
-            {
-              return 2; // mode: BTH
-            }
-          }
-          else
-          {
-            if (f.aspect_ratio <= 0.75000f)
-            {
-              return 2; // mode: BTH
-            }
-            else
-            {
-              if (f.log2_w <= 4.50000f)
+              if (f.diff_horz <= 4.84375f)
               {
                 return 0; // mode: NO_SPLIT
               }
@@ -5185,233 +5487,11 @@ inline int predictSplitMode(const CuFeatures& f)
         }
         else
         {
-          if (f.var_val <= 1989.69238f)
+          if (f.mean_gy <= 23.53427f)
           {
-            if (f.diff_vert <= 21.76953f)
+            if (f.qp <= 29.50000f)
             {
-              if (f.log2_h <= 4.50000f)
-              {
-                return 0; // mode: NO_SPLIT
-              }
-              else
-              {
-                return 2; // mode: BTH
-              }
-            }
-            else
-            {
-              return 0; // mode: NO_SPLIT
-            }
-          }
-          else
-          {
-            return 0; // mode: NO_SPLIT
-          }
-        }
-      }
-      else
-      {
-        if (f.grad_ratio <= 0.69038f)
-        {
-          if (f.mean_gx <= 10.21875f)
-          {
-            if (f.qp <= 34.50000f)
-            {
-              return 2; // mode: BTH
-            }
-            else
-            {
-              if (f.mean_gx <= 5.54167f)
-              {
-                return 0; // mode: NO_SPLIT
-              }
-              else
-              {
-                return 2; // mode: BTH
-              }
-            }
-          }
-          else
-          {
-            if (f.width <= 24.00000f)
-            {
-              return 2; // mode: BTH
-            }
-            else
-            {
-              if (f.height <= 24.00000f)
-              {
-                return 3; // mode: BTV
-              }
-              else
-              {
-                return 1; // mode: QT
-              }
-            }
-          }
-        }
-        else
-        {
-          if (f.aspect_ratio <= 1.50000f)
-          {
-            if (f.width <= 24.00000f)
-            {
-              return 2; // mode: BTH
-            }
-            else
-            {
-              return 1; // mode: QT
-            }
-          }
-          else
-          {
-            if (f.mean_gy <= 32.94167f)
-            {
-              return 3; // mode: BTV
-            }
-            else
-            {
-              if (f.diff_vert <= 93.51758f)
-              {
-                return 3; // mode: BTV
-              }
-              else
-              {
-                return 5; // mode: TTV
-              }
-            }
-          }
-        }
-      }
-    }
-    else
-    {
-      if (f.mean_gy <= 4.81458f)
-      {
-        if (f.mean_gy <= 2.56458f)
-        {
-          if (f.diff_horz <= 2.19922f)
-          {
-            return 0; // mode: NO_SPLIT
-          }
-          else
-          {
-            if (f.grad_ratio <= 10.74304f)
-            {
-              return 0; // mode: NO_SPLIT
-            }
-            else
-            {
-              if (f.std_val <= 76.78172f)
-              {
-                return 3; // mode: BTV
-              }
-              else
-              {
-                return 0; // mode: NO_SPLIT
-              }
-            }
-          }
-        }
-        else
-        {
-          if (f.qp <= 29.50000f)
-          {
-            if (f.mean_gx <= 14.30417f)
-            {
-              if (f.mean_gy <= 3.77500f)
-              {
-                return 0; // mode: NO_SPLIT
-              }
-              else
-              {
-                return 3; // mode: BTV
-              }
-            }
-            else
-            {
-              return 3; // mode: BTV
-            }
-          }
-          else
-          {
-            if (f.total_grad <= 16.25699f)
-            {
-              return 0; // mode: NO_SPLIT
-            }
-            else
-            {
-              if (f.var_val <= 26172.47949f)
-              {
-                return 0; // mode: NO_SPLIT
-              }
-              else
-              {
-                return 3; // mode: BTV
-              }
-            }
-          }
-        }
-      }
-      else
-      {
-        if (f.height <= 24.00000f)
-        {
-          if (f.std_val <= 45.79915f)
-          {
-            if (f.qp <= 34.50000f)
-            {
-              return 3; // mode: BTV
-            }
-            else
-            {
-              return 0; // mode: NO_SPLIT
-            }
-          }
-          else
-          {
-            if (f.width <= 24.00000f)
-            {
-              return 3; // mode: BTV
-            }
-            else
-            {
-              if (f.mean_gx <= 32.48891f)
-              {
-                return 3; // mode: BTV
-              }
-              else
-              {
-                return 5; // mode: TTV
-              }
-            }
-          }
-        }
-        else
-        {
-          if (f.width <= 24.00000f)
-          {
-            if (f.grad_ratio <= 1.77252f)
-            {
-              return 2; // mode: BTH
-            }
-            else
-            {
-              if (f.total_grad <= 126.32880f)
-              {
-                return 2; // mode: BTH
-              }
-              else
-              {
-                return 0; // mode: NO_SPLIT
-              }
-            }
-          }
-          else
-          {
-            if (f.mean_gy <= 16.94052f)
-            {
-              if (f.mean_gy <= 9.83669f)
+              if (f.mean_gy <= 9.44607f)
               {
                 return 3; // mode: BTV
               }
@@ -5422,8 +5502,19 @@ inline int predictSplitMode(const CuFeatures& f)
             }
             else
             {
-              return 1; // mode: QT
+              if (f.diff_horz <= 37.83496f)
+              {
+                return 3; // mode: BTV
+              }
+              else
+              {
+                return 1; // mode: QT
+              }
             }
+          }
+          else
+          {
+            return 1; // mode: QT
           }
         }
       }

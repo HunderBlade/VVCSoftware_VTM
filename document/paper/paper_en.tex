@@ -1,0 +1,628 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{url}
+\usepackage{placeins}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\textfraction}{0.07}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{A Hybrid Sobel Gradient and Random Forest Fast Intra Coding Framework for VVC Reference Software VTM 23.0}
+
+\author{
+\IEEEauthorblockN{Vo Quang Hung}
+\IEEEauthorblockA{Faculty of Information Technology, University of Information Technology,\\
+Vietnam National University Ho Chi Minh City (VNU-HCM), Ho Chi Minh City, Vietnam\\
+Email: 23520583@gm.uit.edu.vn\\
+Advisor: Vo Phuong Binh (Email: binhvp@uit.edu.vn)}
+}
+
+\maketitle
+
+\begin{abstract}
+The Versatile Video Coding (VVC/H.266) standard introduces a flexible Quad-Tree with Nested Multi-Type Tree (QTMT) block partitioning scheme alongside 67 intra prediction modes, achieving substantial compression gains over HEVC at the expense of severe encoding complexity. This paper presents a unified, decoder-compliant fast All-Intra optimization framework integrated directly into the VVC Test Model reference software VTM~23.0. First, a bit-depth- and content-adaptive $3\times 3$ Sobel directional gradient module prunes the angular intra mode search space in \texttt{IntraSearch} while preserving Most Probable Modes (MPMs) and eliminating redundant Sum of Absolute Transformed Differences (SATD) refinement passes. Second, a leakage-free multi-QP Random Forest (RF) classifier trained on 80,000 balanced sub-CTU samples ($16\times 16$ to $32\times 32$ across $\mathrm{QP} \in \{22, 27, 32, 37\}$) from 21 disjoint training sequences performs early \texttt{NO\_SPLIT} termination in \texttt{EncCu} using a zero-dependency C++ header model and an asymmetric confidence threshold ($\tau = 0.60$). Evaluated under single-worker execution (\texttt{workers=1}) across 34 standard video sequences (Class~D, CIF, and QCIF) at four QPs under VTM~23.0 All-Intra configuration, the hybrid framework reduces encoding CPU time by an average of $5.96\%$ ($1.06\times$ speedup, up to $11.51\%$ on \texttt{BigBuckBunny\_352x288\_24}) with only $+0.70\%$ BD-Rate overhead ($-0.052$~dB BD-PSNR). Furthermore, evaluation on 18 completely unseen JVET Common Test Conditions (CTC) sequences (Class~A--E) achieves $+8.81\%$ average time saving ($1.10\times$ speedup, up to $+14.98\%$) at $+0.73\%$ BD-Rate ($-0.042$~dB BD-PSNR), while two unseen UHD 4K sequences ($3840\times 2160$) yield $+6.73\%$ time saving with $+0.11\%$ BD-Rate, guaranteeing bit-exact anchor parity when disabled via runtime flags.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Versatile Video Coding (VVC), VTM~23.0, All-Intra coding, Sobel edge detection, QTMT partitioning, Random Forest, fast intra coding.
+\end{IEEEkeywords}
+
+\section{Introduction}
+The Joint Video Experts Team (JVET) finalized the Versatile Video Coding (VVC/H.266) standard to address ultra-high-definition, high-dynamic-range, and bandwidth-constrained streaming applications~\cite{bross2021vvc}. Compared with High Efficiency Video Coding (HEVC), VVC achieves roughly $30\%$--$50\%$ bitrate reduction at equivalent visual quality~\cite{bross2021vvc,bossen2020ctc}. However, this coding efficiency incurs an order-of-magnitude surge in computational complexity, particularly in All-Intra (AI) configurations~\cite{vtm23}.
+
+Two algorithmic innovations dominate VVC All-Intra encoder complexity. First, intra angular prediction expands from 35 modes in HEVC to 67 modes (Planar mode~0, DC mode~1, and 65 angular modes~2--66) alongside Multiple Reference Line (MRL) selection and Intra Sub-Partitions (ISP)~\cite{bross2021vvc}. Even with Rough Mode Decision (RMD) filtering via Hadamard SATD, evaluating exhaustive combinations across every Coding Unit (CU) creates a heavy bottleneck. Second, VVC replaces HEVC's quadtree-only hierarchy with the Quad-Tree with Nested Multi-Type Tree (QTMT) structure, permitting Quadtree (QT), Binary Tree (BT: horizontal and vertical), and Ternary Tree (TT: horizontal and vertical) splits down to $4\times 4$ within $128\times 128$ Coding Tree Units (CTUs)~\cite{bross2021vvc}. Because Rate-Distortion Optimization (RDO) traverses nested MTT depths exhaustively, partitioning accounts for the majority of intra encoding runtime~\cite{yang2020lowcomplexity}.
+
+Prior fast intra algorithms typically attack either mode decision~\cite{jamali2019gradient} or CU partitioning~\cite{fu2019fastqtmt,tissier2020cnn,saldanha2022lgbm,park2019fastmtt} in isolation, or rely on older VTM versions without unified runtime configurability. Moreover, machine learning predictors deployed inside C++ reference encoders frequently suffer from train/test leakage, single-QP bias, missing Dual-Tree safeguards, or unscaled 8-bit thresholds applied to VTM's default 10-bit internal pipeline.
+
+To address these gaps, we design, implement, and benchmark a hybrid fast intra framework inside VTM~23.0~\cite{vtm23}. Our key contributions are summarized as follows:
+\begin{enumerate}
+    \item \textbf{Modular VTM~23.0 Integration:} We add three runtime flags (\texttt{-{}-FastSobelIntra}, \texttt{-{}-FastAIQTMT}, and \texttt{-{}-FastAIQTMTThresh}, default $\tau=0.60$) across \texttt{EncAppCfg}, \texttt{EncCfg}, \texttt{IntraSearch}, and \texttt{EncCu}, leaving \texttt{CommonLib}, \texttt{DecoderLib}, \texttt{Utilities}, and \texttt{cfg} untouched and guaranteeing bit-exact parity with the VTM~23.0 anchor when disabled.
+    \item \textbf{Adaptive Sobel Intra Mode Pruning:} We formulate a bit-depth-scaled (10-bit aware) and frame-content-adaptive $3\times 3$ Sobel edge analyzer with thread-safe Picture Order Count (POC) caching, exact VVC 67-mode tangent lookup mapping, MPM preservation, and second-pass odd-mode SATD elimination.
+    \item \textbf{Leakage-Free Multi-QP Random Forest Termination:} We curate a balanced dataset of 80,000 clean sub-CTU samples ($16\times 16$--$32\times 32$) across $\mathrm{QP} \in \{22, 27, 32, 37\}$ from 21 disjoint training sequences (sequence-level \texttt{GroupShuffleSplit}), train a compact 12-tree depth-6 Random Forest compiled into a 107.3~KB zero-dependency C++ header (\texttt{CuSplitPredictor.h}), select an asymmetric threshold $\tau=0.60$ on validation ($97.42\%$ SPLIT recall on validation, $95\%$ on held-out test), and enforce Dual-Tree safety and single-pass split caching.
+    \item \textbf{Comprehensive 34-Sequence, JVET CTC, and UHD 4K Verification:} We evaluate under single-worker execution (\texttt{workers=1}) on 34 sequences across Class~D, CIF, and QCIF at four QPs (136 RD points per encoder), achieving $+5.96\%$ average time saving ($+0.70\%$ BD-Rate), and further validate on 18 completely unseen JVET CTC sequences (Class~A--E, $+8.81\%$ time saving at $+0.73\%$ BD-Rate) and two unseen 4K UHD sequences ($+6.73\%$ at $+0.11\%$ BD-Rate).
+\end{enumerate}
+
+\section{Related Work}
+Fast intra coding for HEVC and VVC broadly divides into intra mode decision pruning and CU partition termination.
+
+For intra mode reduction, Jamali and Coulombe~\cite{jamali2019gradient} demonstrated that spatial gradient distributions strongly correlate with optimal directional prediction modes and RDO cost ordering. Yang et al.~\cite{yang2020lowcomplexity} exploited texture orientation histograms to skip low-probability angular modes prior to RMD. However, naive gradient thresholds calibrated on 8-bit video break under VTM's 10-bit internal bit depth ($[0, 1023]$), and aggressive pruning can inadvertently discard MPM candidates that carry minimal signaling overhead.
+
+For QTMT partitioning, Fu et al.~\cite{fu2019fastqtmt} utilized Bayesian early termination based on split sub-block variance. Deep learning approaches such as Tissier et al.~\cite{tissier2020cnn} employ Convolutional Neural Networks (CNNs) over $64\times 64$ blocks to predict split probabilities simultaneously, achieving notable complexity reduction at the cost of heavy floating-point inference or external library dependencies. Lightweight tree ensembles bridge accuracy and CPU deployment overhead: Saldanha et al.~\cite{saldanha2022lgbm} introduced configurable LightGBM partition classifiers using variance and gradient features, while Park and Kang~\cite{park2019fastmtt} modeled context-dependent ternary split patterns.
+
+Unlike external-runtime CNN pipelines or uncalibrated heuristics, our framework embeds both Sobel gradient pruning and a compact 12-tree Random Forest~\cite{breiman2001rf} directly into native VTM~23.0 C++ structures without third-party runtime dependencies, explicitly unifying 10-bit dynamic gradient normalization, MPM retention, and multi-QP asymmetric split safety.
+
+\section{Proposed Hybrid Fast Intra Framework}
+
+\subsection{System Architecture and Runtime Control}
+Fig.~\ref{fig:arch} illustrates the overall integration within VTM~23.0~\cite{vtm23}. Configuration options \texttt{-{}-FastSobelIntra}, \texttt{-{}-FastAIQTMT}, and \texttt{-{}-FastAIQTMTThresh} are registered in \texttt{EncAppCfg} (which also sets \texttt{inputBitDepth=8} for standard 8-bit Y4M inputs) and propagated via \texttt{EncCfg} to \texttt{IntraSearch} and \texttt{EncCu}. When both flags are set to $0$, both hooks bypass cleanly, producing bitstreams byte-for-byte identical to unmodified VTM~23.0. All modifications are strictly isolated to eight files inside \texttt{EncoderApp} and \texttt{EncoderLib} (\texttt{EncApp.cpp}, \texttt{EncAppCfg.h/\allowbreak cpp}, \texttt{EncCfg.h}, \texttt{EncCu.cpp}, \texttt{IntraSearch.h/\allowbreak cpp}, and \texttt{CuSplitPredictor.h}), ensuring standard bitstream compliance with \texttt{DecoderApp}.
+
+\begin{figure}[t]
+\centering
+\begingroup
+\tikzset{
+    box/.style={draw=#1, fill=#1!8, rounded corners=4pt, line width=1pt, align=center, inner sep=6pt, font=\scriptsize},
+    arr/.style={-{Stealth[length=5pt]}, line width=0.9pt, draw=black!75}
+}
+\IfFileExists{figures/fig1_architecture.pdf}{%
+\includegraphics[width=\columnwidth]{figures/fig1_architecture.pdf}%
+}{%
+\IfFileExists{fig1_architecture.pdf}{%
+\includegraphics[width=\columnwidth]{fig1_architecture.pdf}%
+}{%
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.55cm and 0.45cm
+]
+\node[box=blue!60!black, minimum width=11.9cm] (cfg) {
+    \textbf{VTM 23.0 EncApp / EncAppCfg / EncCfg}\\
+    10-bit YUV Input ($\mathrm{QP} \in \{22, 27, 32, 37\}$) \;|\; Flags: \texttt{-{}-FastSobelIntra=1|0}, \texttt{-{}-FastAIQTMT=1|0}
+};
+\node[box=green!55!black, text width=5.4cm, minimum height=3.3cm, below=0.6cm of cfg, xshift=-3.05cm] (s1) {
+    \textbf{Stage 1: Sobel Intra \mbox{Pruning} (\texttt{IntraSearch.cpp})}\\
+    1) Thread-safe POC Cache $\to$ Frame Avg Grad\\
+    2) $3\times 3$ Sobel $G_x,G_y$ + 10-bit Scale ($s_{\text{bd}}=0.25$)\\
+    3) Dynamic Flat Gate: $\{0, 1, 18, 50, 34\}$\\
+    4) Tangent Map \texttt{kAngTable[17]} $\to R \ge 0.28$: 3/5 modes\\
+    5) Merge up to 6 MPMs; Skip 2nd Odd-Mode SATD
+};
+\node[box=orange!75!black, text width=5.4cm, minimum height=3.3cm, below=0.6cm of cfg, xshift=3.05cm] (s2) {
+    \textbf{Stage 2: AI QTMT Early Exit (\texttt{EncCu.cpp})}\\
+    1) Dual-Tree \& Bounds Guard ($16 \le W, H \le 32$)\\
+    2) Single-Pass Cache: \texttt{aiSplitEvaluated}\\
+    3) 16 Spatial + Gradient + Quadrant Features\\
+    4) \texttt{CuSplitPredictor.h}: 12-Tree RF (\texttt{max\_depth=6})\\
+    5) Asymmetric Gate $P(\text{NO\_SPLIT}) \ge 0.60 \to$ Exit
+};
+\coordinate (midbot) at (cfg.south |- s1.south);
+\node[box=gray!70!black, minimum width=11.9cm, below=0.6cm of midbot] (out) {
+    \textbf{VTM 23.0 RDO \& Standard Bitstream Output (\texttt{DecoderApp} Compliant)}\\
+    Pruned Intra RDO + Pruned MTT Search \;|\; Bit-Exact Anchor Parity when Flags $= 0$
+};
+\draw[arr] (cfg.south -| s1.north) -- node[right,font=\tiny]{\texttt{FastSobelIntra=1}} (s1.north);
+\draw[arr] (cfg.south -| s2.north) -- node[right,font=\tiny]{\texttt{FastAIQTMT=1}} (s2.north);
+\draw[arr] (s1.south) -- node[right,font=\tiny]{Pruned RMD Set} (out.north -| s1.south);
+\draw[arr] (s2.south) -- node[right,font=\tiny]{NO\_SPLIT / SPLIT} (out.north -| s2.south);
+\draw[{Stealth[length=4pt]}-{Stealth[length=4pt]}, dashed, draw=black!50, line width=0.8pt] (s1.east) -- (s2.west);
+\end{tikzpicture}%
+}%
+}%
+}
+\endgroup
+\caption{Architecture of the proposed hybrid Sobel + Random Forest fast intra coding framework inside VTM~23.0.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Bit-Depth- and Content-Adaptive Sobel Intra Mode Pruning}
+In \texttt{IntraSearch::estIntraPredLumaQT}, evaluating all 67 luma modes via Hadamard SATD is unnecessary when local texture exhibits either uniform flatness or a dominant directional edge. For a $W \times H$ luma Prediction Unit (PU) with internal bit depth $B$ (default $B=10$ in VTM~23.0), we normalize gradient magnitudes onto an 8-bit-equivalent scale using:
+\begin{equation}
+s_{\text{bd}} = \frac{1}{2^{B - 8}}, \qquad s_{\text{sobel}} = 0.25 \cdot s_{\text{bd}}.
+\label{eq:bdscale}
+\end{equation}
+At every interior pixel $(x, y)$, horizontal and vertical Sobel responses $G_x(x,y)$ and $G_y(x,y)$ yield the normalized edge strength:
+\begin{equation}
+\mathrm{mag}_8(x,y) = \bigl(|G_x(x,y)| + |G_y(x,y)|\bigr) \cdot s_{\text{sobel}}.
+\label{eq:mag8}
+\end{equation}
+
+To prevent over-pruning on noisy high-detail frames or under-pruning at coarse QPs, two adaptive scaling factors modulate pixel and block thresholds dynamically:
+\begin{equation}
+s_{\text{QP}} = \operatorname{clip}\!\left(1.0 + \frac{\text{QP} - 22}{32}, \; 0.7, \; 1.8\right),
+\end{equation}
+\begin{equation}
+s_{\text{content}} = \operatorname{clip}\!\left(\frac{\bar{G}_{\text{frame}}}{10.0}, \; 0.5, \; 2.5\right),
+\end{equation}
+where $\bar{G}_{\text{frame}}$ is the frame-level mean normalized gradient computed once per picture and stored via a thread-safe POC cache (\texttt{m\_sobelCachedPoc}, \texttt{m\_sobelFrameAvgGrad}). From these factors, the pixel noise floor $\theta_{\text{pixel}} = \max(2.0, 3.0 \cdot s_{\text{content}})$ and flat-block threshold $\theta_{\text{flat}} = 3.5 \cdot s_{\text{QP}} \cdot s_{\text{content}}$ are obtained.
+
+If the block average gradient $\bar{g}_{\text{CU}} < \theta_{\text{flat}}$, the CU is classified as flat and the SATD candidate list is pruned directly to five base modes: $\{0\text{ (Planar)}, 1\text{ (DC)}, 18\text{ (Hor)}, 50\text{ (Ver)}, 34\text{ (Dia)}\}$. Otherwise, pixels satisfying $\mathrm{mag}_8(x,y) > \theta_{\text{pixel}}$ accumulate weights into VVC's 65-mode angular histogram via exact tangent mapping of the edge tangent vector $(d_x, d_y) = (-G_y, G_x)$ against VVC's official angular offset lookup table:
+\begin{equation}
+\text{\small $\mathcal{K}_{\text{ang}} = \{0,1,2,3,4,6,8,10,12,14,16,18,20,23,26,29,32\}.$}
+\label{eq:kang}
+\end{equation}
+Let $M^* = \arg\max_{m \in \{2,\dots,66\}} w_m$ be the mode accumulating peak weight $w_{M^*}$, and define sharpness ratio $R = w_{M^*} / \sum_{m=2}^{66} w_m$. If $R \ge 0.28$ (sharp directional edge), we retain $\{0, 1, M^*, M^*\pm 1\}$; otherwise ($R < 0.28$, rich texture), we expand to $\{0, 1, M^*, M^*\pm 1, M^*\pm 2\}$. Crucially, up to six Most Probable Modes obtained via \texttt{PU::getIntraMPMs} (reference line 0) are always merged into the candidate set, padded up to \texttt{numModesForFullRD} if sparse, and VTM's second odd-mode SATD refinement pass is skipped once a refined directional subset is chosen. Algorithm~\ref{alg:sobel} summarizes this procedure.
+
+\begin{algorithm}[t]
+\caption{Adaptive Sobel Fast Intra Mode Pruning}
+\label{alg:sobel}
+\begin{algorithmic}[1]
+\REQUIRE Luma CU $(W \times H)$, internal bit depth $B$, $\text{QP}$, POC
+\ENSURE Pruned RMD mode candidate set $\mathcal{C}$
+\STATE Retrieve or compute frame $\bar{G}_{\text{frame}}$ cached by POC
+\STATE Compute $s_{\text{bd}}, s_{\text{sobel}}, s_{\text{QP}}, s_{\text{content}}, \theta_{\text{pixel}}, \theta_{\text{flat}}$
+\STATE Compute $3\times 3$ Sobel $(G_x, G_y)$ and $\mathrm{mag}_8(x,y)$ over CU interior
+\IF{$\bar{g}_{\text{CU}} < \theta_{\text{flat}}$}
+    \STATE $\mathcal{C} \leftarrow \{0, 1, 18, 50, 34\}$
+\ELSE
+    \STATE Accumulate weights $w_m$ via $\mathcal{K}_{\text{ang}}$ on $(-G_y, G_x)$ for $\mathrm{mag}_8 > \theta_{\text{pixel}}$
+    \STATE $M^* \leftarrow \arg\max_{m \in \{2,\dots,66\}} w_m$
+    \STATE $R \leftarrow w_{M^*} / \sum_{m \in \{2,\dots,66\}} w_m$
+    \IF{$R \ge 0.28$}
+        \STATE $\mathcal{C} \leftarrow \{0, 1, M^*, M^*\pm 1\}$
+    \ELSE
+        \STATE $\mathcal{C} \leftarrow \{0, 1, M^*, M^*\pm 1, M^*\pm 2\}$
+    \ENDIF
+\ENDIF
+\STATE Merge up to 6 MPMs from \texttt{PU::getIntraMPMs}; pad to \texttt{numModesForFullRD}
+\STATE Bypass second odd-mode SATD pass and run full RDO on $\mathcal{C}$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Leakage-Free Multi-QP Random Forest QTMT Pruning}
+To eliminate redundant QT/BT/TT split searches in \texttt{EncCu::xCompressCU}, we formulate binary split termination (\texttt{NO\_SPLIT} vs. \texttt{SPLIT}) over intermediate sub-CTU blocks ($16\le W, H \le 32$, i.e., $16\times 16$, $16\times 32$, $32\times 16$, and $32\times 32$) where VVC's MTT branching factor is highest.
+
+\subsubsection{Dataset Curation and Feature Engineering}
+From 180,649 raw CU records extracted across 21 disjoint non-CTC Y4M sequences (\texttt{vvc\_cu\_dataset\_clean.csv}), rigorous integrity sanitization rejects 2,188 metadata/out-of-domain rows with zero negative-pixel anomalies. Subsampling and class-balancing over the target $\{16,32\}^2$ domain produces 80,000 clean samples evenly distributed across all four QPs (20,000 per QP for $\mathrm{QP} \in \{22, 27, 32, 37\}$). Using sequence-level \texttt{GroupShuffleSplit} yields 14 training sequences (54,824 samples), 3 validation sequences (10,160 samples), and 4 held-out test sequences (15,016 samples: 9,885 \texttt{SPLIT} and 5,131 \texttt{NO\_SPLIT}), keeping all 18 JVET CTC and 2 UHD 4K benchmark sequences 100\% unseen.
+
+For each CU, 16 lightweight integer/floating-point spatial features are computed in a single linear pixel pass inside \texttt{CuSplitPredictor.h}:
+\begin{itemize}
+    \item \textbf{Geometry \& QP (6):} $W$, $H$, $\text{QP}$, $\log_2 W$, $\log_2 H$, and aspect ratio $W/H$.
+    \item \textbf{Luminance Statistics (3):} mean $\mu$, variance $\sigma^2$, and standard deviation $\sigma$ (\texttt{mean\_val}, \texttt{var\_val}, \texttt{std\_val}).
+    \item \textbf{Directional Gradient Energy (4):} mean horizontal/vertical gradients ($\bar{g}_x, \bar{g}_y$), gradient ratio $(\bar{g}_x + \epsilon) / (\bar{g}_y + \epsilon)$ with $\epsilon = 10^{-4}$, and total gradient energy (\texttt{total\_grad}).
+    \item \textbf{Structural Sub-block Differences (3):} horizontal half-mean difference (\texttt{diff\_horz}), vertical half-mean difference (\texttt{diff\_vert}), and variance across the four quadrants (\texttt{quad\_var}).
+\end{itemize}
+
+\subsubsection{Model Selection and Asymmetric Threshold Calibration}
+Using Scikit-learn~\cite{pedregosa2011scikit}, we train a 12-tree binary Random Forest~\cite{breiman2001rf} constrained to \texttt{max\_depth=6} and \texttt{min\_samples\_leaf=30}. This lightweight ensemble achieves $79.22\%$ accuracy on the unseen sequence-split test set at the default $0.50$ cutoff and compiles cleanly into a self-contained 107.3~KB C++ header (\texttt{CuSplitPredictor.h}) with zero runtime library overhead (alongside a depth-7 6-class decision tree at $43.97\%$ accuracy). Fig.~\ref{fig:rf}(a) shows that luminance spread (\texttt{std\_val}: $0.2844$, \texttt{var\_val}: $0.2649$) and edge magnitude (\texttt{total\_grad}: $0.1721$) dominate split sensitivity, followed by quadrant variance \texttt{quad\_var} ($0.0680$) and quantization parameter \texttt{qp} ($0.0587$).
+
+Because falsely predicting \texttt{NO\_SPLIT} on a complex block degrades BD-Rate disproportionately more than keeping a true split hurts runtime, we perform an asymmetric probability threshold sweep $\tau \in [0.50, 0.85]$ on the validation set (Table~\ref{tab:thresh} and Fig.~\ref{fig:rf}(b)). Raising $\tau$ from $0.50$ to $\tau = 0.60$ boosts validation \texttt{SPLIT} recall from $95.67\%$ to $97.42\%$ and \texttt{NO\_SPLIT} precision from $77.17\%$ to $82.70\%$ while skipping $11.66\%$ of candidate sub-CTU partitions (yielding $95\%$ \texttt{SPLIT} recall and $83\%$ \texttt{NO\_SPLIT} precision on the 15,016-sample held-out test set).
+
+\begin{table}[t]
+\centering
+\caption{Random Forest Asymmetric Threshold Calibration on Validation Set ($N_{\mathrm{val}}=10{,}160$, Sequence-Split)}
+\label{tab:thresh}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Threshold & SPLIT Recall & NO\_SPLIT Prec. & NO\_SPLIT Recall & Pred. NO\_SPLIT \\
+$\tau$ & (\%) & (\%) & (\%) & Rate (\%) \\
+\midrule
+0.50 & 95.67 & 77.17 & 52.65 & 14.83 \\
+0.55 & 96.54 & 79.48 & 48.21 & 13.19 \\
+\textbf{0.60$^{\ast}$} & \textbf{97.42} & \textbf{82.70} & \textbf{44.36} & \textbf{11.66} \\
+0.65 & 98.58 & 88.46 & 39.20 & 9.64 \\
+0.70 & 99.17 & 91.89 & 33.86 & 8.01 \\
+0.75 & 99.35 & 92.58 & 29.38 & 6.90 \\
+0.80 & 99.46 & 93.05 & 26.08 & 6.09 \\
+0.85 & 99.77 & 96.15 & 20.33 & 4.60 \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize $^{\ast}$Selected runtime operating point (\texttt{NO\_SPLIT\_PROB\_THRESHOLD = 0.60}).}
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\IfFileExists{figures/fig2_rf_analysis.pdf}{%
+\includegraphics[width=\textwidth]{figures/fig2_rf_analysis.pdf}%
+}{%
+\IfFileExists{fig2_rf_analysis.pdf}{%
+\includegraphics[width=\textwidth]{fig2_rf_analysis.pdf}%
+}{%
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    xbar,
+    width=0.96\linewidth, height=4.8cm,
+    bar width=7.5pt,
+    xmin=0, xmax=33,
+    xlabel={Importance (\%)},
+    title={(a) Random Forest Top-8 Feature Importance},
+    title style={font=\footnotesize},
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    ytick={1,2,3,4,5,6,7,8},
+    yticklabels={\texttt{grad\_ratio}, \texttt{mean\_gy}, \texttt{mean\_gx}, \texttt{qp}, \texttt{quad\_var}, \texttt{total\_grad}, \texttt{var\_val}, \texttt{std\_val}},
+    nodes near coords={\pgfmathprintnumber[fixed,precision=2]{\pgfplotspointmeta}\%},
+    nodes near coords style={font=\tiny, anchor=west},
+    xmajorgrids=true, grid style={dashed, black!20},
+    axis lines*=left
+]
+\addplot+[fill=blue!55!black, draw=black!80] coordinates {
+    (2.13,1) (2.60,2) (5.72,3) (5.87,4) (6.80,5) (17.21,6) (26.49,7) (28.44,8)
+};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.96\linewidth, height=4.8cm,
+    xmin=0.48, xmax=0.87, ymin=0, ymax=105,
+    xlabel={NO\_SPLIT Probability Threshold ($\tau$)},
+    ylabel={Percentage (\%)},
+    title={(b) Threshold Calibration ($N_{\mathrm{val}}=10{,}160$)},
+    title style={font=\footnotesize},
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    grid=both, grid style={dashed, black!20},
+    axis lines*=left,
+    legend style={at={(0.98,0.42)}, anchor=east, font=\tiny, fill=white, fill opacity=0.92, text opacity=1}
+]
+\addplot+[mark=*, mark size=1.5pt, thick, blue!60!black] coordinates {
+    (0.50,95.67) (0.55,96.54) (0.60,97.42) (0.65,98.58) (0.70,99.17) (0.75,99.35) (0.80,99.46) (0.85,99.77)
+};
+\addlegendentry{SPLIT Recall (\%)}
+\addplot+[mark=square*, mark size=1.4pt, thick, green!50!black] coordinates {
+    (0.50,77.17) (0.55,79.48) (0.60,82.70) (0.65,88.46) (0.70,91.89) (0.75,92.58) (0.80,93.05) (0.85,96.15)
+};
+\addlegendentry{NO\_SPLIT Prec. (\%)}
+\addplot+[mark=triangle*, mark size=1.6pt, thick, dashed, orange!75!black] coordinates {
+    (0.50,14.83) (0.55,13.19) (0.60,11.66) (0.65,9.64) (0.70,8.01) (0.75,6.90) (0.80,6.09) (0.85,4.60)
+};
+\addlegendentry{Pred. NO\_SPLIT (\%)}
+\draw[dotted, red!80!black, line width=1pt] (axis cs:0.60,0) -- (axis cs:0.60,105);
+\node[draw=red!80!black, fill=red!5, rounded corners=2pt, font=\tiny, align=left, anchor=west] at (axis cs:0.62,67) {Selected $\tau=0.60$\\(97.42\% SPLIT Rec., 82.70\% Prec.)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}%
+}%
+}
+\caption{Random Forest analysis: (a) feature importance ranking across the 16 CU descriptors, and (b) asymmetric probability threshold sweep justifying $\tau=0.60$.}
+\label{fig:rf}
+\end{figure*}
+
+\subsubsection{Dual-Tree Safety and Single-Pass Caching}
+In VVC Dual-Tree Intra coding (\texttt{DualITree=1}), luma and chroma follow independent partition trees. Evaluating \texttt{CuSplitPredictor} only on luma blocks with $16 \le W, H \le 32$ that lie completely within picture boundaries avoids invalid memory accesses and leaves chroma partitioning untouched. Furthermore, VTM's \texttt{xCompressCU} visits the same CU geometry multiple times across RDO partition modes; we cache the boolean flags \texttt{aiSplitEvaluated} and \texttt{aiEarlyTerminateNoSplit} per CU context in \texttt{EncCu.cpp} so feature extraction and forest inference execute at most once per block.
+
+\section{Experimental Results and Analysis}
+
+\subsection{Test Conditions and Evaluation Metrics}
+Local build, bitstream compliance, and anchor parity verification were compiled in Release mode from VTM~23.0 using MSVC~19.51 (Visual Studio~2026, x64) on Windows~11 Pro. To eliminate multi-process cache contention and ensure consistent timing across all suites, the 34-sequence, ablation, threshold sweep, 18-sequence JVET CTC, and UHD 4K benchmarks were executed on an HPC compute node (\texttt{h200node01}, Slurm) equipped with dual Intel Xeon Platinum 8480C CPUs running Ubuntu~24.04 (Linux~6.8.0-106), compiled in Release mode with GCC~13.3.0 (AVX2) using single-worker execution (\texttt{-{}-workers 1}). Legacy aliases in the 34-sequence corpus (\texttt{foreman\_cif}, \texttt{S13}, \texttt{S14}, \texttt{S15}) are mapped to their canonical sequences (\texttt{Foreman\_352x288\_30}, \texttt{BQSquare\_416x240\_60}, \texttt{BlowingBubbles\_416x240\_50}, \texttt{RaceHorses\_416x240\_30}). All runs use All-Intra configuration (\texttt{cfg/\allowbreak encoder\_intra\_vtm.cfg}, \texttt{InternalBitDepth=10}, \texttt{DualITree=1}, \texttt{CTUSize=128}) at $\mathrm{QP} \in \{22, 27, 32, 37\}$, sampled at $\text{FrameSkip}=60$ ($\text{Frames}=1$) using each encoder's reported \texttt{[user]} CPU time. For the high-resolution suite, \texttt{Traffic} and \texttt{PeopleOnStreet} ($2560\times 1600$) are standard Class~A test sequences, whereas \texttt{crowd\_run\_2160p50} and \texttt{ducks\_take\_off\_2160p50} ($3840\times 2160$) are sourced from the Xiph Derf repository as open UHD 4K substitutes for JVET Class~A1/A2. Rate-distortion trade-off is quantified via Bj{\o}ntegaard Delta Bitrate (BD-Rate) and BD-PSNR using Piecewise Cubic Hermite Interpolating Polynomial (PCHIP) interpolation~\cite{bjontegaard2001bdrate,bossen2020ctc}, while overall encoding time saving across $N$ sequences is computed as the unweighted mean of per-sequence savings over $\mathcal{Q} = \{22, 27, 32, 37\}$:
+\begin{equation}
+\overline{\Delta T} = \frac{1}{N} \sum_{i=1}^{N} \left( \frac{\sum_{q \in \mathcal{Q}} T_{\text{anchor}, i}(q) - \sum_{q \in \mathcal{Q}} T_{\text{fast}, i}(q)}{\sum_{q \in \mathcal{Q}} T_{\text{anchor}, i}(q)} \times 100\% \right).
+\label{eq:timesaving}
+\end{equation}
+
+\subsection{Bitstream Compliance and Anchor Parity Verification}
+Sanity verification on \texttt{test\_64x64.yuv} ($\text{QP}=32$) confirms that the hybrid encoder outputs a compliant bitstream (1,552~bits, $Y$-PSNR $41.4664$~dB in $1.045$~s) that decodes cleanly via \texttt{DecoderApp} in $0.110$~s with zero reconstruction errors. Furthermore, setting \texttt{-{}-FastSobelIntra=0 -{}-FastAIQTMT=0} produces 1,736~bits (217~bytes) and $Y$-PSNR $44.4306$~dB, matching the original VTM~23.0 anchor bit-for-bit.
+
+\subsection{Performance Across 34 Video Sequences}
+Table~\ref{tab:class_qp} summarizes performance across resolution classes and QPs, Fig.~\ref{fig:bench} visualizes per-class/QP speedups alongside the 34-sequence RD distribution, and Table~\ref{tab:full34} details all 34 individual sequences under single-worker execution (\texttt{workers=1}, 2,661.1~s total benchmark runtime). The proposed hybrid framework lowers mean CPU time from $9.98$~s to $9.42$~s, achieving an unweighted average time saving of $+5.96\%$ ($1.06\times$ speedup, with all 34/34 sequences positive and peaking at $+11.51\%$ on \texttt{BigBuckBunny\_352x288\_24}) at only $+0.70\%$ BD-Rate loss ($-0.052$~dB BD-PSNR).
+
+\begin{table}[t]
+\centering
+\caption{Summary of Time Saving and BD-Rate by Resolution Class and QP (\texttt{workers=1})}
+\label{tab:class_qp}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Group & Category & Anchor (s) & Fast (s) & $\Delta T$ (\%) & BD-Rate (\%) \\
+\midrule
+\multirow{3}{*}{Class}
+ & Class D (416$\times$240, $N{=}14$) & 12.36 & 11.54 & $+$6.92 & $+$0.90 \\
+ & Class CIF (352$\times$288, $N{=}9$) & 13.11 & 12.50 & $+$5.64 & $+$0.65 \\
+ & Class QCIF (176$\times$144, $N{=}11$) & 4.40 & 4.20 & $+$5.02 & $+$0.48 \\
+\midrule
+\multirow{4}{*}{QP}
+ & QP 22 & 13.70 & 13.05 & $+$4.70 & \multirow{4}{*}{$+$0.70 avg.} \\
+ & QP 27 & 10.98 & 10.30 & $+$6.20 & \\
+ & QP 32 & 8.77 & 8.21 & $+$6.47 & \\
+ & QP 37 & 6.49 & 6.12 & $+$5.78 & \\
+\midrule
+\multicolumn{2}{@{}l}{\textbf{Overall Mean (34 Sequences)}} & \textbf{9.98} & \textbf{9.42} & $\boldsymbol{+}$\textbf{5.96} & $\boldsymbol{+}$\textbf{0.70} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\IfFileExists{figures/fig3_benchmark_34seq.pdf}{%
+\includegraphics[width=\textwidth]{figures/fig3_benchmark_34seq.pdf}%
+}{%
+\IfFileExists{fig3_benchmark_34seq.pdf}{%
+\includegraphics[width=\textwidth]{fig3_benchmark_34seq.pdf}%
+}{%
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    width=\linewidth, height=4.8cm,
+    bar width=11pt,
+    ymin=0, ymax=12.2,
+    ylabel={Time Saving (\%)},
+    title={(a) Time Saving by Resolution Class \& QP},
+    title style={font=\footnotesize},
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    xtick={1,2,3,4,5,6,7},
+    xticklabels={D,CIF,QCIF,Q22,Q27,Q32,Q37},
+    nodes near coords={\pgfmathprintnumber[fixed,precision=2]{\pgfplotspointmeta}\%},
+    nodes near coords style={font=\tiny, anchor=south},
+    ymajorgrids=true, grid style={dashed, black!20},
+    axis lines*=left
+]
+\addplot+[fill=blue!55!black, draw=black!80] coordinates {
+    (1,8.33) (2,5.01) (3,3.35) (4,2.13) (5,9.94) (6,9.18) (7,4.03)
+};
+\draw[dashed, black!55] (axis cs:3.5,0) -- (axis cs:3.5,12.2);
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=\linewidth, height=4.8cm,
+    xmin=-24, xmax=31, ymin=-0.2, ymax=2.05,
+    xlabel={Encoding Time Saving (\%)},
+    ylabel={BD-Rate (\%)},
+    title={(b) RD Trade-Off Across 34 Sequences},
+    title style={font=\footnotesize},
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    grid=both, grid style={dashed, black!20},
+    axis lines*=left,
+    legend style={at={(0.02,0.98)}, anchor=north west, font=\tiny, fill=white, fill opacity=0.92, text opacity=1}
+]
+% BEGIN_FIG3B_COORDS
+\addplot+[only marks, mark=*, mark size=1.7pt, blue!65!black] coordinates {(4.08,0.74) (6.13,0.92) (11.16,0.56) (6.14,0.83) (6.56,1.06) (6.04,1.69) (6.70,0.87) (6.90,0.81) (7.17,0.77) (4.71,0.25) (6.29,0.81) (8.30,1.13) (10.50,1.58) (6.15,0.53)};
+\addlegendentry{Class D}
+\addplot+[only marks, mark=square*, mark size=1.6pt, green!50!black] coordinates {(11.51,0.18) (3.94,0.39) (3.33,0.53) (2.90,0.21) (4.76,0.77) (2.71,0.20) (5.14,1.23) (8.59,1.57) (7.84,0.77)};
+\addlegendentry{Class CIF}
+\addplot+[only marks, mark=triangle*, mark size=1.9pt, orange!75!black] coordinates {(1.53,0.57) (10.06,-0.24) (6.31,0.67) (2.16,0.50) (3.94,0.63) (0.88,0.22) (6.14,0.11) (5.04,-0.03) (7.43,0.65) (4.96,1.20) (6.74,1.05)};
+\addlegendentry{Class QCIF}
+% END_FIG3B_COORDS
+\draw[dashed, black!60, thick] (axis cs:5.96,-0.4) -- (axis cs:5.96,2.05);
+\draw[dotted, red!80!black, thick] (axis cs:-1,0.70) -- (axis cs:13,0.70);
+\node[font=\tiny, anchor=south east] at (axis cs:11.5,0.22) {BigBuckBunny (11.51\%, +0.18\%)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}%
+}%
+}
+\caption{34-sequence benchmark results: (a) encoding time saving grouped by resolution class and QP, and (b) individual BD-Rate versus time saving distribution across Class~D, CIF, and QCIF sequences.}
+\label{fig:bench}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\caption{Detailed Per-Sequence Benchmark Performance Across All 34 Sequences ($\mathrm{QP} \in \{22, 27, 32, 37\}$, All-Intra)}
+\label{tab:full34}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Sequence & Class (Resolution) & Anchor (s) & Fast (s) & $\Delta T$ (\%) & Speedup & BD-Rate (\%) & BD-PSNR (dB) \\
+\midrule
+% BEGIN_TABLE3
+BasketballDrill\_416x240\_50 & D (416$\times$240) & 12.70 & 12.18 & $+$4.08 & 1.04$\times$ & $+$0.74 & $-$0.049 \\
+BasketballDrive\_416x240\_50 & D (416$\times$240) & 11.89 & 11.16 & $+$6.13 & 1.07$\times$ & $+$0.92 & $-$0.058 \\
+BasketballPass\_416x240\_50 & D (416$\times$240) & 8.01 & 7.12 & $+$11.16 & 1.13$\times$ & $+$0.56 & $-$0.036 \\
+BigBuckBunny\_176x144\_12 & QCIF (176$\times$144) & 3.06 & 3.01 & $+$1.53 & 1.02$\times$ & $+$0.57 & $-$0.050 \\
+BigBuckBunny\_176x144\_24 & QCIF (176$\times$144) & 1.92 & 1.73 & $+$10.06 & 1.11$\times$ & $-$0.24 & $+$0.021 \\
+BigBuckBunny\_352x288\_24 & CIF (352$\times$288) & 4.27 & 3.78 & $+$11.51 & 1.13$\times$ & $+$0.18 & $-$0.013 \\
+BlowingBubbles\_416x240\_50 & D (416$\times$240) & 17.41 & 16.34 & $+$6.14 & 1.07$\times$ & $+$0.83 & $-$0.052 \\
+BQMall\_416x240\_60 & D (416$\times$240) & 13.57 & 12.68 & $+$6.56 & 1.07$\times$ & $+$1.06 & $-$0.079 \\
+BQSquare\_416x240\_60 & D (416$\times$240) & 14.32 & 13.46 & $+$6.04 & 1.06$\times$ & $+$1.69 & $-$0.148 \\
+BQTerrace\_416x240\_50 & D (416$\times$240) & 12.06 & 11.26 & $+$6.70 & 1.07$\times$ & $+$0.87 & $-$0.067 \\
+BUS\_176x144\_15\_orig\_01 & QCIF (176$\times$144) & 4.39 & 4.11 & $+$6.31 & 1.07$\times$ & $+$0.67 & $-$0.053 \\
+BUS\_352x288\_30\_orig\_01 & CIF (352$\times$288) & 16.50 & 15.85 & $+$3.94 & 1.04$\times$ & $+$0.39 & $-$0.030 \\
+Cactus\_416x240\_60 & D (416$\times$240) & 14.25 & 13.27 & $+$6.90 & 1.07$\times$ & $+$0.81 & $-$0.055 \\
+Foreman\_352x288\_30 & CIF (352$\times$288) & 10.71 & 10.35 & $+$3.33 & 1.03$\times$ & $+$0.53 & $-$0.026 \\
+Kimono\_416x240\_24 & D (416$\times$240) & 13.20 & 12.25 & $+$7.17 & 1.08$\times$ & $+$0.77 & $-$0.048 \\
+Mobcal\_176x144\_25 & QCIF (176$\times$144) & 5.41 & 5.29 & $+$2.16 & 1.02$\times$ & $+$0.50 & $-$0.041 \\
+Mobcal\_176x144\_50 & QCIF (176$\times$144) & 5.82 & 5.59 & $+$3.94 & 1.04$\times$ & $+$0.63 & $-$0.048 \\
+Mobcal\_352x288\_50 & CIF (352$\times$288) & 19.01 & 18.46 & $+$2.90 & 1.03$\times$ & $+$0.21 & $-$0.016 \\
+MOBILE\_176x144\_15\_orig\_01 & QCIF (176$\times$144) & 5.53 & 5.48 & $+$0.88 & 1.01$\times$ & $+$0.22 & $-$0.026 \\
+MOBILE\_352x288\_30\_orig\_01 & CIF (352$\times$288) & 19.47 & 18.55 & $+$4.76 & 1.05$\times$ & $+$0.77 & $-$0.079 \\
+Parkrun\_176x144\_25 & QCIF (176$\times$144) & 5.78 & 5.43 & $+$6.14 & 1.07$\times$ & $+$0.11 & $-$0.009 \\
+Parkrun\_176x144\_50 & QCIF (176$\times$144) & 5.56 & 5.28 & $+$5.04 & 1.05$\times$ & $-$0.03 & $+$0.001 \\
+Parkrun\_352x288\_50 & CIF (352$\times$288) & 20.16 & 19.62 & $+$2.71 & 1.03$\times$ & $+$0.20 & $-$0.018 \\
+ParkScene\_416x240\_24 & D (416$\times$240) & 14.81 & 14.11 & $+$4.71 & 1.05$\times$ & $+$0.25 & $-$0.014 \\
+RaceHorses\_416x240\_30 & D (416$\times$240) & 14.16 & 13.27 & $+$6.29 & 1.07$\times$ & $+$0.81 & $-$0.054 \\
+Vidyo1\_176x144\_60 & QCIF (176$\times$144) & 3.73 & 3.45 & $+$7.43 & 1.08$\times$ & $+$0.65 & $-$0.056 \\
+Vidyo1\_352x288\_60 & CIF (352$\times$288) & 9.19 & 8.72 & $+$5.14 & 1.05$\times$ & $+$1.23 & $-$0.092 \\
+Vidyo1\_416x240\_60 & D (416$\times$240) & 8.87 & 8.14 & $+$8.30 & 1.09$\times$ & $+$1.13 & $-$0.086 \\
+Vidyo2\_176x144\_60 & QCIF (176$\times$144) & 3.47 & 3.30 & $+$4.96 & 1.05$\times$ & $+$1.20 & $-$0.088 \\
+Vidyo2\_352x288\_60 & CIF (352$\times$288) & 9.15 & 8.37 & $+$8.59 & 1.09$\times$ & $+$1.57 & $-$0.113 \\
+Vidyo2\_416x240\_60 & D (416$\times$240) & 8.81 & 7.88 & $+$10.50 & 1.12$\times$ & $+$1.58 & $-$0.113 \\
+Vidyo3\_176x144\_60 & QCIF (176$\times$144) & 3.74 & 3.49 & $+$6.74 & 1.07$\times$ & $+$1.05 & $-$0.085 \\
+Vidyo3\_352x288\_60 & CIF (352$\times$288) & 9.57 & 8.82 & $+$7.84 & 1.09$\times$ & $+$0.77 & $-$0.052 \\
+Vidyo3\_416x240\_60 & D (416$\times$240) & 8.99 & 8.44 & $+$6.15 & 1.07$\times$ & $+$0.53 & $-$0.037 \\
+\midrule
+\textbf{Average (34 Sequences)} & --- & \textbf{9.98} & \textbf{9.42} & $\boldsymbol{+}$\textbf{5.96} & \textbf{1.06}$\boldsymbol{\times}$ & $\boldsymbol{+}$\textbf{0.70} & $\boldsymbol{-}$\textbf{0.052} \\
+% END_TABLE3
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Two distinct operational trends emerge from Table~\ref{tab:class_qp} and Fig.~\ref{fig:bench}:
+\begin{enumerate}
+    \item \textbf{QP Sensitivity:} Speedup peaks at mid-range QPs ($\text{QP}\,32$: $+6.47\%$, $\text{QP}\,27$: $+6.20\%$). At $\text{QP}\,22$ ($+4.70\%$), rich texture and fine quantization drive \texttt{CuSplitPredictor} toward conservative \texttt{SPLIT} probabilities above the $\tau=0.60$ safety gate, safeguarding quality. At $\text{QP}\,37$ ($+5.78\%$), anchor VTM~23.0 already terminates early across coarse blocks, leaving smaller optimization headroom.
+    \item \textbf{Resolution \& Content Dependence:} Class~D ($416\times 240$) attains $+6.92\%$ average time saving---reaching $+11.16\%$ on \texttt{BasketballPass\_416x240\_50} ($+0.56\%$ BD-Rate)---outperforming Class~CIF ($+5.64\%$) and Class~QCIF ($+5.02\%$). Higher pixel counts allow more $32\times 32$ and $16\times 32$ CTU interior partitions where both QTMT pruning and directional Sobel pruning compound. Under single-worker execution without cache contention, every single sequence in the 34-sequence corpus achieves positive speedup ($+0.88\%$ to $+11.51\%$).
+\end{enumerate}
+
+Overall, keeping BD-Rate below $1\%$ ($+0.70\%$ mean, $-0.052$~dB BD-PSNR) across 34 diverse sequences reflects our deliberate design priority on coding efficiency and MPM safety over aggressive uncalibrated pruning.
+
+\subsection{Ablation Study and Runtime Threshold Sweep}
+To isolate the contribution of each optimization module and eliminate multi-process contention noise, we conduct a single-worker (\texttt{workers=1}) ablation and threshold sweep on six representative JVET CTC sequences spanning Class~A (\texttt{Traffic\_2560x1600}), Class~B (\texttt{Cactus\_1920x1080}), Class~E (\texttt{FourPeople\_1280x720}), Class~C (\texttt{BQMall\_832x480}, \texttt{BasketballDrill\_832x480}), and Class~D (\texttt{BQSquare\_416x240}), compiled with GCC~13.3.0 (VTM~23.0 Release, AVX2) on dual Intel Xeon Platinum 8480C CPUs at $\mathrm{QP} \in \{22, 27, 32, 37\}$.
+
+Table~\ref{tab:ablation} reports the standalone and combined module results at $\tau=0.60$. Sobel intra pruning alone achieves $+4.07\%$ time saving at $+0.64\%$ BD-Rate, while Random Forest QTMT termination alone achieves $+4.15\%$ time saving with negligible $+0.18\%$ BD-Rate loss ($-0.009$~dB BD-PSNR). Enabling both modules yields $+8.41\%$ ($1.09\times$ speedup) at $+0.96\%$ BD-Rate ($-0.058$~dB), confirming additive synergy ($4.07\% + 4.15\% = 8.22\%$ vs.\ $8.41\%$) across mode decision and block partitioning.
+
+Table~\ref{tab:thresh_runtime} further evaluates runtime encoder trade-offs across $\tau \in \{0.60, 0.55, 0.50\}$ under the hybrid configuration. Lowering $\tau$ from $0.60$ to $0.50$ increases time saving by $4.75$ percentage points (to $+13.16\%$, $1.15\times$) at the cost of $+0.43$ percentage points extra BD-Rate ($+1.39\%$, $-0.080$~dB), confirming that $\tau = 0.60$ strikes the most favorable balance below the $1\%$ BD-Rate envelope.
+
+\begin{table}[t]
+\centering
+\caption{Module Ablation Study on Six Representative JVET CTC Sequences ($\tau=0.60$, Single-Worker, VTM~23.0)}
+\label{tab:ablation}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Configuration & $\Delta T$ (\%) & Speedup & BD-Rate (\%) & BD-PSNR (dB) \\
+\midrule
+Sobel Only (\texttt{FastSobelIntra=1}) & $+$4.07 & 1.04$\times$ & $+$0.64 & $-$0.040 \\
+AI Only (\texttt{FastAIQTMT=1}) & $+$4.15 & 1.04$\times$ & $+$0.18 & $-$0.009 \\
+\textbf{Hybrid (Both Enabled)} & $\boldsymbol{+}$\textbf{8.41} & \textbf{1.09}$\boldsymbol{\times}$ & $\boldsymbol{+}$\textbf{0.96} & $\boldsymbol{-}$\textbf{0.058} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Runtime Encoder Sensitivity to Threshold $\tau$ (Hybrid, 6 JVET CTC Sequences, Single-Worker)}
+\label{tab:thresh_runtime}
+\setlength{\tabcolsep}{5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Threshold $\tau$ & $\Delta T$ (\%) & Speedup & BD-Rate (\%) & BD-PSNR (dB) \\
+\midrule
+0.60 (Default) & $+$8.41 & 1.09$\times$ & $+$0.96 & $-$0.058 \\
+0.55 & $+$9.65 & 1.11$\times$ & $+$1.11 & $-$0.066 \\
+0.50 & $+$13.16 & 1.15$\times$ & $+$1.39 & $-$0.080 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{JVET CTC (18 Sequences) and UHD 4K Evaluation}
+To validate scalability on completely unseen standard high-definition and ultra-high-definition content without multi-worker contention, we benchmark the hybrid framework (\texttt{workers=1}) across all 18 JVET CTC sequences (Class~A--E) and two Xiph UHD 4K sequences ($3840\times 2160$). As summarized in Table~\ref{tab:jvet_ctc}, across the 18 JVET CTC sequences the encoder lowers mean CPU time from $115.51$~s to $104.72$~s, achieving $+8.81\%$ average time saving ($1.10\times$ speedup, peaking at $+14.98\%$ on \texttt{BasketballDrive\_1920x1080\_50}) with $+0.73\%$ BD-Rate ($-0.042$~dB BD-PSNR). Gains are strongest on HD resolutions---Class~B ($1920\times 1080$: $+10.43\%$), Class~E ($1280\times 720$: $+10.21\%$), and Class~A ($2560\times 1600$: $+9.29\%$)---where large homogeneous regions and directional edges permit frequent sub-CTU termination and angular pruning. Across QPs, per-sequence mean savings remain consistent from $+7.60\%$ ($\text{QP}\,22$) to $+9.82\%$ ($\text{QP}\,27$), $+8.89\%$ ($\text{QP}\,32$), and $+9.16\%$ ($\text{QP}\,37$). On the two unseen UHD 4K Xiph sequences (\texttt{crowd\_run\_2160p50}: $+8.36\%$, $+0.14\%$ BD-Rate; \texttt{ducks\_take\_off\_2160p50}: $+5.11\%$, $+0.08\%$ BD-Rate), the framework achieves $+6.73\%$ average time saving ($1.07\times$) with negligible $+0.11\%$ BD-Rate ($-0.004$~dB BD-PSNR).
+
+\begin{table}[t]
+\centering
+\caption{Single-Worker (\texttt{workers=1}) Performance on 18 Unseen JVET CTC Sequences and 2 UHD 4K Sequences (VTM~23.0, Hybrid $\tau=0.60$)}
+\label{tab:jvet_ctc}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Group & Category & $\Delta T$ (\%) & Speedup & BD-Rate (\%) & BD-PSNR (dB) \\
+\midrule
+\multirow{5}{*}{JVET CTC}
+ & Class A (2560$\times$1600, $N{=}2$) & $+$9.29 & 1.10$\times$ & $+$0.61 & $-$0.033 \\
+ & Class B (1920$\times$1080, $N{=}5$) & $+$10.43 & 1.12$\times$ & $+$0.53 & $-$0.021 \\
+ & Class E (1280$\times$720, $N{=}3$) & $+$10.21 & 1.11$\times$ & $+$0.75 & $-$0.035 \\
+ & Class C (832$\times$480, $N{=}4$) & $+$6.85 & 1.07$\times$ & $+$0.79 & $-$0.045 \\
+ & Class D (416$\times$240, $N{=}4$) & $+$7.44 & 1.08$\times$ & $+$0.97 & $-$0.072 \\
+\midrule
+\multirow{4}{*}{QP (18-Seq)}
+ & QP 22 (192.99s $\to$ 175.56s) & $+$7.60 & --- & \multicolumn{2}{c}{\multirow{4}{*}{$+$0.73\% / $-$0.042 dB avg.}} \\
+ & QP 27 (129.94s $\to$ 116.81s) & $+$9.82 & --- & & \\
+ & QP 32 (86.16s $\to$ 78.36s) & $+$8.89 & --- & & \\
+ & QP 37 (52.95s $\to$ 48.14s) & $+$9.16 & --- & & \\
+\midrule
+\multicolumn{2}{@{}l}{\textbf{JVET CTC Mean (18 Sequences)}} & $\boldsymbol{+}$\textbf{8.81} & \textbf{1.10}$\boldsymbol{\times}$ & $\boldsymbol{+}$\textbf{0.73} & $\boldsymbol{-}$\textbf{0.042} \\
+\multicolumn{2}{@{}l}{\textbf{UHD 4K Xiph (3840$\times$2160, $N{=}2$)}} & $\boldsymbol{+}$\textbf{6.73} & \textbf{1.07}$\boldsymbol{\times}$ & $\boldsymbol{+}$\textbf{0.11} & $\boldsymbol{-}$\textbf{0.004} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Comparison with State-of-the-Art Methods}
+Table~\ref{tab:sota} positions the proposed framework against representative fast VVC intra algorithms~\cite{park2019fastmtt,yang2020lowcomplexity,tissier2020cnn,saldanha2022lgbm}. Earlier studies report higher raw time savings on legacy VTM releases (VTM~2.0--7.0), where exhaustive RDO loops lacked many fast encoder heuristics later integrated into modern VTM~23.0. In contrast, our hybrid approach operates directly inside VTM~23.0 with zero external neural-network or boosting runtime dependencies, enforces strict Dual-Tree and MPM safety, and keeps BD-Rate degradation below $1\%$ ($+0.70\%$ on 34 sequences, $+0.73\%$ on 18 unseen JVET CTC sequences, and $+0.11\%$ on UHD 4K).
+
+\begin{table}[t]
+\centering
+\caption{Comparison with State-of-the-Art Fast VVC Intra Methods}
+\label{tab:sota}
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Method & VTM Base & Approach & $\Delta T$ (\%) & BD-Rate (\%) \\
+\midrule
+Park \& Kang~\cite{park2019fastmtt} & VTM 4.0 & Context TT Pruning & 25.29--73.98 & $-$0.04--$+$1.93 \\
+Yang et al.~\cite{yang2020lowcomplexity} & VTM 2.0 & Decision Tree + Grad. & 62.46 & $+$1.93 \\
+Tissier et al.~\cite{tissier2020cnn} & VTM 5.0/6.1 & CNN ($64\times 64$) & 51.0--51.5 & $+$1.20--$+$1.45 \\
+Saldanha et al.~\cite{saldanha2022lgbm} & VTM 7.0 & Configurable LightGBM & 44.65 (35.2--61.3) & $+$1.32 ($+$0.46--$+$2.43) \\
+\midrule
+\textbf{Proposed (34-Seq, 1-w)} & \textbf{VTM 23.0} & \textbf{Sobel + 12-Tree RF} & \textbf{5.96} & $\boldsymbol{+}$\textbf{0.70} \\
+\textbf{Proposed (18-Seq JVET CTC, 1-w)} & \textbf{VTM 23.0} & \textbf{Sobel + 12-Tree RF} & \textbf{8.81} & $\boldsymbol{+}$\textbf{0.73} \\
+\textbf{Proposed (UHD 4K Xiph, 1-w)} & \textbf{VTM 23.0} & \textbf{Sobel + 12-Tree RF} & \textbf{6.73} & $\boldsymbol{+}$\textbf{0.11} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Conclusion and Future Work}
+This paper presented a hybrid fast All-Intra coding framework combining bit-depth- and content-adaptive Sobel intra mode pruning with a leakage-free multi-QP Random Forest QTMT partition classifier directly inside VTM~23.0. Validated under single-worker execution on 34 standard test sequences ($+5.96\%$ time saving at $+0.70\%$ BD-Rate), 18 completely unseen JVET CTC sequences ($+8.81\%$ time saving, $1.10\times$ speedup at $+0.73\%$ BD-Rate), and two unseen UHD 4K sequences ($+6.73\%$ at $+0.11\%$ BD-Rate), the system maintains full decoder compliance and bit-exact runtime switchability. Future work will extend tree classifiers to $64\times 64$ CTUs and asymmetric $64\times 32$/$32\times 64$ MTT partitions, incorporate QP-adaptive probability thresholds $\tau(\text{QP})$, and extend the framework to Inter-frame (Random Access and Low-Delay B) configurations.
+
+\FloatBarrier
+\begin{thebibliography}{12}
+\bibitem{bross2021vvc}
+B.~Bross, Y.-K.~Wang, Y.~Ye, S.~Liu, J.~Chen, G.~J.~Sullivan, and J.-R.~Ohm, ``Overview of the Versatile Video Coding (VVC) Standard and Its Applications,'' \emph{IEEE Trans. Circuits Syst. Video Technol.}, vol.~31, no.~10, pp.~3736--3764, Oct.~2021.
+
+\bibitem{bossen2020ctc}
+F.~Bossen, J.~Boyce, K.~Suehring, X.~Li, and V.~Seregin, ``VTM Common Test Conditions and Software Reference Configurations for SDR Video,'' Joint Video Experts Team (JVET), Tech. Rep. JVET-T2010, Oct.~2020.
+
+\bibitem{vtm23}
+Joint Video Experts Team (JVET), ``VVC Test Model (VTM) Reference Software, Version 23.0,'' Tag VTM-23.0, commit 8fc967501, 2024. [Online]. Available: \url{https://vcgit.hhi.fraunhofer.de/jvet/VVCSoftware_VTM}
+
+\bibitem{yang2020lowcomplexity}
+H.~Yang, L.~Shen, X.~Dong, Q.~Ding, P.~An, and G.~Jiang, ``Low-Complexity CTU Partition Structure Decision and Fast Intra Mode Decision for Versatile Video Coding,'' \emph{IEEE Trans. Circuits Syst. Video Technol.}, vol.~30, no.~6, pp.~1668--1682, Jun.~2020.
+
+\bibitem{jamali2019gradient}
+M.~Jamali and S.~Coulombe, ``Fast HEVC Intra Mode Decision Based on RDO Cost Prediction,'' \emph{IEEE Trans. Broadcast.}, vol.~65, no.~1, pp.~109--122, Mar.~2019.
+
+\bibitem{fu2019fastqtmt}
+T.~Fu, H.~Zhang, F.~Mu, and H.~Chen, ``Fast CU Partitioning Algorithm for H.266/VVC Intra-Frame Coding,'' in \emph{Proc. IEEE Int. Conf. Multimedia Expo (ICME)}, Jul.~2019, pp.~55--60.
+
+\bibitem{tissier2020cnn}
+A.~Tissier, W.~Hamidouche, J.~Vanne, F.~Galpin, and D.~M{\'e}nard, ``CNN Oriented Complexity Reduction of VVC Intra Encoder,'' in \emph{Proc. IEEE Int. Conf. Image Process. (ICIP)}, Oct.~2020, pp.~3139--3143.
+
+\bibitem{saldanha2022lgbm}
+M.~Saldanha, G.~Sanchez, C.~Marcon, and L.~Agostini, ``Configurable Fast Block Partitioning for VVC Intra Coding Using Light Gradient Boosting Machine,'' \emph{IEEE Trans. Circuits Syst. Video Technol.}, vol.~32, no.~6, pp.~3947--3960, Jun.~2022.
+
+\bibitem{park2019fastmtt}
+S.-H.~Park and J.-W.~Kang, ``Context-Based Ternary Tree Decision Method in Versatile Video Coding for Fast Intra Coding,'' \emph{IEEE Access}, vol.~7, pp.~172597--172605, 2019.
+
+\bibitem{breiman2001rf}
+L.~Breiman, ``Random Forests,'' \emph{Machine Learning}, vol.~45, no.~1, pp.~5--32, Oct.~2001.
+
+\bibitem{pedregosa2011scikit}
+F.~Pedregosa \emph{et al.}, ``Scikit-learn: Machine Learning in Python,'' \emph{J. Mach. Learn. Res.}, vol.~12, pp.~2825--2830, 2011.
+
+\bibitem{bjontegaard2001bdrate}
+G.~Bj{\o}ntegaard, ``Calculation of Average PSNR Differences Between RD-Curves,'' ITU-T VCEG, Tech. Rep. VCEG-M33, Apr.~2001.
+\end{thebibliography}
+
+\end{document}

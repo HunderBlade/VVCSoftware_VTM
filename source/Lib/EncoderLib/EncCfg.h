@@ -416,6 +416,9 @@ protected:
   int       m_mergeRdCandQuotaCiip;
   int       m_mergeRdCandQuotaGpm;
   bool      m_usePbIntraFast;
+  bool      m_useFastSobelIntra = true;
+  bool      m_useFastAIQTMT     = true;
+  double    m_fastAIQTMTThresh  = 0.60;
   bool      m_useAMaxBT;
   bool      m_e0023FastEnc;
   bool      m_contentBasedFastQtbt;
@@ -1598,6 +1601,12 @@ public:
   int       getMergeRdCandQuotaGpm          () const         { return m_mergeRdCandQuotaGpm;}
   void      setUsePbIntraFast               ( bool  n )      { m_usePbIntraFast = n; }
   bool      getUsePbIntraFast               () const         { return m_usePbIntraFast; }
+  void      setUseFastSobelIntra            ( bool  n )      { m_useFastSobelIntra = n; }
+  bool      getUseFastSobelIntra            () const         { return m_useFastSobelIntra; }
+  void      setUseFastAIQTMT                ( bool  n )      { m_useFastAIQTMT = n; }
+  bool      getUseFastAIQTMT                () const         { return m_useFastAIQTMT; }
+  void      setFastAIQTMTThresh             ( double v )     { m_fastAIQTMTThresh = v; }
+  double    getFastAIQTMTThresh             () const         { return m_fastAIQTMTThresh; }
   void      setUseAMaxBT                    ( bool  n )      { m_useAMaxBT = n; }
   bool      getUseAMaxBT                    () const         { return m_useAMaxBT; }
 
