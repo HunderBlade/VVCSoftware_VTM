@@ -69,6 +69,9 @@ REFERENCES = [
     "[10] L. Breiman, \"Random Forests,\" Machine Learning, vol. 45, no. 1, pp. 5-32, Oct. 2001.",
     "[11] F. Pedregosa et al., \"Scikit-learn: Machine Learning in Python,\" J. Mach. Learn. Res., vol. 12, pp. 2825-2830, 2011.",
     "[12] G. Bjontegaard, \"Calculation of Average PSNR Differences Between RD-Curves,\" ITU-T VCEG-M33, Apr. 2001.",
+    "[13] A. Tissier, W. Hamidouche, S. Belhadj Dit Mdalsi, J. Vanne, F. Galpin, and D. Ménard, \"Machine Learning Based Efficient QT-MTT Partitioning Scheme for VVC Intra Encoders,\" IEEE Trans. Circuits Syst. Video Technol., vol. 33, no. 8, pp. 4279-4293, Aug. 2023.",
+    "[14] A. Feng, K. Liu, D. Liu, L. Li, and F. Wu, \"Partition Map Prediction for Fast Block Partitioning in VVC Intra-Frame Coding,\" IEEE Trans. Image Process., vol. 32, pp. 2237-2251, 2023.",
+    "[15] Y. Song, S. Cheng, M. Wang, and X. Peng, \"Fast CU Partition for VVC Intra-Frame Coding via Texture Complexity,\" IEEE Signal Process. Lett., vol. 31, pp. 959-963, 2024.",
 ]
 
 SEQUENCE_DISPLAY_NAMES = {
@@ -312,21 +315,23 @@ def generate_fig3_benchmark(df: pd.DataFrame):
     ax2.axvline(mean_ts, color="#4B5563", ls="--", lw=1.1, label=f"Mean TS ({mean_ts:.2f}%)")
     ax2.axhline(mean_bdr, color="#DC2626", ls=":", lw=1.2, label=f"Mean BD-Rate ({mean_bdr:.2f}%)")
 
-    # Annotate top sequence
+    # Annotate top sequence in an empty whitespace region to avoid overlapping scatter points
     top_row = df.loc[df["Time_Saving_Pct"].idxmax()]
     short_name = format_sequence_name(top_row["Sequence"]).split("_")[0]
     ax2.annotate(
-        f"{short_name} ({top_row['Time_Saving_Pct']:.2f}%, {top_row['BD_Rate_Pct']:+.2f}%)",
+        f"{short_name}\n({top_row['Time_Saving_Pct']:.2f}%, {top_row['BD_Rate_Pct']:+.2f}%)",
         xy=(top_row["Time_Saving_Pct"], top_row["BD_Rate_Pct"]),
-        xytext=(max(df["Time_Saving_Pct"].min(), top_row["Time_Saving_Pct"] - 5.5), top_row["BD_Rate_Pct"] + 0.38),
-        fontsize=7.6,
-        arrowprops=dict(arrowstyle="->", color="#111827", lw=0.9)
+        xytext=(8.6, 0.22),
+        ha="center", va="center",
+        fontsize=7.3,
+        bbox=dict(boxstyle="round,pad=0.22", fc="white", ec="#6B7280", alpha=0.92, lw=0.7),
+        arrowprops=dict(arrowstyle="->", color="#111827", lw=0.9, shrinkA=2, shrinkB=4)
     )
 
     x_min = min(-0.5, df["Time_Saving_Pct"].min() - 1.0)
-    x_max = df["Time_Saving_Pct"].max() + 1.5
+    x_max = max(13.0, df["Time_Saving_Pct"].max() + 1.5)
     y_min = min(-0.4, df["BD_Rate_Pct"].min() - 0.15)
-    y_max = df["BD_Rate_Pct"].max() + 0.35
+    y_max = max(2.12, df["BD_Rate_Pct"].max() + 0.43)
     ax2.set_xlim(x_min, x_max)
     ax2.set_ylim(y_min, y_max)
     ax2.set_xlabel("Encoding Time Saving (%)")
@@ -651,7 +656,7 @@ def build_docx(df: pd.DataFrame, lang: str, out_path: Path):
             "using a zero-dependency C++ header model and an asymmetric confidence threshold (τ = 0.60). Evaluated under single-worker execution (workers=1) across 34 standard video "
             "sequences (Class D, CIF, and QCIF) at four QPs under VTM 23.0 All-Intra configuration, the hybrid framework reduces encoding CPU "
             "time by an average of +5.96% (1.06x speedup, up to +11.51% on BigBuckBunny_352x288_24) with only +0.70% BD-Rate overhead (-0.052 dB BD-PSNR). "
-            "Furthermore, single-worker (workers=1) evaluation on 18 completely unseen JVET CTC sequences (Class A-E) achieves +8.81% average time saving "
+            "Furthermore, evaluation on a Modified CTC Subset (18 unseen sequences, Class A-E, 1-frame sampled) achieves +8.81% average time saving "
             "(1.10x speedup, up to +14.98%) at +0.73% BD-Rate (-0.042 dB BD-PSNR), while two UHD 4K sequences (3840x2160) yield +6.73% "
             "time saving at +0.11% BD-Rate, guaranteeing bit-exact anchor parity when disabled via runtime flags."
         )
@@ -671,11 +676,11 @@ def build_docx(df: pd.DataFrame, lang: str, out_path: Path):
         add_body_para(doc, "Prior fast intra solutions often address either directional mode pruning [5] or CU partitioning [6]-[9] in isolation, or suffer from train/test leakage, single-QP bias, and 8-bit gradient thresholds applied directly to VTM's 10-bit pipeline. In this work, we integrate a unified dual-stage framework directly into VTM 23.0 with runtime CLI toggles (--FastSobelIntra, --FastAIQTMT, and --FastAIQTMTThresh), 10-bit adaptive Sobel mode pruning with MPM retention, and an 80,000-sample leakage-free multi-QP Random Forest (12 trees, depth 6, τ=0.60) compiled into CuSplitPredictor.h (107.3 KB).")
 
         add_heading_1(doc, "II. Related Work")
-        add_body_para(doc, "For intra mode reduction, Jamali and Coulombe [5] exploited spatial gradients for RDO cost prediction, while Yang et al. [4] filtered angular candidates using texture histograms before RMD. However, unscaled 8-bit thresholds misclassify flat vs. textured blocks under 10-bit internal precision ([0, 1023]). For QTMT partition pruning, Fu et al. [6] applied Bayesian early exit, Tissier et al. [7] deployed CNN split predictors, Saldanha et al. [8] trained configurable LightGBM ensembles, and Park and Kang [9] modeled ternary split context. Unlike external CNN runtimes, our design embeds both stages inside native VTM 23.0 C++ with zero third-party dependencies and bit-exact anchor fallback.")
+        add_body_para(doc, "For intra mode reduction, Jamali and Coulombe [5] exploited spatial gradients for RDO cost prediction, while Yang et al. [4] filtered angular candidates using texture histograms before RMD. However, unscaled 8-bit thresholds misclassify flat vs. textured blocks under 10-bit internal precision ([0, 1023]). For QTMT partition pruning, Fu et al. [6] applied Bayesian early exit, Tissier et al. [7] deployed CNN split predictors, Saldanha et al. [8] trained configurable LightGBM ensembles on VTM 10.0, and Park and Kang [9] modeled ternary split context. More recent VTM 10+ works refine QTMT acceleration via spatial probability maps and texture descriptors: Tissier et al. [13] pair CNN 4x4 edge probabilities with decision-tree split ranking on VTM 10.2, Feng et al. [14] predict partition maps via a Down-Up CNN on VTM 10.0, and Song et al. [15] use directional gradient ratios and sub-block variances. Unlike external CNN runtimes, our design embeds both stages inside native VTM 23.0 C++ with zero third-party dependencies and bit-exact anchor fallback.")
 
         add_heading_1(doc, "III. Proposed Hybrid Fast Intra Framework")
         add_heading_2(doc, "A. System Architecture and Runtime Control")
-        add_body_para(doc, "Fig. 1 depicts the integration across VTM 23.0. Options --FastSobelIntra, --FastAIQTMT, and --FastAIQTMTThresh propagate from EncAppCfg through EncCfg to IntraSearch and EncCu. Modifications stay isolated to eight files in EncoderApp and EncoderLib, leaving CommonLib, DecoderLib, Utilities, and cfg intact.")
+        add_body_para(doc, "Fig. 1 depicts the integration across VTM 23.0. Options --FastSobelIntra, --FastAIQTMT, and --FastAIQTMTThresh propagate from EncAppCfg (which sets inputBitDepth=8 for 8-bit Y4M inputs) through EncCfg to IntraSearch and EncCu. Modifications stay isolated to eight files in EncoderApp and EncoderLib, leaving CommonLib, DecoderLib, Utilities, and cfg intact.")
         add_figure_block(doc, FIG_DIR / "fig1_architecture.png", 3.45, "Fig. 1. Architecture of the proposed hybrid Sobel + Random Forest fast intra coding framework inside VTM 23.0.")
 
         add_heading_2(doc, "B. Bit-Depth- and Content-Adaptive Sobel Intra Pruning")
@@ -684,8 +689,8 @@ def build_docx(df: pd.DataFrame, lang: str, out_path: Path):
         add_body_para(doc, "Here G_frame is the thread-safe POC-cached mean frame gradient. Pixel noise threshold th_pixel = max(2.0, 3.0 * s_content) and flat block threshold th_flat = 3.5 * s_QP * s_content dynamically adapt pruning sensitivity. Flat blocks (avg_grad < th_flat) evaluate {0, 1, 18, 50, 34}. Non-flat blocks map (-Gy, Gx) using VVC's official tangent table kAngTable[17] = {0,1,2,3,4,6,8,10,12,14,16,18,20,23,26,29,32}; peak sharpness R = w_max / sum(w) ≥ 0.28 selects {0, 1, M*, M*±1} and R < 0.28 expands to {0, 1, M*, M*±1, M*±2}. Up to six MPMs from PU::getIntraMPMs are always preserved, padded up to numModesForFullRD, and the second odd-mode SATD pass is skipped.")
 
         add_heading_2(doc, "C. Leakage-Free Multi-QP Random Forest QTMT Pruning")
-        add_body_para(doc, "From 180,649 raw CU records extracted across 21 disjoint non-CTC Y4M sequences (vvc_cu_dataset_clean.csv), sanitization rejects 2,188 metadata/out-of-domain rows with zero negative-pixel anomalies, leaving 80,000 clean balanced sub-CTU samples (16×16, 16×32, 32×16, 32×32) evenly distributed across QP ∈ {22, 27, 32, 37} (20,000 per QP). Sequence-level GroupShuffleSplit yields 14 train sequences (54,824 samples), 3 validation sequences (10,160 samples), and 4 held-out test sequences (15,016 samples: 9,885 SPLIT / 5,131 NO_SPLIT). Using Scikit-learn [11], a 12-tree Random Forest [10] (max_depth=6, min_samples_leaf=30) trained on 16 spatial/gradient features achieves 79.22% test accuracy (@0.50) and exports to CuSplitPredictor.h (107.3 KB), alongside a depth-7 6-class tree (43.97%).")
-        add_body_para(doc, "As shown in Table I and Fig. 2, luminance spread (std_val 0.2844, var_val 0.2649) and total_grad (0.1721) dominate split importance, followed by quad_var (0.0680) and qp (0.0587). Selecting asymmetric threshold τ = 0.60 lifts validation SPLIT recall to 97.42% and NO_SPLIT precision to 82.70% while skipping 11.66% of partitions (95% SPLIT recall and 83% NO_SPLIT precision on held-out test). Dual-Tree bounds (16 ≤ W, H ≤ 32, in-picture) and single-pass aiSplitEvaluated caching ensure safety and minimal overhead.")
+        add_body_para(doc, "From 180,649 raw CU records extracted across 21 disjoint non-CTC Y4M sequences (vvc_cu_dataset_clean.csv), sanitization rejects 2,188 metadata/out-of-domain rows with zero negative-pixel anomalies, leaving 80,000 clean balanced sub-CTU samples (16×16, 16×32, 32×16, 32×32) evenly distributed across QP ∈ {22, 27, 32, 37} (20,000 per QP). Sequence-level GroupShuffleSplit yields 14 train sequences (54,824 samples: Claire, Coastguard, Container, Flower, Football, Grandma, HallMonitor, Ice, MotherDaughter, News, Paris, Silent, Stefan, Tempete), 3 validation sequences (10,160 samples: Garden, Husky, SignIrene), and 4 held-out test sequences (15,016 samples: Akiyo, Bowing, Deadline, Pamphlet; 9,885 SPLIT / 5,131 NO_SPLIT). Note that the Sobel pruning constants (R=0.28, th_pixel, th_flat, s_QP, s_content) are heuristically calibrated rather than exhaustively grid-searched. Using Scikit-learn [11], a 12-tree Random Forest [10] (max_depth=6, min_samples_leaf=30) trained on 16 spatial/gradient features achieves 79.22% test accuracy (@0.50, vs. 65.83% majority baseline) and 0.8524 AUC-ROC, exporting to CuSplitPredictor.h (107.3 KB) alongside a depth-7 6-class tree (43.97%).")
+        add_body_para(doc, "As shown in Table I and Fig. 2, luminance spread (std_val 0.2844, var_val 0.2649) and total_grad (0.1721) dominate split importance, followed by quad_var (0.0680) and qp (0.0587). Selecting asymmetric threshold τ = 0.60 lifts validation SPLIT recall to 97.42% and NO_SPLIT precision to 82.70% while skipping 11.66% of partitions; on the 15,016-sample held-out test set at τ = 0.60, it achieves 79.31% accuracy, 94.89% SPLIT recall, and for NO_SPLIT: 83.36% precision, 49.29% recall, and 61.95% F1. Dual-Tree bounds (16 ≤ W, H ≤ 32, in-picture) and single-pass aiSplitEvaluated caching ensure safety and minimal overhead.")
 
         add_table_caption(doc, "TABLE I\nRANDOM FOREST THRESHOLD CALIBRATION (10,160 VALIDATION SAMPLES, SEQUENCE-SPLIT)")
         add_ieee_table(
@@ -699,10 +704,11 @@ def build_docx(df: pd.DataFrame, lang: str, out_path: Path):
 
         add_heading_1(doc, "IV. Experimental Results and Analysis")
         add_heading_2(doc, "A. Test Conditions and Compliance Verification")
-        add_body_para(doc, "Local 34-sequence experiments run on Release VTM 23.0 (MSVC 19.51 x64) on an Intel Core i5-9400F CPU (6C/6T, 2.90 GHz, 16 GB RAM, Windows 11 Pro). Ablation, threshold sweep, 18-sequence JVET CTC, and UHD 4K benchmarks run on an HPC node (dual Intel Xeon Platinum 8480C, Ubuntu 24.04, GCC 13.3.0 Release AVX2) with single-worker execution (--workers 1). All runs use All-Intra (InternalBitDepth=10, DualITree=1, CTUSize=128) at QP ∈ {22, 27, 32, 37}, FrameSkip=60 (Frames=1), [user] CPU time, and PCHIP BD-Rate [2], [12]. Traffic and PeopleOnStreet (2560x1600) are standard Class A sequences, whereas crowd_run_2160p50 and ducks_take_off_2160p50 (3840x2160) are sourced from Xiph Derf as open UHD 4K substitutes. Sanity testing on test_64x64.yuv (QP 32) verifies compliant decoding (1,552 bits, 41.4664 dB in 1.045 s; DecoderApp 0.110 s, 0 errors), and disabling both flags matches the anchor bit-for-bit (1,736 bits, 44.4306 dB, 217 bytes).")
+        add_body_para(doc, "Local build, bitstream compliance, and anchor parity verification were compiled in Release mode from VTM 23.0 using MSVC 19.51 x64 on Windows 11 Pro. All 34-sequence, ablation, threshold sweep, Modified CTC Subset, and UHD 4K benchmarks run on an HPC node (h200node01, dual Intel Xeon Platinum 8480C, Ubuntu 24.04, GCC 13.3.0 Release AVX2) with single-process orchestration (--workers 1, preventing concurrent EncoderApp processes since VTM's EncoderApp is single-threaded). The 416x240 versions of BasketballDrive, BQTerrace, Cactus, and Kimono are spatially downsampled from Class B for the 34-sequence corpus. All runs use All-Intra (InternalBitDepth=10, DualITree=1, CTUSize=128) at QP ∈ {22, 27, 32, 37}, FrameSkip=60 (Frames=1, 1-frame sampled), [user] CPU time, and PCHIP BD-Rate [2], [12]. Traffic and PeopleOnStreet (2560x1600) are HEVC Class A sequences, whereas crowd_run_2160p50 and ducks_take_off_2160p50 (3840x2160) come from Xiph Derf. On test_64x64.yuv (QP 32), AI-only matches Anchor (1,736 bits, 44.4306 dB) while Sobel-only matches Hybrid (1,552 bits, 41.4664 dB), showing the -2.96 dB shift comes from Sobel pruning on a single isolated CTU without neighbor MPMs rather than bit-depth mismatch. Byte-by-byte cmp and SHA-256 checks across 4 sequences x 4 QPs (16 cases, 6,454-254,334 bytes) confirm 16/16 bit-exact parity with unmodified VTM 23.0 when both flags are 0.")
 
-        add_heading_2(doc, "B. Class, QP, and Full 34-Sequence Benchmark")
-        add_body_para(doc, "Table II and Fig. 3 summarize class and QP trends across 2,661.1 s total runtime under single-worker execution (workers=1): mean CPU time drops from 9.98 s to 9.42 s (+5.96% time saving, 1.06× speedup, all 34/34 sequences positive and peaking at +11.51% on BigBuckBunny_352x288_24) with only +0.70% BD-Rate (-0.052 dB BD-PSNR). Class D gains +6.92% (+0.90% BD-Rate), Class CIF +5.64% (+0.65%), and Class QCIF +5.02% (+0.48%), while QP 27 (+6.20%) and QP 32 (+6.47%) deliver peak acceleration.")
+        add_heading_2(doc, "B. Class, QP, Profiling Overhead, and 34-Sequence Benchmark")
+        add_body_para(doc, "Table II and Fig. 3 summarize class and QP trends across 2,661.1 s total runtime under single-worker execution (workers=1): mean CPU time drops from 9.98 s to 9.42 s (+5.96% time saving, 1.06× speedup, all 34/34 sequences positive and peaking at +11.51% on BigBuckBunny_352x288_24) with only +0.70% BD-Rate (-0.052 dB BD-PSNR). Class D gains +6.92% (+0.90% BD-Rate), Class CIF +5.64% (+0.65%), and Class QCIF +5.02% (+0.48%), while QP 27 (+6.20%) and QP 32 (+6.47%) deliver peak acceleration. QCIF remains bounded at +1.20% BD-Rate, with outliers on BQSquare_416x240_60 (Class D, +1.69%) and Vidyo2_352x288_60 (Class CIF, +1.57%).")
+        add_body_para(doc, "Fine-grained profiling on a pinned-core instrumented build across four sequences (QP 22-37, Table II-B) confirms total Sobel + RF hook overhead is only 0.17%-2.11% of user time: CuSplitPredictor takes <=0.065% (0.08-25.97 ms, 42-17,825 calls), while per-CU Sobel accounts for 74.8%-98.0% of hook overhead (0.24-1,057.84 ms). Relative overhead is lowest at QP 22 (0.22%-1.15%, mean 0.69%, vs. 1.17% at QP 37), confirming lower QP 22 savings (+4.70%) stem from conservative tau=0.60 gating rather than predictor cost, while modest QCIF gains (+5.02%) reflect few interior 16x16-32x32 CUs (42-463 RF calls over 4 frames; 0.17%-1.12% overhead).")
 
         add_table_caption(doc, "TABLE II\nSUMMARY BY RESOLUTION CLASS AND QP (34 SEQUENCES, WORKERS=1)")
         add_ieee_table(
@@ -722,10 +728,37 @@ def build_docx(df: pd.DataFrame, lang: str, out_path: Path):
             font_pt=7.5,
             bold_last_row=True
         )
+        add_table_caption(doc, "TABLE II-B\nINSTRUMENTED SOBEL & RF EXECUTION OVERHEAD (QP 22-37)")
+        add_ieee_table(
+            doc,
+            ["Sequence (Frames)", "User (s)", "AI RF (ms)", "AI Calls", "Sobel (ms)", "Total OH"],
+            [
+                ["Vidyo1_QCIF (4)", "2.55-4.61", "0.72-0.81", "410-463", "27.82-32.91", "0.70-1.12%"],
+                ["Mobcal_QCIF (4)", "0.17-0.26", "0.08-0.12", "42-82", "0.24-0.44", "0.17-0.22%"],
+                ["BQSquare (4)", "9.04-18.38", "2.53-2.62", "1,280-1,521", "111.50-129.39", "0.70-1.26%"],
+                ["FourPeople (2)", "29.13-94.31", "18.84-25.97", "13,444-17,825", "595.16-1,057.84", "1.15-2.11%"],
+            ],
+            col_widths=[0.90, 0.56, 0.56, 0.56, 0.60, 0.52],
+            font_pt=7.0
+        )
         add_figure_block(doc, FIG_DIR / "fig3_benchmark_34seq.png", 3.45, "Fig. 3. 34-sequence benchmark results: (a) time saving by class and QP, (b) BD-Rate vs. time saving scatter.")
 
-        add_heading_2(doc, "C. JVET CTC (18 Sequences) and UHD 4K Evaluation (Single-Worker)")
-        add_body_para(doc, "Under single-worker execution (workers=1) on dual Xeon 8480C CPUs, the hybrid framework reduces mean CPU time across 18 completely unseen JVET CTC sequences from 115.51 s to 104.72 s (+8.81% time saving, 1.10x speedup, peaking at +14.98% on BasketballDrive_1920x1080_50) at +0.73% BD-Rate (-0.042 dB BD-PSNR): Class A (+9.29%, +0.61%), Class B (+10.43%, +0.53%), Class E (+10.21%, +0.75%), Class C (+6.85%, +0.79%), and Class D (+7.44%, +0.97%). On the two unseen UHD 4K Xiph sequences, it achieves +6.73% time saving (1.07x) at +0.11% BD-Rate (-0.004 dB BD-PSNR). Ablation on 6 sequences (workers=1) confirms Sobel-only (+4.07%, +0.64% BD-Rate) and AI-only (+4.15%, +0.18% BD-Rate) combine cleanly into Hybrid (+8.41%, +0.96% BD-Rate), while lowering τ to 0.55 and 0.50 trades +9.65% (+1.11% BD-Rate) and +13.16% (+1.39% BD-Rate).")
+        add_heading_2(doc, "C. Ablation, Threshold Sensitivity, Modified CTC Subset, and UHD 4K")
+        add_body_para(doc, "Under single-worker execution (workers=1) on dual Xeon 8480C CPUs, the hybrid framework reduces mean CPU time across the Modified CTC Subset (18 unseen sequences, 1-frame sampled) from 115.51 s to 104.72 s (+8.81% time saving, 1.10x speedup, peaking at +14.98% on BasketballDrive_1920x1080_50) at +0.73% BD-Rate (-0.042 dB BD-PSNR): HEVC Class A (+9.29%, +0.61%), Class B (+10.43%, +0.53%), Class E (+10.21%, +0.75%), Class C (+6.85%, +0.79%), and Class D (+7.44%, +0.97%). On two unseen UHD 4K Xiph sequences, it achieves +6.73% time saving (1.07x) at +0.11% BD-Rate (-0.004 dB). Ablation on 6 sequences (workers=1) confirms Sobel-only (+4.07%, +0.64% BD-Rate) and AI-only (+4.15%, +0.18% BD-Rate) combine nearly additively into Hybrid (+8.41%, +0.96% BD-Rate) with cross-module RDO interaction. Sensitivity across τ ∈ {0.70, 0.65, 0.60, 0.55, 0.50} yields +5.69% (+0.83%), +6.38% (+0.75%), +8.41% (+0.96%, validation-selected default), +9.65% (+1.11%), and +13.16% (+1.39%). Compared against earlier VTM 2.0-10.0 works (ratio ΔT/BD-Rate ~32-43 vs. 8.5-12.1 here), we note as a limitation that direct same-baseline benchmarking on identical VTM versions was not performed.")
+        add_table_caption(doc, "TABLE II-C\nRUNTIME THRESHOLD SENSITIVITY (HYBRID, 6 SEQUENCES, WORKERS=1)")
+        add_ieee_table(
+            doc,
+            ["Tau", "TS (%)", "Speedup", "BD-Rate (%)", "BD-PSNR (dB)"],
+            [
+                ["0.70", "+5.69", "1.06x", "+0.83", "-0.051"],
+                ["0.65", "+6.38", "1.07x", "+0.75", "-0.047"],
+                ["0.60 (Default)", "+8.41", "1.09x", "+0.96", "-0.058"],
+                ["0.55", "+9.65", "1.11x", "+1.11", "-0.066"],
+                ["0.50", "+13.16", "1.15x", "+1.39", "-0.080"],
+            ],
+            col_widths=[0.85, 0.65, 0.65, 0.70, 0.74],
+            font_pt=7.5
+        )
 
     else:
         p_abs = doc.add_paragraph()
@@ -742,10 +775,10 @@ def build_docx(df: pd.DataFrame, lang: str, out_path: Path):
             "angular mode trong IntraSearch, đồng thời bảo toàn các Most Probable Modes (MPM) và loại bỏ lượt tinh chỉnh odd-mode Hadamard SATD dư thừa. "
             "Thứ hai, bộ phân loại binary classification Random Forest (RF) đa QP không data leakage được huấn luyện trên 80,000 mẫu sub-CTU "
             "class-balanced (16×16 đến 32×32 tại QP ∈ {22, 27, 32, 37}) từ 21 chuỗi huấn luyện tách biệt hoàn toàn, thực hiện early termination NO_SPLIT trong EncCu thông qua một header C++ "
-            "độc lập và asymmetric probability threshold (τ = 0.60). Đánh giá đơn luồng (workers=1) trên 34 sequences thuộc các resolution class chuẩn (Class D, Class CIF "
+            "độc lập và asymmetric probability threshold (τ = 0.60). Đánh giá với điều phối đơn tiến trình (workers=1) trên 34 sequences thuộc các resolution class chuẩn (Class D, Class CIF "
             "và Class QCIF) tại 4 mức QP theo cấu hình VTM 23.0 All-Intra, framework lai đạt Time Saving trung bình +5.96% tính theo thời gian CPU "
-            "(1.06x, cực đại +11.51% trên BigBuckBunny_352x288_24) với mức tăng BD-Rate chỉ +0.70% (-0.052 dB BD-PSNR). Ngoài ra, thử nghiệm đơn luồng (workers=1) "
-            "trên 18 chuỗi JVET CTC chưa từng thấy (Class A-E) đạt +8.81% Time Saving (1.10x, cực đại +14.98%) với BD-Rate +0.73% (-0.042 dB), còn 2 chuỗi UHD 4K "
+            "(1.06x, cực đại +11.51% trên BigBuckBunny_352x288_24) với mức tăng BD-Rate chỉ +0.70% (-0.052 dB BD-PSNR). Ngoài ra, thử nghiệm "
+            "trên tập Modified CTC Subset (18 chuỗi chưa từng thấy, Class A-E, lấy mẫu 1 frame) đạt +8.81% Time Saving (1.10x, cực đại +14.98%) với BD-Rate +0.73% (-0.042 dB), còn 2 chuỗi UHD 4K "
             "(3840x2160) đạt +6.73% với BD-Rate +0.11%, đảm bảo bit-exact parity với anchor khi tắt các CLI flags."
         )
         r_ab.font.name = "Times New Roman"; r_ab.font.size = Pt(9); r_ab.bold = True
@@ -764,11 +797,11 @@ def build_docx(df: pd.DataFrame, lang: str, out_path: Path):
         add_body_para(doc, "Các giải pháp trước đây thường tối ưu riêng rẽ intra mode decision [5] hoặc QTMT partitioning [6]-[9], hoặc dùng ngưỡng 8-bit thiếu chuẩn hóa trên luồng 10-bit của VTM. Bài báo tích hợp framework lai hai tầng ngay trong VTM 23.0 với CLI flags (--FastSobelIntra, --FastAIQTMT, --FastAIQTMTThresh), Sobel gradient thích ứng 10-bit bảo toàn MPM và Random Forest 12 cây (max_depth=6, τ=0.60, 80,000 mẫu không data leakage) đóng gói trong header C++ CuSplitPredictor.h (107.3 KB).")
 
         add_heading_1(doc, "II. Các Nghiên cứu Liên quan")
-        add_body_para(doc, "Ở hướng giảm intra mode, Jamali và Coulombe [5] dự đoán chi phí RDO từ spatial gradient, còn Yang và cộng sự [4] lọc angular mode bằng biểu đồ hướng kết cấu trước bước RMD. Tuy nhiên ngưỡng cố định 8-bit dễ sai lệch dưới internal bit-depth 10-bit ([0, 1023]). Ở hướng QTMT partitioning, Fu và cộng sự [6] dùng Bayesian early termination, Tissier và cộng sự [7] dùng mạng CNN tốn chi phí floating-point, Saldanha và cộng sự [8] dùng LightGBM, còn Park và Kang [9] khai thác Ternary Tree (TT) context. Khác với các mô hình cần runtime ngoài, giải pháp đề xuất nhúng thuần C++ vào VTM 23.0 và giữ bit-exact parity với anchor khi tắt flag.")
+        add_body_para(doc, "Ở hướng giảm intra mode, Jamali và Coulombe [5] dự đoán chi phí RDO từ spatial gradient, còn Yang và cộng sự [4] lọc angular mode bằng biểu đồ hướng kết cấu trước bước RMD. Tuy nhiên ngưỡng cố định 8-bit dễ sai lệch dưới internal bit-depth 10-bit ([0, 1023]). Ở hướng QTMT partitioning, Fu và cộng sự [6] dùng Bayesian early termination, Tissier và cộng sự [7] dùng mạng CNN tốn chi phí floating-point, Saldanha và cộng sự [8] dùng LightGBM trên VTM 10.0, còn Park và Kang [9] khai thác Ternary Tree (TT) context. Gần đây hơn, các công trình trên VTM 10+ như Tissier và cộng sự [13] (VTM 10.2, CNN kết hợp decision tree), Feng và cộng sự [14] (VTM 10.0, Down-Up CNN dự đoán partition map) và Song và cộng sự [15] (độ phức tạp kết cấu qua tỉ lệ gradient và phương sai khối con) tiếp tục nâng cao độ chính xác cắt tỉa. Khác với các mô hình cần runtime ngoài, giải pháp đề xuất nhúng thuần C++ vào VTM 23.0 và giữ bit-exact parity với anchor khi tắt flag.")
 
         add_heading_1(doc, "III. Framework Đề xuất")
         add_heading_2(doc, "A. Kiến trúc Hệ thống và Điều khiển Runtime")
-        add_body_para(doc, "Hình 1 minh họa luồng xử lý trong VTM 23.0. Các CLI flags --FastSobelIntra, --FastAIQTMT và --FastAIQTMTThresh được cấu hình qua EncAppCfg/EncCfg tới IntraSearch và EncCu. Mọi chỉnh sửa chỉ nằm trong 8 tệp thuộc EncoderApp và EncoderLib, giữ nguyên CommonLib, DecoderLib, Utilities và cfg.")
+        add_body_para(doc, "Hình 1 minh họa luồng xử lý trong VTM 23.0. Các CLI flags --FastSobelIntra, --FastAIQTMT và --FastAIQTMTThresh được cấu hình qua EncAppCfg (đồng thời đặt inputBitDepth=8 cho Y4M 8-bit) tới IntraSearch và EncCu. Mọi chỉnh sửa chỉ nằm trong 8 tệp thuộc EncoderApp và EncoderLib, giữ nguyên CommonLib, DecoderLib, Utilities và cfg.")
         add_figure_block(doc, FIG_DIR / "fig1_architecture.png", 3.45, "Hình 1. Kiến trúc framework mã hóa intra nhanh kết hợp Sobel gradient và Random Forest trong VTM 23.0.")
 
         add_heading_2(doc, "B. Sobel Intra Mode Pruning Thích ứng Bit-Depth và Nội dung")
@@ -777,8 +810,8 @@ def build_docx(df: pd.DataFrame, lang: str, out_path: Path):
         add_body_para(doc, "Với G_frame lưu trong thread-safe POC cache, ngưỡng nhiễu th_pixel = max(2.0, 3.0 * s_content) và ngưỡng flat block th_flat = 3.5 * s_QP * s_content tự thích ứng nội dung. Flat block chọn 5 base modes {0, 1, 18, 50, 34}; khối có hướng ánh xạ (-Gy, Gx) qua tangent lookup table kAngTable[17] và giữ 3 angular modes nếu sharpness ratio R ≥ 0.28 hoặc 5 angular modes nếu R < 0.28, bảo toàn tới 6 MPM từ PU::getIntraMPMs (reference line 0) và bỏ qua odd-mode Hadamard SATD lần thứ hai.")
 
         add_heading_2(doc, "C. Random Forest QTMT Early Termination Đa QP")
-        add_body_para(doc, "Từ 180,649 dòng thô trích xuất trên 21 chuỗi Y4M tách biệt (vvc_cu_dataset_clean.csv), bước làm sạch loại bỏ 2,188 dòng metadata/ngoài miền với 0 mẫu pixel âm, thu được 80,000 mẫu sub-CTU (16×16..32×32) cân bằng đều 4 QP ∈ {22, 27, 32, 37} (20,000 mẫu/QP), chia theo GroupShuffleSplit: 14 chuỗi train (54,824 mẫu), 3 chuỗi validation (10,160 mẫu) và 4 chuỗi held-out test (15,016 mẫu: 9,885 SPLIT / 5,131 NO_SPLIT). Random Forest 12 cây [10], [11] (max_depth=6, min_samples_leaf=30) trên 16 features đạt accuracy 79.22% (@0.50) và xuất thành header C++ CuSplitPredictor.h (107.3 KB), kèm single decision tree 6 lớp (43.97%).")
-        add_body_para(doc, "Bảng I và Hình 2 cho thấy feature importance đứng đầu gồm std_val (0.2844), var_val (0.2649) và total_grad (0.1721), theo sau là quad_var (0.0680) và qp (0.0587). Threshold sweep trên tập validation với điểm chọn τ = 0.60 nâng SPLIT recall lên 97.42% và NO_SPLIT precision lên 82.70% với Pred. NO_SPLIT 11.66% (đạt 95% SPLIT recall và 83% NO_SPLIT precision trên held-out test), kết hợp bảo vệ Dual-Tree (16 ≤ W, H ≤ 32) và single-pass cache aiSplitEvaluated.")
+        add_body_para(doc, "Từ 180,649 dòng thô trích xuất trên 21 chuỗi Y4M tách biệt (vvc_cu_dataset_clean.csv), bước làm sạch loại bỏ 2,188 dòng metadata/ngoài miền với 0 mẫu pixel âm, thu được 80,000 mẫu sub-CTU (16×16..32×32) cân bằng đều 4 QP ∈ {22, 27, 32, 37} (20,000 mẫu/QP), chia theo GroupShuffleSplit: 14 chuỗi train (54,824 mẫu), 3 chuỗi validation (10,160 mẫu) và 4 chuỗi held-out test (15,016 mẫu: 9,885 SPLIT / 5,131 NO_SPLIT). Các hằng số Sobel (R=0.28, th_pixel, th_flat, s_QP, s_content) được hiệu chỉnh theo heuristic. Random Forest 12 cây [10], [11] (max_depth=6, min_samples_leaf=30) trên 16 features đạt accuracy 79.22% (@0.50, so với majority baseline 65.83%), AUC-ROC 0.8524 và xuất thành header C++ CuSplitPredictor.h (107.3 KB), kèm single decision tree 6 lớp (43.97%).")
+        add_body_para(doc, "Bảng I và Hình 2 cho thấy feature importance đứng đầu gồm std_val (0.2844), var_val (0.2649) và total_grad (0.1721), theo sau là quad_var (0.0680) và qp (0.0587). Threshold sweep trên tập validation với điểm chọn τ = 0.60 nâng SPLIT recall lên 97.42% và NO_SPLIT precision lên 82.70% với Pred. NO_SPLIT 11.66% (trên held-out test đạt accuracy 79.31%, SPLIT recall 94.89%, NO_SPLIT precision 83.36%, recall 49.29%, F1 61.95%), kết hợp bảo vệ Dual-Tree (16 ≤ W, H ≤ 32) và single-pass cache aiSplitEvaluated.")
 
         add_table_caption(doc, "BẢNG I\nTHÔNG SỐ THRESHOLD SWEEP CỦA RANDOM FOREST (10,160 MẪU VALIDATION, SEQUENCE-SPLIT)")
         add_ieee_table(
@@ -792,10 +825,11 @@ def build_docx(df: pd.DataFrame, lang: str, out_path: Path):
 
         add_heading_1(doc, "IV. Kết quả Thực nghiệm và Phân tích")
         add_heading_2(doc, "A. Điều kiện Thử nghiệm và Kiểm tra Bitstream")
-        add_body_para(doc, "Thực nghiệm cục bộ 34 chuỗi biên dịch Release bằng MSVC 19.51 x64 trên Intel Core i5-9400F (6C/6T, 2.90 GHz, 16 GB RAM, Windows 11 Pro). Các thực nghiệm bóc tách, quét ngưỡng, 18 chuỗi JVET CTC và UHD 4K chạy trên node HPC (2x Intel Xeon Platinum 8480C, Ubuntu 24.04, GCC 13.3.0 Release AVX2) ở chế độ đơn luồng (--workers 1). Tất cả chạy All-Intra (InternalBitDepth=10, DualITree=1, CTUSize=128) tại QP ∈ {22, 27, 32, 37}, FrameSkip=60 (Frames=1), thời gian CPU [user], PCHIP BD-Rate [2], [12]. Traffic và PeopleOnStreet (2560x1600) thuộc bộ Class A chuẩn, còn crowd_run_2160p50 và ducks_take_off_2160p50 (3840x2160) tải từ kho Xiph Derf làm nguồn UHD 4K thay thế. Thử nghiệm test_64x64.yuv (QP 32) cho thấy bitstream giải mã sạch (1,552 bits, 41.4664 dB trong 1.045 s; DecoderApp 0.110 s, 0 lỗi), và tắt cả hai flag cho kết quả bit-exact parity với anchor (1,736 bits, 44.4306 dB, 217 bytes).")
+        add_body_para(doc, "Kiểm thử biên dịch cục bộ, tương thích bitstream và anchor parity thực hiện trên VTM 23.0 biên dịch Release bằng MSVC 19.51 x64 trên Windows 11 Pro. Toàn bộ benchmark 34 chuỗi, bóc tách, quét ngưỡng, tập Modified CTC Subset và UHD 4K chạy trên node HPC (h200node01, 2x Intel Xeon Platinum 8480C, Ubuntu 24.04, GCC 13.3.0 Release AVX2) với điều phối đơn tiến trình (--workers 1). Các bản 416x240 của BasketballDrive, BQTerrace, Cactus và Kimono được downsample từ Class B cho bộ 34 chuỗi. Tất cả chạy All-Intra (InternalBitDepth=10, DualITree=1, CTUSize=128) tại QP ∈ {22, 27, 32, 37}, FrameSkip=60 (Frames=1), thời gian CPU [user], PCHIP BD-Rate [2], [12]. Traffic và PeopleOnStreet (2560x1600) là HEVC Class A, còn crowd_run_2160p50 và ducks_take_off_2160p50 (3840x2160) tải từ Xiph Derf. Trên test_64x64.yuv (QP 32), AI-only trùng Anchor (1,736 bits, 44.4306 dB) còn Sobel-only trùng Hybrid (1,552 bits, 41.4664 dB), xác nhận chênh -2.96 dB do Sobel pruning trên 1 CTU đơn lẻ không có MPM lân cận. Đối chiếu cmp/SHA-256 trên 4 chuỗi x 4 QP (16 trường hợp, 6,454-254,334 bytes) xác nhận bit-exact parity 16/16 khi tắt cả hai flag.")
 
-        add_heading_2(doc, "B. Hiệu năng theo Resolution Class, QP và Toàn bộ 34 Sequences")
-        add_body_para(doc, "Bảng II và Hình 3 tổng hợp kết quả đơn luồng (workers=1) qua 2,661.1 s chạy thử nghiệm: thời gian CPU trung bình giảm từ 9.98 s xuống 9.42 s (+5.96% Time Saving, Speedup 1.06×, toàn bộ 34/34 chuỗi đều dương và cực đại +11.51% trên BigBuckBunny_352x288_24) với BD-Rate chỉ +0.70% (-0.052 dB BD-PSNR). Class D đạt +6.92% (+0.90% BD-Rate), Class CIF đạt +5.64% (+0.65%) và Class QCIF đạt +5.02% (+0.48%), trong khi QP 27 (+6.20%) và QP 32 (+6.47%) đạt Speedup cao nhất.")
+        add_heading_2(doc, "B. Hiệu năng theo Class, QP, Profiling Overhead và 34 Sequences")
+        add_body_para(doc, "Bảng II và Hình 3 tổng hợp kết quả đơn luồng (workers=1) qua 2,661.1 s chạy thử nghiệm: thời gian CPU trung bình giảm từ 9.98 s xuống 9.42 s (+5.96% Time Saving, Speedup 1.06×, toàn bộ 34/34 chuỗi đều dương và cực đại +11.51% trên BigBuckBunny_352x288_24) với BD-Rate chỉ +0.70% (-0.052 dB BD-PSNR). Class D đạt +6.92% (+0.90% BD-Rate), Class CIF đạt +5.64% (+0.65%) và Class QCIF đạt +5.02% (+0.48%), trong khi QP 27 (+6.20%) và QP 32 (+6.47%) đạt Speedup cao nhất. QCIF có BD-Rate tối đa chỉ +1.20%, còn các ngoại lệ +1.69% và +1.57% rơi vào BQSquare_416x240_60 (Class D) và Vidyo2_352x288_60 (Class CIF).")
+        add_body_para(doc, "Đo profiling riêng trên bản gắn bộ đếm thời gian (ghim 1 lõi, QP 22-37, Bảng II-B) cho thấy tổng overhead Sobel + RF chỉ chiếm 0.17%-2.11% thời gian user: CuSplitPredictor chỉ tốn <=0.065% (0.08-25.97 ms qua 42-17,825 lượt), trong khi Sobel theo CU chiếm 74.8%-98.0% tổng overhead (0.24-1,057.84 ms). Ở QP 22, tỉ lệ overhead thực tế thấp nhất (0.22%-1.15%, TB 0.69% so với 1.17% ở QP 37), chứng tỏ mức giảm ở QP 22 (+4.70%) đến từ ngưỡng bảo toàn tau=0.60 chứ không phải chi phí suy luận; còn ở QCIF (+5.02%), overhead chỉ 0.17%-1.12% với vỏn vẹn 42-463 lượt gọi RF trên 4 frame do có ít sub-CTU 16x16-32x32 nằm trọn trong ảnh.")
 
         add_table_caption(doc, "BẢNG II\nTỔNG HỢP TIME SAVING VÀ BD-RATE THEO RESOLUTION CLASS VÀ QP (34 SEQUENCES, WORKERS=1)")
         add_ieee_table(
@@ -815,10 +849,37 @@ def build_docx(df: pd.DataFrame, lang: str, out_path: Path):
             font_pt=7.5,
             bold_last_row=True
         )
+        add_table_caption(doc, "BẢNG II-B\nCHI PHÍ THỰC THI RIÊNG CỦA SOBEL & RF (QP 22-37)")
+        add_ieee_table(
+            doc,
+            ["Chuỗi (Frames)", "User (s)", "AI RF (ms)", "Lượt AI", "Sobel (ms)", "Tổng OH"],
+            [
+                ["Vidyo1_QCIF (4)", "2.55-4.61", "0.72-0.81", "410-463", "27.82-32.91", "0.70-1.12%"],
+                ["Mobcal_QCIF (4)", "0.17-0.26", "0.08-0.12", "42-82", "0.24-0.44", "0.17-0.22%"],
+                ["BQSquare (4)", "9.04-18.38", "2.53-2.62", "1,280-1,521", "111.50-129.39", "0.70-1.26%"],
+                ["FourPeople (2)", "29.13-94.31", "18.84-25.97", "13,444-17,825", "595.16-1,057.84", "1.15-2.11%"],
+            ],
+            col_widths=[0.90, 0.56, 0.56, 0.56, 0.60, 0.52],
+            font_pt=7.0
+        )
         add_figure_block(doc, FIG_DIR / "fig3_benchmark_34seq.png", 3.45, "Hình 3. Kết quả benchmark 34 sequences: (a) Time Saving theo class & QP, (b) RD trade-off trên 34 sequences.")
 
-        add_heading_2(doc, "C. Đánh giá JVET CTC (18 Chuỗi) và UHD 4K (Đơn luồng)")
-        add_body_para(doc, "Ở chế độ đơn luồng (workers=1) trên 2x Xeon 8480C, framework lai giảm thời gian CPU trung bình trên 18 chuỗi JVET CTC chưa từng thấy từ 115.51 s xuống 104.72 s (+8.81% Time Saving, 1.10x, cực đại +14.98% trên BasketballDrive_1920x1080_50) với BD-Rate +0.73% (-0.042 dB BD-PSNR): Class A (+9.29%, +0.61%), Class B (+10.43%, +0.53%), Class E (+10.21%, +0.75%), Class C (+6.85%, +0.79%) và Class D (+7.44%, +0.97%). Trên 2 chuỗi UHD 4K Xiph, hệ thống đạt +6.73% Time Saving (1.07x) với BD-Rate +0.11% (-0.004 dB). Thực nghiệm bóc tách trên 6 chuỗi (workers=1) xác nhận Sobel (+4.07%, +0.64%) và AI (+4.15%, +0.18%) cộng hưởng thành Hybrid (+8.41%, +0.96%), trong khi giảm ngưỡng xuống 0.55 và 0.50 đạt +9.65% (+1.11%) và +13.16% (+1.39%).")
+        add_heading_2(doc, "C. Bóc tách, Quét Ngưỡng, Modified CTC Subset và UHD 4K")
+        add_body_para(doc, "Ở chế độ đơn luồng (workers=1) trên 2x Xeon 8480C, framework lai giảm thời gian CPU trung bình trên tập Modified CTC Subset (18 chuỗi chưa từng thấy, lấy mẫu 1 frame) từ 115.51 s xuống 104.72 s (+8.81% Time Saving, 1.10x, cực đại +14.98% trên BasketballDrive_1920x1080_50) với BD-Rate +0.73% (-0.042 dB BD-PSNR): HEVC Class A (+9.29%, +0.61%), Class B (+10.43%, +0.53%), Class E (+10.21%, +0.75%), Class C (+6.85%, +0.79%) và Class D (+7.44%, +0.97%). Trên 2 chuỗi UHD 4K Xiph, hệ thống đạt +6.73% Time Saving (1.07x) với BD-Rate +0.11% (-0.004 dB). Thực nghiệm bóc tách trên 6 chuỗi (workers=1) xác nhận Sobel (+4.07%, +0.64%) và AI (+4.15%, +0.18%) kết hợp gần cộng tính thành Hybrid (+8.41%, +0.96%) kèm tương tác RDO chéo. Khảo sát độ nhạy qua τ ∈ {0.70, 0.65, 0.60, 0.55, 0.50} đạt +5.69% (+0.83%), +6.38% (+0.75%), +8.41% (+0.96%, điểm chọn trên validation), +9.65% (+1.11%) và +13.16% (+1.39%). So với các công trình cũ trên VTM 2.0-10.0 (ΔT/BD-Rate ~32-43 so với 8.5-12.1), bài báo ghi nhận hạn chế là chưa chạy đối chứng trực tiếp trên cùng phiên bản VTM baseline.")
+        add_table_caption(doc, "BẢNG II-C\nĐỘ NHẠY ENCODER THEO NGƯỠNG τ (HYBRID, 6 CHUỖI, WORKERS=1)")
+        add_ieee_table(
+            doc,
+            ["Ngưỡng τ", "TS (%)", "Speedup", "BD-Rate (%)", "BD-PSNR (dB)"],
+            [
+                ["0.70", "+5.69", "1.06x", "+0.83", "-0.051"],
+                ["0.65", "+6.38", "1.07x", "+0.75", "-0.047"],
+                ["0.60 (Mặc định)", "+8.41", "1.09x", "+0.96", "-0.058"],
+                ["0.55", "+9.65", "1.11x", "+1.11", "-0.066"],
+                ["0.50", "+13.16", "1.15x", "+1.39", "-0.080"],
+            ],
+            col_widths=[0.95, 0.62, 0.62, 0.68, 0.72],
+            font_pt=7.5
+        )
 
     # Section 2: Full-width 1-Column Table III (all 34 sequences)
     add_continuous_section(doc, num_cols=1)
@@ -855,11 +916,11 @@ def build_docx(df: pd.DataFrame, lang: str, out_path: Path):
     add_continuous_section(doc, num_cols=2)
     if lang == "en":
         add_heading_1(doc, "V. Conclusion and Future Work")
-        add_body_para(doc, "This paper presented a hybrid fast All-Intra coding framework combining bit-depth- and content-adaptive Sobel intra mode pruning with a leakage-free multi-QP Random Forest QTMT classifier inside VTM 23.0. Validated under single-worker execution across 34 standard sequences (+5.96% at +0.70% BD-Rate), 18 completely unseen JVET CTC sequences (+8.81%, 1.10x at +0.73% BD-Rate), and two unseen UHD 4K sequences (+6.73% at +0.11% BD-Rate), it maintains full decoder compliance and bit-exact runtime switchability. Future work will extend ML pruning to 64x64 CTUs, asymmetric 64x32/32x64 partitions, QP-adaptive probability thresholds, and Inter-frame (RA/LDB) configurations.")
+        add_body_para(doc, "This paper presented a hybrid fast All-Intra coding framework combining bit-depth- and content-adaptive Sobel intra mode pruning with a leakage-free multi-QP Random Forest QTMT classifier inside VTM 23.0. Validated under single-worker execution across 34 standard sequences (+5.96% at +0.70% BD-Rate), a Modified CTC Subset (18 unseen sequences, 1-frame sampled; +8.81%, 1.10x at +0.73% BD-Rate), and two unseen UHD 4K sequences (+6.73% at +0.11% BD-Rate), it maintains full decoder compliance and bit-exact runtime switchability. Future work will extend ML pruning to 64x64 CTUs, asymmetric 64x32/32x64 partitions, QP-adaptive probability thresholds, and Inter-frame (RA/LDB) configurations.")
         add_heading_1(doc, "References")
     else:
         add_heading_1(doc, "V. Kết luận và Hướng Phát triển")
-        add_body_para(doc, "Bài báo đã trình bày framework All-Intra coding nhanh kết hợp Sobel intra mode pruning thích ứng bit-depth và nội dung với mô hình Random Forest QTMT đa QP không data leakage trực tiếp trong VTM 23.0. Kiểm chứng đơn luồng trên 34 sequences chuẩn (+5.96% với +0.70% BD-Rate), 18 chuỗi JVET CTC chưa từng thấy (+8.81%, 1.10x với +0.73% BD-Rate) và 2 chuỗi UHD 4K (+6.73% với +0.11% BD-Rate) cho thấy hệ thống đảm bảo tương thích chuẩn decoder và bit-exact parity khi tắt CLI flags ở runtime. Hướng phát triển tiếp theo sẽ mở rộng tree ensemble cho CTU 64x64, nhánh MTT bất đối xứng 64x32/32x64, ngưỡng động theo QP và cấu hình Inter-frame (RA/LDB).")
+        add_body_para(doc, "Bài báo đã trình bày framework All-Intra coding nhanh kết hợp Sobel intra mode pruning thích ứng bit-depth và nội dung với mô hình Random Forest QTMT đa QP không data leakage trực tiếp trong VTM 23.0. Kiểm chứng đơn luồng trên 34 sequences chuẩn (+5.96% với +0.70% BD-Rate), tập Modified CTC Subset (18 chuỗi chưa từng thấy, lấy mẫu 1 frame; +8.81%, 1.10x với +0.73% BD-Rate) và 2 chuỗi UHD 4K (+6.73% với +0.11% BD-Rate) cho thấy hệ thống đảm bảo tương thích chuẩn decoder và bit-exact parity khi tắt CLI flags ở runtime. Hướng phát triển tiếp theo sẽ mở rộng tree ensemble cho CTU 64x64, nhánh MTT bất đối xứng 64x32/32x64, ngưỡng động theo QP và cấu hình Inter-frame (RA/LDB).")
         add_heading_1(doc, "Tài liệu tham khảo")
 
     for ref in REFERENCES:

@@ -34,8 +34,8 @@
   \renewcommand{\figurename}{Hình}%
   \renewcommand{\tablename}{Bảng}%
   \renewcommand{\refname}{Tài liệu tham khảo}%
+  \renewcommand{\IEEEkeywordsname}{Từ khóa}%
 }
-\renewcommand{\IEEEkeywordsname}{Từ khóa}
 
 \begin{document}
 
@@ -51,7 +51,7 @@ Giảng viên hướng dẫn: Võ Phương Bình (Email: binhvp@uit.edu.vn)}
 \maketitle
 
 \begin{abstract}
-Chuẩn mã hóa video đa năng VVC/H.266 giới thiệu cấu trúc phân hoạch Quad-Tree with Nested Multi-Type Tree (QTMT) cùng 67 intra prediction modes, mang lại hiệu quả nén vượt trội so với HEVC nhưng làm độ phức tạp của encoder tăng lên đáng kể. Bài báo này đề xuất một framework tối ưu hóa All-Intra nhanh, tương thích hoàn toàn với chuẩn decoder, tích hợp trực tiếp vào reference software VTM~23.0. Thứ nhất, module phân tích hướng biên Sobel $3\times 3$ thích ứng theo internal bit-depth và nội dung khung hình giúp rút gọn không gian tìm kiếm angular mode trong \texttt{IntraSearch}, đồng thời bảo toàn các Most Probable Modes (MPM) và loại bỏ lượt tinh chỉnh odd-mode Hadamard SATD dư thừa. Thứ hai, bộ phân loại nhị phân (binary classification) Random Forest (RF) đa QP không data leakage được huấn luyện trên 80,000 mẫu sub-CTU class-balanced ($16\times 16$ đến $32\times 32$ tại $\mathrm{QP} \in \{22, 27, 32, 37\}$) từ 21 chuỗi huấn luyện tách biệt hoàn toàn, thực hiện early termination \texttt{NO\_SPLIT} trong \texttt{EncCu} thông qua một header C++ độc lập và asymmetric probability threshold ($\tau = 0.60$). Đánh giá đơn luồng (\texttt{workers=1}) trên 34 sequences thuộc các resolution class chuẩn (Class~D, Class~CIF và Class~QCIF) tại 4 mức QP theo cấu hình VTM~23.0 All-Intra, framework lai đạt Time Saving trung bình $+5.96\%$ ($1.06\times$ speedup, cực đại $+11.51\%$ trên \texttt{BigBuckBunny\_352x288\_24}) với mức tăng BD-Rate chỉ $+0.70\%$ ($-0.052$~dB BD-PSNR). Ngoài ra, thử nghiệm trên 18 chuỗi JVET Common Test Conditions (CTC, Class~A--E) hoàn toàn chưa từng thấy đạt Time Saving trung bình $+8.81\%$ (tăng tốc $1.10\times$, cực đại $+14.98\%$) với BD-Rate $+0.73\%$ ($-0.042$~dB BD-PSNR), còn 2 chuỗi UHD 4K ($3840\times 2160$) đạt $+6.73\%$ với BD-Rate $+0.11\%$, đồng thời đảm bảo bit-exact parity với anchor khi tắt các CLI flags.
+Chuẩn mã hóa video đa năng VVC/H.266 giới thiệu cấu trúc phân hoạch Quad-Tree with Nested Multi-Type Tree (QTMT) cùng 67 intra prediction modes, mang lại hiệu quả nén vượt trội so với HEVC nhưng làm độ phức tạp của encoder tăng lên đáng kể. Bài báo này đề xuất một framework tối ưu hóa All-Intra nhanh, tương thích hoàn toàn với chuẩn decoder, tích hợp trực tiếp vào reference software VTM~23.0. Thứ nhất, module phân tích hướng biên Sobel $3\times 3$ thích ứng theo internal bit-depth và nội dung khung hình giúp rút gọn không gian tìm kiếm angular mode trong \texttt{IntraSearch}, đồng thời bảo toàn các Most Probable Modes (MPM) và loại bỏ lượt tinh chỉnh odd-mode Hadamard SATD dư thừa. Thứ hai, bộ phân loại nhị phân (binary classification) Random Forest (RF) đa QP không data leakage được huấn luyện trên 80,000 mẫu sub-CTU class-balanced ($16\times 16$ đến $32\times 32$ tại $\mathrm{QP} \in \{22, 27, 32, 37\}$) từ 21 chuỗi huấn luyện tách biệt hoàn toàn, thực hiện early termination \texttt{NO\_SPLIT} trong \texttt{EncCu} thông qua một header C++ độc lập và asymmetric probability threshold ($\tau = 0.60$). Đánh giá với điều phối đơn tiến trình (\texttt{workers=1}) trên 34 sequences thuộc các resolution class chuẩn (Class~D, Class~CIF và Class~QCIF) tại 4 mức QP theo cấu hình VTM~23.0 All-Intra, framework lai đạt Time Saving trung bình $+5.96\%$ ($1.06\times$ speedup, cực đại $+11.51\%$ trên \texttt{BigBuckBunny\_352x288\_24}) với mức tăng BD-Rate chỉ $+0.70\%$ ($-0.052$~dB BD-PSNR). Ngoài ra, thử nghiệm trên tập Modified CTC Subset (18 chuỗi chưa từng thấy, Class~A--E, lấy mẫu 1 frame) đạt Time Saving trung bình $+8.81\%$ (tăng tốc $1.10\times$, cực đại $+14.98\%$) với BD-Rate $+0.73\%$ ($-0.042$~dB BD-PSNR), còn 2 chuỗi UHD 4K ($3840\times 2160$) đạt $+6.73\%$ với BD-Rate $+0.11\%$, đồng thời đảm bảo bit-exact parity với anchor khi tắt các CLI flags.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -70,7 +70,7 @@ Nhiều nghiên cứu trước đây chỉ giải quyết riêng lẻ intra mode
     \item \textbf{Kiến trúc tích hợp dạng module trong VTM~23.0:} Bổ sung ba CLI flags (\texttt{-{}-FastSobelIntra}, \texttt{-{}-FastAIQTMT} và \texttt{-{}-FastAIQTMTThresh}, mặc định $\tau=0.60$) xuyên suốt \texttt{EncAppCfg}, \texttt{EncCfg}, \texttt{IntraSearch} và \texttt{EncCu}; không sửa đổi \texttt{CommonLib}, \texttt{DecoderLib}, \texttt{Utilities} và \texttt{cfg}, đảm bảo bit-exact parity với VTM~23.0 anchor khi tắt flag.
     \item \textbf{Rút gọn intra mode bằng Sobel gradient thích ứng:} Xây dựng module phân tích Sobel gradient $3\times 3$ chuẩn hóa theo internal bit-depth (10-bit), thích ứng nội dung khung hình nhờ thread-safe POC cache, ánh xạ chính xác qua tangent lookup table 67 modes của VVC, bảo toàn MPM và loại bỏ lượt odd-mode Hadamard SATD thứ hai.
     \item \textbf{Early exit QTMT bằng Random Forest đa QP không data leakage:} Xây dựng tập dữ liệu sạch class-balanced gồm 80,000 mẫu sub-CTU ($16\times 16$--$32\times 32$) phủ đều 4 $\mathrm{QP} \in \{22, 27, 32, 37\}$ từ 21 chuỗi huấn luyện tách biệt (chia theo chuỗi bằng \texttt{GroupShuffleSplit}), huấn luyện Random Forest 12 cây (\texttt{max\_depth}$=6$) đóng gói thành header C++ độc lập 107.3~KB (\texttt{CuSplitPredictor.h}), hiệu chỉnh asymmetric probability threshold $\tau = 0.60$ trên tập validation (đạt SPLIT recall $97.42\%$ trên validation, $95\%$ trên held-out test) kèm bảo vệ Dual-Tree và single-pass cache \texttt{aiSplitEvaluated}.
-    \item \textbf{Đánh giá toàn diện trên 34 sequences, JVET CTC và UHD 4K:} Kiểm chứng đơn luồng (\texttt{workers=1}) trên đủ 34 sequences thuộc Class~D, Class~CIF và Class~QCIF ở 4 mức QP (136 điểm RD cho mỗi encoder), đạt Time Saving trung bình $+5.96\%$ ($+0.70\%$ BD-Rate); đồng thời đánh giá trên 18 chuỗi JVET CTC hoàn toàn chưa từng thấy (Class~A--E, $+8.81\%$ Time Saving với $+0.73\%$ BD-Rate) và 2 chuỗi UHD 4K ($+6.73\%$ với $+0.11\%$ BD-Rate).
+    \item \textbf{Đánh giá toàn diện trên 34 sequences, Modified CTC Subset và UHD 4K:} Kiểm chứng với điều phối đơn tiến trình (\texttt{workers=1}) trên đủ 34 sequences thuộc Class~D, Class~CIF và Class~QCIF ở 4 mức QP (136 điểm RD cho mỗi encoder), đạt Time Saving trung bình $+5.96\%$ ($+0.70\%$ BD-Rate); đồng thời đánh giá trên tập Modified CTC Subset (18 chuỗi chưa từng thấy, Class~A--E, lấy mẫu 1 frame; $+8.81\%$ Time Saving với $+0.73\%$ BD-Rate) và 2 chuỗi UHD 4K ($+6.73\%$ với $+0.11\%$ BD-Rate).
 \end{enumerate}
 
 \section{Các Nghiên cứu Liên quan}
@@ -78,7 +78,7 @@ Các thuật toán tăng tốc intra coding cho HEVC và VVC chia thành hai hư
 
 Ở hướng giảm intra mode, Jamali và Coulombe~\cite{jamali2019gradient} chứng minh rằng phân bố spatial gradient tương quan chặt chẽ với intra prediction mode tối ưu và thứ tự chi phí RDO. Yang và cộng sự~\cite{yang2020lowcomplexity} khai thác biểu đồ hướng kết cấu để loại bỏ các angular modes có xác suất thấp trước bước RMD. Tuy nhiên, các ngưỡng gradient hiệu chỉnh trên video 8-bit dễ sai lệch dưới internal bit-depth 10-bit ($[0, 1023]$) của VTM, và việc cắt tỉa quá mạnh có thể vô tình loại bỏ các MPM vốn có chi phí báo hiệu rất thấp.
 
-Ở hướng QTMT partitioning, Fu và cộng sự~\cite{fu2019fastqtmt} áp dụng Bayesian early termination dựa trên phương sai các khối con. Các hướng Deep Learning như Tissier và cộng sự~\cite{tissier2020cnn} dùng mạng CNN trên khối $64\times 64$ để dự đoán đồng thời xác suất chia, đạt tốc độ cao nhưng kéo theo chi phí suy luận floating-point lớn hoặc phụ thuộc thư viện ngoài. Nhóm tree ensemble nhẹ giúp cân bằng giữa accuracy và chi phí CPU: Saldanha và cộng sự~\cite{saldanha2022lgbm} sử dụng bộ phân loại LightGBM có thể cấu hình dựa trên phương sai và gradient, còn Park và Kang~\cite{park2019fastmtt} mô hình hóa Ternary Tree (TT) context.
+Ở hướng QTMT partitioning, Fu và cộng sự~\cite{fu2019fastqtmt} áp dụng Bayesian early termination dựa trên phương sai các khối con. Các hướng Deep Learning như Tissier và cộng sự~\cite{tissier2020cnn} dùng mạng CNN trên khối $64\times 64$ để dự đoán đồng thời xác suất chia, đạt tốc độ cao nhưng kéo theo chi phí suy luận floating-point lớn hoặc phụ thuộc thư viện ngoài. Nhóm tree ensemble nhẹ giúp cân bằng giữa accuracy và chi phí CPU: Saldanha và cộng sự~\cite{saldanha2022lgbm} sử dụng bộ phân loại LightGBM có thể cấu hình dựa trên phương sai và gradient trên VTM~10.0, còn Park và Kang~\cite{park2019fastmtt} mô hình hóa Ternary Tree (TT) context. Gần đây hơn, các công trình trên VTM~10+ tiếp tục khai thác bản đồ xác suất không gian và đặc trưng kết cấu: Tissier và cộng sự~\cite{tissier2023qtmtt} kết hợp xác suất biên $4\times 4$ từ CNN với xếp hạng nhánh bằng decision tree trên VTM~10.2, Feng và cộng sự~\cite{feng2023pmp} dự đoán toàn bộ partition map bằng Down-Up CNN trên VTM~10.0, còn Song và cộng sự~\cite{song2024texture} dùng tỉ lệ gradient định hướng và phương sai khối con để loại bỏ phép chia dư thừa.
 
 Khác với các giải pháp CNN phụ thuộc runtime ngoại vi hay ngưỡng cố định, framework của chúng tôi tích hợp đồng thời module Sobel gradient và Random Forest 12 cây~\cite{breiman2001rf} trực tiếp trong mã C++ thuần của VTM~23.0, kết hợp chuẩn hóa 10-bit, bảo toàn MPM và cơ chế an toàn đa QP.
 
@@ -201,7 +201,7 @@ Gọi $M^* = \arg\max_{m \in \{2,\dots,66\}} w_m$ là angular mode đạt trọn
 Để loại bỏ các lượt tìm kiếm chia QT/BT/TT dư thừa trong \texttt{EncCu::xCompressCU}, bài toán được mô hình hóa dưới dạng binary classification (\texttt{NO\_SPLIT} so với \texttt{SPLIT}) trên miền sub-CTU trung gian ($16\le W, H \le 32$, tức $16\times 16$, $16\times 32$, $32\times 16$ và $32\times 32$), nơi hệ số phân nhánh MTT đạt cao nhất.
 
 \subsubsection{Làm sạch Dữ liệu và Feature Engineering}
-Từ 180,649 bản ghi CU thô trích xuất trên 21 chuỗi Y4M tách biệt ngoài tập benchmark (\texttt{vvc\_cu\_dataset\_clean.csv}), bước làm sạch dữ liệu nghiêm ngặt loại bỏ 2,188 dòng metadata/ngoài miền với 0 mẫu lỗi pixel âm. Lọc theo miền $\{16,32\}^2$ và cân bằng lớp tạo ra tập dữ liệu sạch class-balanced gồm đúng 80,000 mẫu phân bố đều trên 4 mức QP (20,000 mẫu mỗi QP cho $\mathrm{QP} \in \{22, 27, 32, 37\}$). Áp dụng \texttt{GroupShuffleSplit} theo từng chuỗi thu được 14 chuỗi train (54,824 mẫu), 3 chuỗi validation (10,160 mẫu) và 4 chuỗi held-out test (15,016 mẫu: 9,885 \texttt{SPLIT} và 5,131 \texttt{NO\_SPLIT}), giữ toàn bộ 18 chuỗi JVET CTC và 2 chuỗi UHD 4K 100\% độc lập ngoài tập huấn luyện.
+Từ 180,649 bản ghi CU thô trích xuất trên 21 chuỗi Y4M tách biệt ngoài tập benchmark (\texttt{vvc\_cu\_dataset\_clean.csv}), bước làm sạch dữ liệu nghiêm ngặt loại bỏ 2,188 dòng metadata/ngoài miền với 0 mẫu lỗi pixel âm. Lọc theo miền $\{16,32\}^2$ và cân bằng lớp tạo ra tập dữ liệu sạch class-balanced gồm đúng 80,000 mẫu phân bố đều trên 4 mức QP (20,000 mẫu mỗi QP cho $\mathrm{QP} \in \{22, 27, 32, 37\}$). Áp dụng \texttt{GroupShuffleSplit} theo từng chuỗi thu được 14 chuỗi train (54,824 mẫu: \texttt{Claire}, \texttt{Coastguard}, \texttt{Container}, \texttt{Flower}, \texttt{Football}, \texttt{Grandma}, \texttt{HallMonitor}, \texttt{Ice}, \texttt{MotherDaughter}, \texttt{News}, \texttt{Paris}, \texttt{Silent}, \texttt{Stefan}, \texttt{Tempete}), 3 chuỗi validation (10,160 mẫu: \texttt{Garden}, \texttt{Husky}, \texttt{SignIrene}) và 4 chuỗi held-out test (15,016 mẫu: \texttt{Akiyo}, \texttt{Bowing}, \texttt{Deadline}, \texttt{Pamphlet}; gồm 9,885 \texttt{SPLIT} và 5,131 \texttt{NO\_SPLIT}), giữ toàn bộ 18 chuỗi Modified CTC Subset và 2 chuỗi UHD 4K 100\% độc lập ngoài tập huấn luyện. Các hằng số cắt tỉa Sobel ($R=0.28$, $\theta_{\text{pixel}}$, $\theta_{\text{flat}}$, $s_{\text{QP}}$, $s_{\text{content}}$) được hiệu chỉnh theo heuristic chứ không phải grid search vét cạn.
 
 Với mỗi CU, 16 features nhẹ được tính trong một lượt duyệt pixel tuyến tính bên trong \texttt{CuSplitPredictor.h}:
 \begin{itemize}
@@ -212,9 +212,9 @@ Với mỗi CU, 16 features nhẹ được tính trong một lượt duyệt pix
 \end{itemize}
 
 \subsubsection{Lựa chọn Mô hình và Threshold Sweep}
-Sử dụng Scikit-learn~\cite{pedregosa2011scikit}, chúng tôi huấn luyện một Random Forest (RF) 12 cây~\cite{breiman2001rf} với \texttt{max\_depth=6} và \texttt{min\_samples\_leaf=30}. Tree ensemble gọn nhẹ này đạt accuracy $79.22\%$ trên tập held-out test chia theo chuỗi tại ngưỡng $0.50$ và được xuất thành header C++ độc lập 107.3~KB (\texttt{CuSplitPredictor.h}) không cần thư viện runtime ngoài (kèm theo single decision tree 6 lớp độ sâu 7 đạt $43.97\%$). Hình~\ref{fig:rf}(a) cho thấy độ phân tán độ sáng (\texttt{std\_val}: $0.2844$, \texttt{var\_val}: $0.2649$) và năng lượng biên (\texttt{total\_grad}: $0.1721$) chi phối mạnh nhất, theo sau là \texttt{quad\_var} ($0.0680$) và \texttt{qp} ($0.0587$).
+Sử dụng Scikit-learn~\cite{pedregosa2011scikit}, chúng tôi huấn luyện một Random Forest (RF) 12 cây~\cite{breiman2001rf} với \texttt{max\_depth=6} và \texttt{min\_samples\_leaf=30}. Trên tập held-out test gồm 15,016 mẫu (majority-class \texttt{SPLIT} baseline: $9{,}885 / 15{,}016 = 65.83\%$), tree ensemble gọn nhẹ này đạt accuracy $79.22\%$ tại ngưỡng mặc định $0.50$ và AUC-ROC đạt $0.8524$, được xuất thành header C++ độc lập 107.3~KB (\texttt{CuSplitPredictor.h}) không cần thư viện runtime ngoài (kèm theo single decision tree 6 lớp độ sâu 7 đạt $43.97\%$). Hình~\ref{fig:rf}(a) cho thấy độ phân tán độ sáng (\texttt{std\_val}: $0.2844$, \texttt{var\_val}: $0.2649$) và năng lượng biên (\texttt{total\_grad}: $0.1721$) chi phối mạnh nhất, theo sau là \texttt{quad\_var} ($0.0680$) và \texttt{qp} ($0.0587$).
 
-Vì dự đoán nhầm \texttt{NO\_SPLIT} trên một CU phức tạp làm suy giảm BD-Rate nặng hơn nhiều so với việc giữ lại một phép chia thực làm tăng runtime, chúng tôi thực hiện threshold sweep bất đối xứng $\tau \in [0.50, 0.85]$ trên tập validation (Bảng~\ref{tab:thresh} và Hình~\ref{fig:rf}(b)). Nâng ngưỡng từ $0.50$ lên $\tau = 0.60$ giúp nâng validation \texttt{SPLIT} recall từ $95.67\%$ lên $97.42\%$ và \texttt{NO\_SPLIT} precision từ $77.17\%$ lên $82.70\%$ trong khi cắt bỏ $11.66\%$ số phép chia sub-CTU ứng viên (đạt $95\%$ \texttt{SPLIT} recall và $83\%$ \texttt{NO\_SPLIT} precision trên 15,016 mẫu held-out test).
+Vì dự đoán nhầm \texttt{NO\_SPLIT} trên một CU phức tạp làm suy giảm BD-Rate nặng hơn nhiều so với việc giữ lại một phép chia thực làm tăng runtime, chúng tôi thực hiện threshold sweep bất đối xứng $\tau \in [0.50, 0.85]$ trên tập validation (Bảng~\ref{tab:thresh} và Hình~\ref{fig:rf}(b)). Nâng ngưỡng từ $0.50$ lên $\tau = 0.60$ giúp nâng validation \texttt{SPLIT} recall từ $95.67\%$ lên $97.42\%$ và \texttt{NO\_SPLIT} precision từ $77.17\%$ lên $82.70\%$ trong khi cắt bỏ $11.66\%$ số phép chia sub-CTU ứng viên. Trên tập held-out test 15,016 mẫu tại $\tau = 0.60$, mô hình đạt accuracy $79.31\%$, \texttt{SPLIT} recall $94.89\%$, và đối với lớp \texttt{NO\_SPLIT}: precision $83.36\%$, recall $49.29\%$ và F1-score $61.95\%$.
 
 \begin{table}[t]
 \centering
@@ -320,14 +320,14 @@ Trong cấu hình Dual-Tree Intra của VVC (\texttt{DualITree=1}), luma và chr
 \section{Kết quả Thực nghiệm và Phân tích}
 
 \subsection{Điều kiện Thử nghiệm và Chỉ số Đánh giá}
-Kiểm thử biên dịch cục bộ, tương thích bitstream và anchor parity được thực hiện trên VTM~23.0 biên dịch Release bằng MSVC~19.51 (Visual Studio~2026, x64) trên Windows~11 Pro. Để loại bỏ nhiễu tranh chấp bộ nhớ đệm đa tiến trình và đảm bảo tính nhất quán trên mọi bộ dữ liệu, các thực nghiệm 34 chuỗi, bóc tách, quét ngưỡng, 18 chuỗi JVET CTC và UHD 4K được chạy trên node tính toán HPC (\texttt{h200node01}, Slurm) sử dụng 2$\times$ Intel Xeon Platinum 8480C, hệ điều hành Ubuntu~24.04 (Linux~6.8.0-106), biên dịch Release bằng GCC~13.3.0 (AVX2) ở chế độ đơn luồng (\texttt{-{}-workers 1}). Các tên bí danh cũ trong bộ 34 chuỗi (\texttt{foreman\_cif}, \texttt{S13}, \texttt{S14}, \texttt{S15}) được ánh xạ tương ứng sang tên chuẩn (\texttt{Foreman\_352x288\_30}, \texttt{BQSquare\_416x240\_60}, \texttt{BlowingBubbles\_416x240\_50}, \texttt{RaceHorses\_416x240\_30}). Mọi phép đo đều dùng cấu hình All-Intra (\texttt{cfg/\allowbreak encoder\_intra\_vtm.cfg}, \texttt{InternalBitDepth=10}, \texttt{DualITree=1}, \texttt{CTUSize=128}) tại $\mathrm{QP} \in \{22, 27, 32, 37\}$, lấy mẫu với $\text{FrameSkip}=60$ ($\text{Frames}=1$) và đo theo thời gian CPU \texttt{[user]} của từng encoder. Đối với tập độ phân giải cao, \texttt{Traffic} và \texttt{PeopleOnStreet} ($2560\times 1600$) thuộc bộ Class~A chuẩn HEVC/VVC, còn \texttt{crowd\_run\_2160p50} và \texttt{ducks\_take\_off\_2160p50} ($3840\times 2160$) được tải từ kho Xiph Derf làm nguồn UHD 4K thay thế cho JVET Class~A1/A2 gốc. RD trade-off được định lượng qua BD-Rate và BD-PSNR dùng phép nội suy PCHIP~\cite{bjontegaard2001bdrate,bossen2020ctc}, còn Time Saving trung bình trên $N$ chuỗi qua $\mathcal{Q} = \{22, 27, 32, 37\}$ được tính theo trung bình không trọng số (unweighted mean) từng chuỗi:
+Kiểm thử biên dịch cục bộ, tương thích bitstream và anchor parity được thực hiện trên VTM~23.0 biên dịch Release bằng MSVC~19.51 (Visual Studio~2026, x64) trên Windows~11 Pro. Để loại bỏ nhiễu tranh chấp bộ nhớ đệm đa tiến trình và đảm bảo tính nhất quán trên mọi bộ dữ liệu, các thực nghiệm 34 chuỗi, bóc tách, quét ngưỡng, 18 chuỗi JVET CTC và UHD 4K được chạy trên node tính toán HPC (\texttt{h200node01}, Slurm) sử dụng 2$\times$ Intel Xeon Platinum 8480C, hệ điều hành Ubuntu~24.04 (Linux~6.8.0-106), biên dịch Release bằng GCC~13.3.0 (AVX2) với điều phối đơn tiến trình (\texttt{-{}-workers 1}, tham số của script điều phối nhằm tránh chạy song song nhiều tiến trình \texttt{EncoderApp} do bản thân \texttt{EncoderApp} của VTM chạy đơn luồng). Các tên bí danh cũ trong bộ 34 chuỗi (\texttt{foreman\_cif}, \texttt{S13}, \texttt{S14}, \texttt{S15}) được ánh xạ tương ứng sang tên chuẩn (\texttt{Foreman\_352x288\_30}, \texttt{BQSquare\_416x240\_60}, \texttt{BlowingBubbles\_416x240\_50}, \texttt{RaceHorses\_416x240\_30}), còn các bản $416\times 240$ của \texttt{BasketballDrive}, \texttt{BQTerrace}, \texttt{Cactus} và \texttt{Kimono} được lấy mẫu giảm độ phân giải (downsampled) từ chuỗi Class~B gốc cho tập 34 chuỗi nhỏ/trung bình. Mọi phép đo đều dùng cấu hình All-Intra (\texttt{cfg/\allowbreak encoder\_intra\_vtm.cfg}, \texttt{InternalBitDepth=10}, \texttt{DualITree=1}, \texttt{CTUSize=128}) tại $\mathrm{QP} \in \{22, 27, 32, 37\}$, lấy mẫu 1 frame với $\text{FrameSkip}=60$ ($\text{Frames}=1$) và đo theo thời gian CPU \texttt{[user]} của từng encoder. Đối với tập độ phân giải cao, \texttt{Traffic} và \texttt{PeopleOnStreet} ($2560\times 1600$) là các chuỗi HEVC Class~A (không phải VVC Class~A1/A2), còn \texttt{crowd\_run\_2160p50} và \texttt{ducks\_take\_off\_2160p50} ($3840\times 2160$) được tải từ kho Xiph Derf làm nguồn UHD 4K thay thế. RD trade-off được định lượng qua BD-Rate và BD-PSNR dùng phép nội suy PCHIP~\cite{bjontegaard2001bdrate,bossen2020ctc}, còn Time Saving trung bình trên $N$ chuỗi qua $\mathcal{Q} = \{22, 27, 32, 37\}$ được tính theo trung bình không trọng số (unweighted mean) từng chuỗi:
 \begin{equation}
 \overline{\Delta T} = \frac{1}{N} \sum_{i=1}^{N} \left( \frac{\sum_{q \in \mathcal{Q}} T_{\text{anchor}, i}(q) - \sum_{q \in \mathcal{Q}} T_{\text{fast}, i}(q)}{\sum_{q \in \mathcal{Q}} T_{\text{anchor}, i}(q)} \times 100\% \right).
 \label{eq:timesaving}
 \end{equation}
 
 \subsection{Kiểm tra Tương thích Bitstream và Anchor Parity}
-Kiểm tra nhanh trên \texttt{test\_64x64.yuv} ($\text{QP}=32$) xác nhận encoder lai tạo ra bitstream hợp chuẩn (1,552~bits, $Y$-PSNR $41.4664$~dB trong $1.045$~s) và giải mã sạch bằng \texttt{DecoderApp} trong $0.110$~s với $0$ lỗi. Khi đặt \texttt{-{}-FastSobelIntra=0 -{}-FastAIQTMT=0}, hệ thống tạo ra 1,736~bits (217~bytes) và $Y$-PSNR $44.4306$~dB, đạt bit-exact parity với VTM~23.0 anchor gốc.
+Kiểm tra nhanh trên \texttt{test\_64x64.yuv} ($\text{QP}=32$, \texttt{InputBitDepth=8}, \texttt{InternalBitDepth=10}) xác nhận encoder lai tạo ra bitstream hợp chuẩn (1,552~bits, $Y$-PSNR $41.4664$~dB) và giải mã sạch bằng \texttt{DecoderApp} với $0$ lỗi. Khi tách riêng từng flag trên khung hình tổng hợp $64\times 64$ chỉ gồm một CTU này, cấu hình \texttt{AI-only} (\texttt{-{}-FastSobelIntra=0 -{}-FastAIQTMT=1}) cho 1,736~bits và $44.4306$~dB (trùng khít anchor), trong khi \texttt{Sobel-only} (\texttt{-{}-FastSobelIntra=1 -{}-FastAIQTMT=0}) cho 1,552~bits và $41.4664$~dB (trùng khít hybrid); do đó mức lệch $-2.96$~dB xuất phát hoàn toàn từ việc Sobel cắt tỉa mode trên một CTU đơn lẻ không có MPM lân cận, chứ không phải sai lệch bit-depth. Hơn nữa, đối chiếu từng byte (\texttt{cmp} và \texttt{SHA-256}) giữa bản VTM~23.0 Anchor gốc (chưa sửa mã nguồn) và bản sửa đặt \texttt{-{}-FastSobelIntra=0 -{}-FastAIQTMT=0} trên 4 chuỗi (\texttt{BQSquare}, \texttt{BQMall}, \texttt{FourPeople}, \texttt{Cactus}) qua đủ 4 mức QP ($\{22, 27, 32, 37\}$, tổng cộng 16 trường hợp có kích thước từ 6,454 đến 254,334~bytes) đạt bit-exact parity tuyệt đối 16/16.
 
 \subsection{Hiệu năng trên 34 Sequences}
 Bảng~\ref{tab:class_qp} tổng hợp kết quả theo từng resolution class và QP, Hình~\ref{fig:bench} trực quan hóa Speedup và phân bố RD trade-off, còn Bảng~\ref{tab:full34} liệt kê chi tiết toàn bộ 34 sequences khi chạy đơn luồng (\texttt{workers=1}, tổng thời gian benchmark 2,661.1~s). Framework lai giảm thời gian CPU trung bình từ $9.98$~s xuống $9.42$~s, đạt Time Saving trung bình không trọng số $+5.96\%$ ($1.06\times$ speedup, toàn bộ 34/34 chuỗi đều dương và cực đại $+11.51\%$ trên \texttt{BigBuckBunny\_352x288\_24}) với mức tổn hao BD-Rate chỉ $+0.70\%$ ($-0.052$~dB BD-PSNR).
@@ -374,7 +374,7 @@ Group & Category & Anchor (s) & Fast (s) & $\Delta T$ (\%) & BD-Rate (\%) \\
     ybar,
     width=\linewidth, height=4.8cm,
     bar width=11pt,
-    ymin=0, ymax=12.2,
+    ymin=0, ymax=8.5,
     ylabel={Time Saving (\%)},
     title={(a) Time Saving by Resolution Class \& QP},
     title style={font=\footnotesize},
@@ -388,9 +388,9 @@ Group & Category & Anchor (s) & Fast (s) & $\Delta T$ (\%) & BD-Rate (\%) \\
     axis lines*=left
 ]
 \addplot+[fill=blue!55!black, draw=black!80] coordinates {
-    (1,8.33) (2,5.01) (3,3.35) (4,2.13) (5,9.94) (6,9.18) (7,4.03)
+    (1,6.92) (2,5.64) (3,5.02) (4,4.70) (5,6.20) (6,6.47) (7,5.78)
 };
-\draw[dashed, black!55] (axis cs:3.5,0) -- (axis cs:3.5,12.2);
+\draw[dashed, black!55] (axis cs:3.5,0) -- (axis cs:3.5,8.5);
 \end{axis}
 \end{tikzpicture}
 \end{minipage}\hfill
@@ -399,7 +399,7 @@ Group & Category & Anchor (s) & Fast (s) & $\Delta T$ (\%) & BD-Rate (\%) \\
 \begin{tikzpicture}
 \begin{axis}[
     width=\linewidth, height=4.8cm,
-    xmin=-24, xmax=31, ymin=-0.2, ymax=2.05,
+    xmin=-0.5, xmax=13.0, ymin=-0.4, ymax=2.12,
     xlabel={Encoding Time Saving (\%)},
     ylabel={BD-Rate (\%)},
     title={(b) RD Trade-Off Across 34 Sequences},
@@ -418,9 +418,10 @@ Group & Category & Anchor (s) & Fast (s) & $\Delta T$ (\%) & BD-Rate (\%) \\
 \addplot+[only marks, mark=triangle*, mark size=1.9pt, orange!75!black] coordinates {(1.53,0.57) (10.06,-0.24) (6.31,0.67) (2.16,0.50) (3.94,0.63) (0.88,0.22) (6.14,0.11) (5.04,-0.03) (7.43,0.65) (4.96,1.20) (6.74,1.05)};
 \addlegendentry{Class QCIF}
 % END_FIG3B_COORDS
-\draw[dashed, black!60, thick] (axis cs:5.96,-0.4) -- (axis cs:5.96,2.05);
-\draw[dotted, red!80!black, thick] (axis cs:-1,0.70) -- (axis cs:13,0.70);
-\node[font=\tiny, anchor=south east] at (axis cs:11.5,0.22) {BigBuckBunny (11.51\%, +0.18\%)};
+\draw[dashed, black!60, thick] (axis cs:5.96,-0.4) -- (axis cs:5.96,2.12);
+\draw[dotted, red!80!black, thick] (axis cs:-0.5,0.70) -- (axis cs:13.0,0.70);
+\node[font=\tiny, align=center, fill=white, fill opacity=0.92, text opacity=1, draw=black!40, rounded corners=2pt, inner sep=1.5pt] (bbb) at (axis cs:8.6,0.22) {BigBuckBunny\\(11.51\%, +0.18\%)};
+\draw[->, thin, black!70] (bbb.east) -- (axis cs:11.35,0.18);
 \end{axis}
 \end{tikzpicture}
 \end{minipage}%
@@ -485,17 +486,38 @@ Vidyo3\_416x240\_60 & D (416$\times$240) & 8.99 & 8.44 & $+$6.15 & 1.07$\times$ 
 Hai xu hướng vận hành rõ rệt được quan sát từ Bảng~\ref{tab:class_qp} và Hình~\ref{fig:bench}:
 \begin{enumerate}
     \item \textbf{Độ nhạy theo QP:} Speedup đạt đỉnh ở vùng QP trung bình ($\mathrm{QP}\,32$: $+6.47\%$, $\mathrm{QP}\,27$: $+6.20\%$). Tại $\mathrm{QP}\,22$ ($+4.70\%$), chi tiết phong phú và lượng tử hóa mịn khiến \texttt{CuSplitPredictor} thiên về xác suất \texttt{SPLIT} an toàn vượt ngưỡng $\tau=0.60$ để bảo vệ chất lượng ảnh. Tại $\mathrm{QP}\,37$ ($+5.78\%$), chính VTM~23.0 anchor đã tự động dừng sớm nhiều khối lớn nên dư địa tối ưu còn lại ít hơn.
-    \item \textbf{Phụ thuộc Resolution Class và Nội dung:} Class~D ($416\times 240$) đạt Time Saving trung bình $+6.92\%$ --- đạt $+11.16\%$ trên \texttt{BasketballPass\_416x240\_50} ($+0.56\%$ BD-Rate) --- cao hơn Class~CIF ($+5.64\%$) và Class~QCIF ($+5.02\%$). Số pixel lớn tạo ra nhiều sub-CTU $32\times 32$ và $16\times 32$ nằm trọn bên trong ảnh nơi cả QTMT early termination và Sobel pruning cùng cộng hưởng. Khi loại bỏ nhiễu tranh chấp cache đa tiến trình ở chế độ đơn luồng (\texttt{workers=1}), toàn bộ 34/34 chuỗi đều đạt mức tiết kiệm thời gian dương ($+0.88\%$ đến $+11.51\%$).
+    \item \textbf{Phụ thuộc Resolution Class và Nội dung:} Class~D ($416\times 240$) đạt Time Saving trung bình $+6.92\%$ --- đạt $+11.16\%$ trên \texttt{BasketballPass\_416x240\_50} ($+0.56\%$ BD-Rate) --- cao hơn Class~CIF ($+5.64\%$) và Class~QCIF ($+5.02\%$). Số pixel lớn tạo ra nhiều sub-CTU $32\times 32$ và $16\times 32$ nằm trọn bên trong ảnh nơi cả QTMT early termination và Sobel pruning cùng phối hợp. Như thể hiện ở Hình~\ref{fig:bench}(b), nhóm Class~QCIF có BD-Rate cao nhất chỉ đạt $+1.20\%$, còn các điểm cao hơn ($+1.57\%$--$+1.69\%$) rơi vào \texttt{BQSquare\_416x240\_60} (Class~D, $+1.69\%$) và \texttt{Vidyo2\_352x288\_60} (Class~CIF, $+1.57\%$). Khi loại bỏ nhiễu tranh chấp cache đa tiến trình ở chế độ điều phối đơn tiến trình (\texttt{workers=1}), toàn bộ 34/34 chuỗi đều đạt mức tiết kiệm thời gian dương ($+0.88\%$ đến $+11.51\%$).
 \end{enumerate}
+
+Để kiểm chứng xem mức tiết kiệm thấp hơn tại $\text{QP}\,22$ ($+4.70\%$) và QCIF ($+5.02\%$) có phải do chi phí thực thi của hai hook hay không, Bảng~\ref{tab:b3_prof} trình bày kết quả đo profiling chi tiết trên bản biên dịch gắn bộ đếm thời gian (ghim 1 lõi) qua 4 chuỗi tại $\mathrm{QP} \in \{22, 27, 32, 37\}$. Tổng overhead của hai module (RF và Sobel) chỉ chiếm $0.17\%$--$2.11\%$ thời gian \texttt{[user]} của encoder. Riêng \texttt{CuSplitPredictor} chỉ tiêu tốn tối đa $0.065\%$ tổng thời gian ($0.08$--$25.97$~ms qua $42$--$17{,}825$ lượt gọi), trong khi phần lớn overhead ($74.8\%$--$98.0\%$) thuộc về tính Sobel theo từng CU ($0.24$--$1{,}057.84$~ms; phần cache mức khung hình $<0.22$~ms). Tại $\text{QP}\,22$, tỉ lệ overhead tương đối thực chất là thấp nhất ($0.22\%$--$1.15\%$, trung bình $0.69\%$, so với trung bình $1.17\%$ ở $\text{QP}\,37$) do thời gian RDO toàn phần rất lớn ($94.31$~s so với $29.13$~s trên \texttt{FourPeople}), chứng tỏ mức giảm ở $\text{QP}\,22$ đến từ ngưỡng bảo toàn $\tau = 0.60$ trên vùng kết cấu mịn chứ không phải do chi phí suy luận. Tương tự, trên QCIF ($176\times 144$), tổng overhead chỉ ở mức $0.17\%$--$1.12\%$ với vỏn vẹn $42$--$463$ lượt gọi RF trên 4 frame (so với $13{,}444$--$17{,}825$ lượt trên 2 frame của 720p \texttt{FourPeople}), cho thấy nguyên nhân ở QCIF là số khối sub-CTU $16\times 16$--$32\times 32$ nằm trọn trong ảnh ít, khiến dư địa cắt tỉa QTMT bị giới hạn.
+
+\begin{table}[t]
+\centering
+\caption{Chi phí Thực thi Riêng của Sobel \& RF ($\mathrm{QP} \in \{22,27,32,37\}$, Ghim 1 Lõi)}
+\label{tab:b3_prof}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Chuỗi (Số frame) & User (s) & AI RF (ms) & Lượt AI & Sobel (ms) & Tổng OH (\%) \\
+\midrule
+\texttt{Vidyo1\_QCIF} (4) & 2.55--4.61 & 0.72--0.81 & 410--463 & 27.82--32.91 & 0.70--1.12 \\
+\texttt{Mobcal\_QCIF} (4) & 0.17--0.26 & 0.08--0.12 & 42--82 & 0.24--0.44 & 0.17--0.22 \\
+\texttt{BQSquare} (4) & 9.04--18.38 & 2.53--2.62 & 1,280--1,521 & 111.50--129.39 & 0.70--1.26 \\
+\texttt{FourPeople} (2) & 29.13--94.31 & 18.84--25.97 & 13,444--17,825 & 595.16--1,057.84 & 1.15--2.11 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
 
 Tổng thể, việc giữ BD-Rate dưới $1\%$ (trung bình $+0.70\%$, $-0.052$~dB BD-PSNR) xuyên suốt 34 sequences đa dạng phản ánh chủ đích thiết kế ưu tiên hiệu quả nén và bảo toàn MPM thay vì đánh đổi BD-Rate mạnh để lấy tốc độ thô.
 
 \subsection{Thực nghiệm Bóc tách (Ablation Study) và Quét Ngưỡng Runtime}
 Để tách bạch đóng góp của từng module và loại bỏ nhiễu tranh chấp tài nguyên đa tiến trình, chúng tôi thực hiện thực nghiệm đơn luồng (\texttt{workers=1}) trên 6 chuỗi JVET CTC đại diện gồm Class~A (\texttt{Traffic\_2560x1600}), Class~B (\texttt{Cactus\_1920x1080}), Class~E (\texttt{FourPeople\_1280x720}), Class~C (\texttt{BQMall\_832x480}, \texttt{BasketballDrill\_832x480}) và Class~D (\texttt{BQSquare\_416x240}), biên dịch bằng GCC~13.3.0 (VTM~23.0 Release, AVX2) trên hệ thống 2$\times$ Intel Xeon Platinum 8480C tại $\mathrm{QP} \in \{22, 27, 32, 37\}$.
 
-Bảng~\ref{tab:ablation} trình bày kết quả từng thành phần tại $\tau=0.60$. Khi bật riêng Sobel pruning, thời gian giảm $+4.07\%$ với BD-Rate $+0.64\%$; khi bật riêng Random Forest QTMT, thời gian giảm $+4.15\%$ với tổn hao BD-Rate rất thấp chỉ $+0.18\%$ ($-0.009$~dB BD-PSNR). Khi kết hợp cả hai (Hybrid), hệ thống đạt $+8.41\%$ (tăng tốc $1.09\times$) tại $+0.96\%$ BD-Rate ($-0.058$~dB), chứng minh hiệu quả cộng hưởng ($4.07\% + 4.15\% = 8.22\%$ so với $8.41\%$) giữa rút gọn intra mode và dừng sớm phân hoạch khối.
+Bảng~\ref{tab:ablation} trình bày kết quả từng thành phần tại $\tau=0.60$. Khi bật riêng Sobel pruning, thời gian giảm $+4.07\%$ với BD-Rate $+0.64\%$; khi bật riêng Random Forest QTMT, thời gian giảm $+4.15\%$ với hiệu quả nén vượt trội hơn hẳn (BD-Rate chỉ $+0.18\%$, $-0.009$~dB BD-PSNR), trong khi Sobel đóng góp gần một nửa tổng mức tăng tốc. Khi kết hợp cả hai (Hybrid), hệ thống đạt $+8.41\%$ (tăng tốc $1.09\times$) tại $+0.96\%$ BD-Rate ($-0.058$~dB) --- mức tăng tốc mang tính gần cộng tính (nearly additive: $4.07\% + 4.15\% = 8.22\%$ so với $8.41\%$), đi kèm tương tác giữa hai module trên BD-Rate ($+0.96\%$ so với tổng $+0.82\%$) do cắt tỉa Sobel và dừng sớm RF ảnh hưởng chéo lên quyết định RDO kế tiếp.
 
-Bảng~\ref{tab:thresh_runtime} khảo sát thêm độ nhạy của encoder theo ngưỡng $\tau \in \{0.60, 0.55, 0.50\}$ ở chế độ Hybrid. Hạ $\tau$ từ $0.60$ xuống $0.50$ giúp tăng thêm $4.75$ điểm phần trăm Time Saving (lên $+13.16\%$, $1.15\times$) nhưng khiến BD-Rate tăng thêm $0.43$ điểm phần trăm (lên $+1.39\%$, $-0.080$~dB), khẳng định $\tau=0.60$ là điểm cân bằng tối ưu để giữ tổn hao dưới ngưỡng $1\%$.
+Bảng~\ref{tab:thresh_runtime} khảo sát thêm độ nhạy của encoder theo ngưỡng $\tau \in \{0.70, 0.65, 0.60, 0.55, 0.50\}$ ở chế độ Hybrid. Tăng $\tau$ lên $0.65$ và $0.70$ giúp giảm nhẹ BD-Rate xuống $+0.75\%$ và $+0.83\%$ nhưng mức tiết kiệm thời gian giảm đơn điệu xuống $+6.38\%$ ($1.07\times$) và $+5.69\%$ ($1.06\times$). Ngược lại, hạ $\tau$ từ $0.60$ xuống $0.50$ tăng thêm $4.75$ điểm phần trăm Time Saving (lên $+13.16\%$, $1.15\times$) nhưng làm BD-Rate tăng thêm $0.43$ điểm phần trăm (lên $+1.39\%$, $-0.080$~dB). Do đó, điểm vận hành $\tau=0.60$ đã hiệu chỉnh trước trên tập validation (Bảng~\ref{tab:thresh}) vẫn được giữ nguyên để giữ tổn hao BD-Rate dưới $1\%$ ($+0.96\%$) mà không tinh chỉnh ngưỡng theo tập kiểm thử.
 
 \begin{table}[t]
 \centering
@@ -525,7 +547,9 @@ Chỉ AI (\texttt{FastAIQTMT=1}) & $+$4.15 & 1.04$\times$ & $+$0.18 & $-$0.009 \
 \toprule
 Ngưỡng $\tau$ & $\Delta T$ (\%) & Speedup & BD-Rate (\%) & BD-PSNR (dB) \\
 \midrule
-0.60 (Mặc định) & $+$8.41 & 1.09$\times$ & $+$0.96 & $-$0.058 \\
+0.70 & $+$5.69 & 1.06$\times$ & $+$0.83 & $-$0.051 \\
+0.65 & $+$6.38 & 1.07$\times$ & $+$0.75 & $-$0.047 \\
+\textbf{0.60 (Mặc định)} & $\boldsymbol{+}$\textbf{8.41} & \textbf{1.09}$\boldsymbol{\times}$ & $\boldsymbol{+}$\textbf{0.96} & $\boldsymbol{-}$\textbf{0.058} \\
 0.55 & $+$9.65 & 1.11$\times$ & $+$1.11 & $-$0.066 \\
 0.50 & $+$13.16 & 1.15$\times$ & $+$1.39 & $-$0.080 \\
 \bottomrule
@@ -533,12 +557,12 @@ Ngưỡng $\tau$ & $\Delta T$ (\%) & Speedup & BD-Rate (\%) & BD-PSNR (dB) \\
 }
 \end{table}
 
-\subsection{Đánh giá trên Tập JVET CTC (18 Chuỗi) và UHD 4K}
-Để kiểm chứng khả năng mở rộng trên video độ phân giải cao và siêu cao hoàn toàn chưa từng thấy trong tập huấn luyện, chúng tôi đánh giá framework lai ở chế độ đơn luồng (\texttt{workers=1}) trên toàn bộ 18 chuỗi JVET CTC (Class~A--E) và 2 chuỗi Xiph UHD 4K ($3840\times 2160$). Như trình bày ở Bảng~\ref{tab:jvet_ctc}, trên 18 chuỗi JVET CTC, thời gian CPU trung bình giảm từ $115.51$~s xuống $104.72$~s, đạt Time Saving trung bình $+8.81\%$ (tăng tốc $1.10\times$, cực đại $+14.98\%$ trên \texttt{BasketballDrive\_1920x1080\_50}) với mức tăng BD-Rate $+0.73\%$ ($-0.042$~dB BD-PSNR). Mức tiết kiệm đạt cao nhất trên các nhóm HD gồm Class~B ($1920\times 1080$: $+10.43\%$), Class~E ($1280\times 720$: $+10.21\%$) và Class~A ($2560\times 1600$: $+9.29\%$), nơi các vùng đồng nhất rộng và biên có hướng rõ rệt giúp kết hợp hiệu quả cả dừng sớm sub-CTU lẫn rút gọn hướng Sobel. Theo từng mức QP, hiệu quả trung bình từng chuỗi duy trì ổn định từ $+7.60\%$ ($\text{QP}\,22$) đến $+9.82\%$ ($\text{QP}\,27$), $+8.89\%$ ($\text{QP}\,32$) và $+9.16\%$ ($\text{QP}\,37$). Trên 2 chuỗi UHD 4K Xiph (\texttt{crowd\_run\_2160p50}: $+8.36\%$, $+0.14\%$ BD-Rate; \texttt{ducks\_take\_off\_2160p50}: $+5.11\%$, $+0.08\%$ BD-Rate), hệ thống đạt Time Saving trung bình $+6.73\%$ ($1.07\times$) với tổn hao BD-Rate không đáng kể $+0.11\%$ ($-0.004$~dB BD-PSNR).
+\subsection{Đánh giá trên Tập Modified CTC Subset (18 Chuỗi) và UHD 4K}
+Để kiểm chứng khả năng mở rộng trên video độ phân giải cao và siêu cao hoàn toàn chưa từng thấy trong tập huấn luyện, chúng tôi đánh giá framework lai với điều phối đơn tiến trình (\texttt{workers=1}) trên tập Modified CTC Subset (18 chuỗi thuộc Class~A--E, lấy mẫu 1 frame tại $\text{FrameSkip}=60$) và 2 chuỗi Xiph UHD 4K ($3840\times 2160$). Như trình bày ở Bảng~\ref{tab:jvet_ctc}, trên 18 chuỗi Modified CTC Subset, thời gian CPU trung bình giảm từ $115.51$~s xuống $104.72$~s, đạt Time Saving trung bình $+8.81\%$ (tăng tốc $1.10\times$, cực đại $+14.98\%$ trên \texttt{BasketballDrive\_1920x1080\_50}) với mức tăng BD-Rate $+0.73\%$ ($-0.042$~dB BD-PSNR). Mức tiết kiệm đạt cao nhất trên các nhóm HD gồm Class~B ($1920\times 1080$: $+10.43\%$), Class~E ($1280\times 720$: $+10.21\%$) và HEVC Class~A ($2560\times 1600$: $+9.29\%$), nơi các vùng đồng nhất rộng và biên có hướng rõ rệt giúp kết hợp hiệu quả cả dừng sớm sub-CTU lẫn rút gọn hướng Sobel. Theo từng mức QP, hiệu quả trung bình từng chuỗi duy trì ổn định từ $+7.60\%$ ($\text{QP}\,22$) đến $+9.82\%$ ($\text{QP}\,27$), $+8.89\%$ ($\text{QP}\,32$) và $+9.16\%$ ($\text{QP}\,37$). Trên 2 chuỗi UHD 4K Xiph (\texttt{crowd\_run\_2160p50}: $+8.36\%$, $+0.14\%$ BD-Rate; \texttt{ducks\_take\_off\_2160p50}: $+5.11\%$, $+0.08\%$ BD-Rate), hệ thống đạt Time Saving trung bình $+6.73\%$ ($1.07\times$) với tổn hao BD-Rate không đáng kể $+0.11\%$ ($-0.004$~dB BD-PSNR).
 
 \begin{table}[t]
 \centering
-\caption{Hiệu năng Đơn luồng (\texttt{workers=1}) trên 18 Chuỗi JVET CTC và 2 Chuỗi UHD 4K Chưa Từng Thấy (VTM~23.0, Hybrid $\tau=0.60$)}
+\caption{Hiệu năng Đơn tiến trình (\texttt{workers=1}) trên Tập Modified CTC Subset (18 Chuỗi Chưa Từng Thấy, Lấy mẫu 1 Frame) và 2 Chuỗi UHD 4K (VTM~23.0, Hybrid $\tau=0.60$)}
 \label{tab:jvet_ctc}
 \setlength{\tabcolsep}{3pt}
 \resizebox{\columnwidth}{!}{%
@@ -546,8 +570,8 @@ Ngưỡng $\tau$ & $\Delta T$ (\%) & Speedup & BD-Rate (\%) & BD-PSNR (dB) \\
 \toprule
 Nhóm & Phân loại & $\Delta T$ (\%) & Speedup & BD-Rate (\%) & BD-PSNR (dB) \\
 \midrule
-\multirow{5}{*}{JVET CTC}
- & Class A (2560$\times$1600, $N{=}2$) & $+$9.29 & 1.10$\times$ & $+$0.61 & $-$0.033 \\
+\multirow{5}{*}{Modified CTC}
+ & HEVC Class A (2560$\times$1600, $N{=}2$) & $+$9.29 & 1.10$\times$ & $+$0.61 & $-$0.033 \\
  & Class B (1920$\times$1080, $N{=}5$) & $+$10.43 & 1.12$\times$ & $+$0.53 & $-$0.021 \\
  & Class E (1280$\times$720, $N{=}3$) & $+$10.21 & 1.11$\times$ & $+$0.75 & $-$0.035 \\
  & Class C (832$\times$480, $N{=}4$) & $+$6.85 & 1.07$\times$ & $+$0.79 & $-$0.045 \\
@@ -559,7 +583,7 @@ Nhóm & Phân loại & $\Delta T$ (\%) & Speedup & BD-Rate (\%) & BD-PSNR (dB) \
  & QP 32 (86.16s $\to$ 78.36s) & $+$8.89 & --- & & \\
  & QP 37 (52.95s $\to$ 48.14s) & $+$9.16 & --- & & \\
 \midrule
-\multicolumn{2}{@{}l}{\textbf{Trung bình JVET CTC (18 chuỗi)}} & $\boldsymbol{+}$\textbf{8.81} & \textbf{1.10}$\boldsymbol{\times}$ & $\boldsymbol{+}$\textbf{0.73} & $\boldsymbol{-}$\textbf{0.042} \\
+\multicolumn{2}{@{}l}{\textbf{Trung bình Modified CTC (18 chuỗi)}} & $\boldsymbol{+}$\textbf{8.81} & \textbf{1.10}$\boldsymbol{\times}$ & $\boldsymbol{+}$\textbf{0.73} & $\boldsymbol{-}$\textbf{0.042} \\
 \multicolumn{2}{@{}l}{\textbf{UHD 4K Xiph (3840$\times$2160, $N{=}2$)}} & $\boldsymbol{+}$\textbf{6.73} & \textbf{1.07}$\boldsymbol{\times}$ & $\boldsymbol{+}$\textbf{0.11} & $\boldsymbol{-}$\textbf{0.004} \\
 \bottomrule
 \end{tabular}%
@@ -567,7 +591,7 @@ Nhóm & Phân loại & $\Delta T$ (\%) & Speedup & BD-Rate (\%) & BD-PSNR (dB) \
 \end{table}
 
 \subsection{So sánh với Các Phương pháp Tiên tiến (SOTA)}
-Bảng~\ref{tab:sota} đối chiếu framework đề xuất với các nghiên cứu fast VVC intra tiêu biểu~\cite{park2019fastmtt,yang2020lowcomplexity,tissier2020cnn,saldanha2022lgbm}. Các công trình trước đo tốc độ trên những phiên bản VTM đời đầu (VTM~2.0--7.0), vốn chưa tích hợp đầy đủ các heuristic tối ưu hóa sẵn có như VTM~23.0 hiện đại. Ngược lại, phương pháp lai của chúng tôi chạy trực tiếp trên VTM~23.0 mà không phụ thuộc thư viện suy luận ngoài, bảo toàn nghiêm ngặt Dual-Tree và MPM, đồng thời giữ mức tăng BD-Rate dưới $1\%$ ($+0.70\%$ trên 34 chuỗi, $+0.73\%$ trên 18 chuỗi JVET CTC và $+0.11\%$ trên UHD 4K).
+Bảng~\ref{tab:sota} đối chiếu framework đề xuất với các nghiên cứu fast VVC intra tiêu biểu~\cite{park2019fastmtt,yang2020lowcomplexity,tissier2020cnn,saldanha2022lgbm}. Các công trình trước đo tốc độ trên các phiên bản VTM cũ hơn (VTM~2.0--10.0), đạt tỉ số $\Delta T / \text{BD-Rate}$ khoảng $32$--$43$ ở các điểm đại diện (Yang: $32.4$, Tissier: $42.5$, Saldanha trung bình: $33.8$, toàn dải $25$--$77$), so với khoảng $8.5$--$12.1$ của phương pháp đề xuất trên VTM~23.0 ($5.96/0.70 \approx 8.5$ trên 34 chuỗi và $8.81/0.73 \approx 12.1$ trên tập Modified CTC Subset 18 chuỗi). Tuy VTM~23.0 hiện đại tích hợp nhiều heuristic mặc định hơn các bản VTM cũ, chúng tôi ghi nhận hạn chế là chưa thực nghiệm đối chứng trực tiếp trên cùng một phiên bản VTM baseline với các công trình trước. Ngược lại, phương pháp lai của chúng tôi chạy trực tiếp trên VTM~23.0 mà không phụ thuộc thư viện suy luận ngoài, bảo toàn nghiêm ngặt Dual-Tree và MPM, đồng thời giữ mức tăng BD-Rate dưới $1\%$ ($+0.70\%$ trên 34 chuỗi, $+0.73\%$ trên tập Modified CTC Subset 18 chuỗi và $+0.11\%$ trên UHD 4K).
 
 \begin{table}[t]
 \centering
@@ -579,24 +603,25 @@ Bảng~\ref{tab:sota} đối chiếu framework đề xuất với các nghiên c
 \toprule
 Phương pháp & Nền tảng VTM & Kỹ thuật & $\Delta T$ (\%) & BD-Rate (\%) \\
 \midrule
-Park \& Kang~\cite{park2019fastmtt} & VTM 4.0 & Context TT Pruning & 25.29--73.98 & $-$0.04--$+$1.93 \\
+Park \& Kang~\cite{park2019fastmtt} & VTM 4.0 & Context TT Pruning & 25.29--73.98$^{\dagger}$ & $-$0.04--$+$1.93 \\
 Yang et al.~\cite{yang2020lowcomplexity} & VTM 2.0 & Decision Tree + Grad. & 62.46 & $+$1.93 \\
 Tissier et al.~\cite{tissier2020cnn} & VTM 5.0/6.1 & CNN ($64\times 64$) & 51.0--51.5 & $+$1.20--$+$1.45 \\
-Saldanha et al.~\cite{saldanha2022lgbm} & VTM 7.0 & Configurable LightGBM & 44.65 (35.2--61.3) & $+$1.32 ($+$0.46--$+$2.43) \\
+Saldanha et al.~\cite{saldanha2022lgbm} & VTM 10.0 & Configurable LightGBM & 44.65 (35.2--61.3) & $+$1.32 ($+$0.46--$+$2.43) \\
 \midrule
 \textbf{Đề xuất (34 chuỗi, 1-w)} & \textbf{VTM 23.0} & \textbf{Sobel + 12-Tree RF} & \textbf{5.96} & $\boldsymbol{+}$\textbf{0.70} \\
-\textbf{Đề xuất (18 chuỗi JVET CTC, 1-w)} & \textbf{VTM 23.0} & \textbf{Sobel + 12-Tree RF} & \textbf{8.81} & $\boldsymbol{+}$\textbf{0.73} \\
+\textbf{Đề xuất (Modified CTC 18 chuỗi, 1-w)} & \textbf{VTM 23.0} & \textbf{Sobel + 12-Tree RF} & \textbf{8.81} & $\boldsymbol{+}$\textbf{0.73} \\
 \textbf{Đề xuất (UHD 4K Xiph, 1-w)} & \textbf{VTM 23.0} & \textbf{Sobel + 12-Tree RF} & \textbf{6.73} & $\boldsymbol{+}$\textbf{0.11} \\
 \bottomrule
+\multicolumn{5}{l}{\footnotesize $^{\dagger}$Mức giảm thời gian theo cấp TT / cấu hình báo cáo trong~\cite{park2019fastmtt}.}
 \end{tabular}%
 }
 \end{table}
 
 \section{Kết luận và Hướng Phát triển}
-Bài báo đã đề xuất một framework All-Intra coding nhanh kết hợp Sobel intra mode pruning thích ứng bit-depth và nội dung cùng bộ phân loại Random Forest QTMT đa QP không data leakage trực tiếp bên trong VTM~23.0. Kiểm chứng đơn luồng trên 34 sequences chuẩn ($+5.96\%$ Time Saving với $+0.70\%$ BD-Rate), 18 chuỗi JVET CTC chưa từng thấy ($+8.81\%$ Time Saving, tăng tốc $1.10\times$ với $+0.73\%$ BD-Rate) và 2 chuỗi UHD 4K ($+6.73\%$ với $+0.11\%$ BD-Rate) cho thấy hệ thống đảm bảo tương thích decoder chuẩn và bit-exact anchor parity qua CLI flags ở runtime. Hướng nghiên cứu tiếp theo sẽ mở rộng mô hình tree ensemble cho CTU $64\times 64$ và các nhánh MTT bất đối xứng $64\times 32$/$32\times 64$, áp dụng ngưỡng động $\tau(\text{QP})$, cũng như mở rộng sang cấu hình Inter-frame (Random Access và Low-Delay B).
+Bài báo đã đề xuất một framework All-Intra coding nhanh kết hợp Sobel intra mode pruning thích ứng bit-depth và nội dung cùng bộ phân loại Random Forest QTMT đa QP không data leakage trực tiếp bên trong VTM~23.0. Kiểm chứng với điều phối đơn tiến trình trên 34 sequences chuẩn ($+5.96\%$ Time Saving với $+0.70\%$ BD-Rate), tập Modified CTC Subset (18 chuỗi chưa từng thấy, lấy mẫu 1 frame; $+8.81\%$ Time Saving, tăng tốc $1.10\times$ với $+0.73\%$ BD-Rate) và 2 chuỗi UHD 4K ($+6.73\%$ với $+0.11\%$ BD-Rate) cho thấy hệ thống đảm bảo tương thích decoder chuẩn và bit-exact anchor parity qua CLI flags ở runtime. Hướng nghiên cứu tiếp theo sẽ mở rộng mô hình tree ensemble cho CTU $64\times 64$ và các nhánh MTT bất đối xứng $64\times 32$/$32\times 64$, áp dụng ngưỡng động $\tau(\text{QP})$, cũng như mở rộng sang cấu hình Inter-frame (Random Access và Low-Delay B).
 
 \FloatBarrier
-\begin{thebibliography}{12}
+\begin{thebibliography}{15}
 \bibitem{bross2021vvc}
 B.~Bross, Y.-K.~Wang, Y.~Ye, S.~Liu, J.~Chen, G.~J.~Sullivan, and J.-R.~Ohm, ``Overview of the Versatile Video Coding (VVC) Standard and Its Applications,'' \emph{IEEE Trans. Circuits Syst. Video Technol.}, vol.~31, no.~10, pp.~3736--3764, Oct.~2021.
 
@@ -632,6 +657,15 @@ F.~Pedregosa \emph{et al.}, ``Scikit-learn: Machine Learning in Python,'' \emph{
 
 \bibitem{bjontegaard2001bdrate}
 G.~Bj{\o}ntegaard, ``Calculation of Average PSNR Differences Between RD-Curves,'' ITU-T VCEG, Tech. Rep. VCEG-M33, Apr.~2001.
+
+\bibitem{tissier2023qtmtt}
+A.~Tissier, W.~Hamidouche, S.~Belhadj Dit Mdalsi, J.~Vanne, F.~Galpin, and D.~M{\'e}nard, ``Machine Learning Based Efficient QT-MTT Partitioning Scheme for VVC Intra Encoders,'' \emph{IEEE Trans. Circuits Syst. Video Technol.}, vol.~33, no.~8, pp.~4279--4293, Aug.~2023.
+
+\bibitem{feng2023pmp}
+A.~Feng, K.~Liu, D.~Liu, L.~Li, and F.~Wu, ``Partition Map Prediction for Fast Block Partitioning in VVC Intra-Frame Coding,'' \emph{IEEE Trans. Image Process.}, vol.~32, pp.~2237--2251, 2023.
+
+\bibitem{song2024texture}
+Y.~Song, S.~Cheng, M.~Wang, and X.~Peng, ``Fast CU Partition for VVC Intra-Frame Coding via Texture Complexity,'' \emph{IEEE Signal Process. Lett.}, vol.~31, pp.~959--963, 2024.
 \end{thebibliography}
 
 \end{document}
