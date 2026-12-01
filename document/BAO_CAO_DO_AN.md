@@ -72,7 +72,7 @@ E:\VVCSoftware_VTM\
 ├── doc/                                  # Tài liệu tham chiếu chính thức từ JVET VTM
 ├── document/                             # Tài liệu báo cáo & hướng dẫn đồ án
 │   ├── BAO_CAO_DO_AN.md                  # Báo cáo đồ án (tài liệu này)
-│   ├── BENCHMARK_REPORT.md               # Báo cáo hiệu năng & BD-Rate 34 chuỗi video
+│   ├── paper_review/                     # Báo cáo thực nghiệm Track A, B2, B3 & PAPER_REVIEW_SUMMARY.md
 │   ├── HUONG_DAN_DU_AN.md                # Hướng dẫn kỹ thuật & vận hành dự án
 │   └── HuongDan_VideoCoding.pdf          # Đề cương đề tài gốc
 │
@@ -191,7 +191,7 @@ Ba cờ mới được đăng ký chuẩn vào hệ thống cấu hình VTM ([En
 
 ### 6.2. Benchmark đơn luồng Track A (`--workers 1`, `--mode hybrid`)
 - **Cấu hình:** `EncoderAppStatic` bản Anchor (`0/0`) vs bản Hybrid (`1/1`) trên **18 chuỗi JVET CTC (100% unseen)**, **2 chuỗi UHD 4K Xiph (100% unseen)**, **34 chuỗi benchmark**, và **6 chuỗi Ablation / Threshold Sweep**, 4 mức QP `[22, 27, 32, 37]`, `--frame_skip 60`, `--frames 1`, `--workers 1`, đo theo `[user]` CPU time, tính BD-Rate/BD-PSNR bằng PCHIP ([benchmark_sobel.py](file:///E:/VVCSoftware_VTM/scripts/benchmark_sobel.py)).
-- **Nguồn dữ liệu:** [data/paper_review/](file:///E:/VVCSoftware_VTM/data/paper_review), [document/paper_review/PAPER_REVIEW_SUMMARY.md](file:///E:/VVCSoftware_VTM/document/paper_review/PAPER_REVIEW_SUMMARY.md) và [document/BENCHMARK_REPORT.md](file:///E:/VVCSoftware_VTM/document/BENCHMARK_REPORT.md).
+- **Nguồn dữ liệu:** [data/paper_review/](file:///E:/VVCSoftware_VTM/data/paper_review), [document/paper_review/PAPER_REVIEW_SUMMARY.md](file:///E:/VVCSoftware_VTM/document/paper_review/PAPER_REVIEW_SUMMARY.md) và [document/paper_review/BENCHMARK_34SEQ_W1.md](file:///E:/VVCSoftware_VTM/document/paper_review/BENCHMARK_34SEQ_W1.md).
 
 #### Tổng hợp kết quả Track A (`--workers 1`)
 | Bộ thử nghiệm | Số chuỗi | Tiết kiệm thời gian TB | Tăng tốc | **BD-Rate TB** | **BD-PSNR TB** |
@@ -202,8 +202,11 @@ Ba cờ mới được đăng ký chuẩn vào hệ thống cấu hình VTM ([En
 | **Ablation: Chỉ Sobel (6 chuỗi)** | 6 | **+4.07%** | 1.04x | +0.64% | -0.040 dB |
 | **Ablation: Chỉ AI T=0.60 (6 chuỗi)** | 6 | **+4.15%** | 1.04x | +0.18% | -0.009 dB |
 | **Ablation: Hybrid T=0.60 (6 chuỗi)** | 6 | **+8.41%** | 1.09x | +0.96% | -0.058 dB |
+| **Threshold Sweep: Hybrid T=0.70** | 6 | **+5.69%** | 1.07x | +0.83% | -0.051 dB |
+| **Threshold Sweep: Hybrid T=0.65** | 6 | **+6.38%** | 1.08x | +0.75% | -0.047 dB |
 | **Threshold Sweep: Hybrid T=0.55** | 6 | **+9.65%** | 1.11x | +1.11% | -0.066 dB |
 | **Threshold Sweep: Hybrid T=0.50** | 6 | **+13.16%** | 1.15x | +1.39% | -0.080 dB |
+| **Profiling Overhead (B3, `b3_profiling.csv`)** | 4 | **0.167%–2.108%** *(overhead)* | — | — | — |
 
 #### Phân tích bộ 34 chuỗi (`--workers 1`) theo nhóm độ phân giải & mức QP
 | Nhóm / QP | Số video | Tiết kiệm thời gian TB | BD-Rate TB (%) | BD-PSNR TB (dB) |
@@ -254,7 +257,7 @@ Ba cờ mới được đăng ký chuẩn vào hệ thống cấu hình VTM ([En
 | 33 | `Vidyo3_352x288_60.yuv` | 352x288 | 33.69s | 29.34s | +12.92% | +1.35% | -0.091 dB |
 | 34 | `Vidyo3_416x240_60.yuv` | 416x240 | 29.01s | 28.57s | +1.54% | +0.89% | -0.062 dB |
 
-> **Nhận xét kỹ thuật:** Với bộ lọc MPM + mô hình Track A không rò rỉ dữ liệu (`extra_y4m`, ngưỡng AI `0.60`), bản Hybrid đạt **+8.81%** tiết kiệm trên 18 chuỗi JVET CTC unseen (**+0.73%** BD-Rate) và **+5.96%** trên 34 chuỗi (**+0.70%** BD-Rate), đồng thời ở chế độ đơn luồng `--workers 1` toàn bộ 34/34 chuỗi đều có mức tiết kiệm thời gian dương (`+0.88%` đến `+11.51%`). Bảng chi tiết 34 chuỗi xem tại [document/BENCHMARK_REPORT.md](file:///E:/VVCSoftware_VTM/document/BENCHMARK_REPORT.md).
+> **Nhận xét kỹ thuật:** Với bộ lọc MPM + mô hình Track A không rò rỉ dữ liệu (`extra_y4m`, ngưỡng AI `0.60`), bản Hybrid đạt **+8.81%** tiết kiệm trên 18 chuỗi Modified CTC unseen (**+0.73%** BD-Rate) và **+5.96%** trên 34 chuỗi (**+0.70%** BD-Rate). Ngoài ra, Phase 0 (`227784`) đã xác nhận **16/16 trường hợp bit-exact** (`cmp -s` + `SHA-256`) khi tắt cả hai cờ, và B3 profiling xác nhận tổng overhead Sobel + RF chỉ chiếm **0.167%–2.108%** thời gian user. Bảng chi tiết 34 chuỗi xem tại [document/paper_review/BENCHMARK_34SEQ_W1.md](file:///E:/VVCSoftware_VTM/document/paper_review/BENCHMARK_34SEQ_W1.md).
 
 ---
 

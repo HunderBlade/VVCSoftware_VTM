@@ -29,7 +29,7 @@ flowchart LR
 | **Phần lõi chuẩn VVC không sửa** | **100%** | `CommonLib/` (`0` sửa), `DecoderLib/` (`0` sửa), `Utilities/` (`0` sửa), `cfg/` (`0` sửa) | Bảo đảm **100% tương thích chuẩn ITU-T H.266 / VVC** |
 | **Cấu hình Git** | **1** | [.gitignore](file:///E:/VVCSoftware_VTM/.gitignore) (`+11/-0` dòng) | Bỏ qua file dữ liệu nặng, thư mục build, `VideoSequences/`, `so_sanh/`, `graphify-out/` |
 | **Script chạy nhanh (`.bat`)** | **3** | [build.bat](file:///E:/VVCSoftware_VTM/build.bat), [run_test.bat](file:///E:/VVCSoftware_VTM/run_test.bat), [play_video.bat](file:///E:/VVCSoftware_VTM/play_video.bat) | Biên dịch, kiểm thử nhanh và mở trình xem video chỉ bằng 1 click |
-| **Thư mục mới** | **4** | [scripts/](file:///E:/VVCSoftware_VTM/scripts) (5 file `.py`), [data/](file:///E:/VVCSoftware_VTM/data), [document/](file:///E:/VVCSoftware_VTM/document), [VideoSequences/](file:///E:/VVCSoftware_VTM/VideoSequences) (34 `.yuv`) | Phục vụ trích xuất dữ liệu, huấn luyện AI, benchmark tự động và tài liệu |
+| **Thư mục & công cụ mới** | **4** | [scripts/](file:///E:/VVCSoftware_VTM/scripts) (Python + `hpc/`), [data/](file:///E:/VVCSoftware_VTM/data), [document/](file:///E:/VVCSoftware_VTM/document) (`paper/`, `paper_review/`), [VideoSequences/](file:///E:/VVCSoftware_VTM/VideoSequences) | Trích xuất dữ liệu, huấn luyện AI, benchmark tự động (local & Slurm HPC) và tài liệu |
 
 ---
 
@@ -128,14 +128,14 @@ flowchart LR
     H --> B["build.bat<br/>(Biên dịch EncoderApp.exe AVX2)"]
     B --> BM["scripts/benchmark_sobel.py<br/>+ bd_rate.py"]
     V --> BM
-    BM --> R["document/BENCHMARK_REPORT.md<br/>+ data/benchmark_results.csv"]
+    BM --> R["document/paper_review/PAPER_REVIEW_SUMMARY.md<br/>+ data/paper_review/*.csv"]
 ```
 
 | Script / Tệp | Chức năng chính (giải thích đơn giản) |
 | :--- | :--- |
 | [scripts/extract_dataset.py](file:///E:/VVCSoftware_VTM/scripts/extract_dataset.py) | Tự động bật `VTM_DUMP_DATASET=1`, gọi `EncoderApp.exe --FastSobelIntra=0 --FastAIQTMT=0` (bản gốc Anchor) chạy trên các video (mặc định `-fs 60`, `-o ""`) để thu thập đáp án chuẩn vào `data/vvc_cu_dataset.csv`. |
 | [scripts/train_cu_model.py](file:///E:/VVCSoftware_VTM/scripts/train_cu_model.py) | Quét toàn bộ 180,649 dòng CSV từ 21 chuỗi `extra_y4m`, lọc bỏ các dòng ngoài miền `16/32`, lấy mẫu đều cho cả **4 mức QP `[22, 27, 32, 37]`** (`80,000` mẫu sạch, chia `GroupShuffleSplit` 14 Train / 3 Val / 4 Test), huấn luyện tập hợp **12 cây RandomForest** (Test Accuracy **79.22%** @0.50; tại ngưỡng `0.60` đạt **Val SPLIT Recall 97.42%** và **NO_SPLIT Precision 82.70%**, biến `qp` đứng thứ 5 về độ quan trọng `0.0587`), rồi tự động viết ra file C++ `CuSplitPredictor.h`. |
-| [scripts/benchmark_sobel.py](file:///E:/VVCSoftware_VTM/scripts/benchmark_sobel.py) | Tự động chạy song song Anchor (`0/0`) và bản Fast (`--mode hybrid`, `sobel`, hoặc `ai`) trên toàn bộ video trong `VideoSequences/`, đo thời gian CPU (`[user]`), tính toán độ lệch nén và xuất báo cáo vào `document/BENCHMARK_REPORT.md` và `data/benchmark_results.csv`. |
+| [scripts/benchmark_sobel.py](file:///E:/VVCSoftware_VTM/scripts/benchmark_sobel.py) | Tự động chạy song song Anchor (`0/0`) và bản Fast (`--mode hybrid`, `sobel`, hoặc `ai`) trên toàn bộ video trong `VideoSequences/`, đo thời gian CPU (`[user]`), tính toán độ lệch nén và xuất báo cáo Markdown + CSV (kết quả Track A lưu tại `document/paper_review/` và `data/paper_review/`). |
 | [scripts/bd_rate.py](file:///E:/VVCSoftware_VTM/scripts/bd_rate.py) | Cài đặt công thức chuẩn quốc tế Bjontegaard Delta (**BD-Rate** và **BD-PSNR**) theo phương pháp nội suy PCHIP khuyến nghị của JVET. |
 | [scripts/play_yuv.py](file:///E:/VVCSoftware_VTM/scripts/play_yuv.py) | Trình phát video raw YUV (`.yuv`) có giao diện đồ họa Tkinter, tự nhận diện độ phân giải/FPS của 34 video và hỗ trợ lưu ảnh PNG. |
 
@@ -144,7 +144,7 @@ flowchart LR
 ## 4. SO SÁNH HIỆU NĂNG & KIỂM CHỨNG THỰC TẾ (VTM 23.0 GỐC vs BẢN TỐI ƯU)
 
 ### 4.1. Kiểm chứng tính đúng đắn & tương thích chuẩn VVC
-- **Kiểm chứng trùng khớp tuyệt đối với VTM 23.0 gốc (Anchor Parity):** Khi chạy `EncoderApp.exe --FastSobelIntra=0 --FastAIQTMT=0` trên ảnh mẫu `data\test_64x64.yuv` (QP 32), luồng bit xuất ra có kích thước **`217 bytes` (`1736 bits`, `Y-PSNR = 44.4306 dB`)** — khớp 100% với bản Anchor nguyên gốc.
+- **Kiểm chứng trùng khớp tuyệt đối với VTM 23.0 gốc (Anchor Parity):** Khi tắt cả hai cờ (`--FastSobelIntra=0 --FastAIQTMT=0`), ảnh mẫu `data\test_64x64.yuv` (QP 32) cho **`217 bytes` (`1736 bits`, `Y-PSNR = 44.4306 dB`)** khớp 100%, và job Phase 0 (`227784`) trên HPC đã xác nhận **16/16 trường hợp bit-exact** (`cmp -s` + `SHA-256`) qua 4 chuỗi (`BQSquare`, `BQMall`, `FourPeople`, `Cactus`) $\times$ 4 QP (`22, 27, 32, 37`).
 - **Kiểm chứng giải mã chuẩn ITU-T:** Chạy `run_test.bat` với cả hai công cụ bật (`FastSobelIntra:1 FastAIQTMT:1`) rồi giải mã bằng `DecoderApp.exe` hoàn thành trong `0.110 giây` với **0 lỗi**.
 
 ### 4.2. Kết quả đối chứng đơn luồng Track A trên toàn bộ 34 chuỗi video (`--workers 1`, 4 mức QP `[22, 27, 32, 37]`, `frame_skip = 60`)
@@ -166,4 +166,4 @@ flowchart LR
 > - **Điểm mạnh:** Bảo toàn chất lượng nén xuất sắc (`+0.70%` BD-Rate trên 34 chuỗi, `+0.73%` trên 18 chuỗi JVET CTC unseen, `+0.11%` trên UHD 4K), huấn luyện hoàn toàn không rò rỉ dữ liệu (`extra_y4m`), code sạch, tách biệt rõ ràng, không chạm `CommonLib`/`DecoderLib`, bật/tắt tức thời qua 3 cờ CLI.
 > - **Điểm hạn chế hiện tại:** Hiện mới tối ưu nhánh `NO_SPLIT` ở khối $16\times 16$–$32\times 32$ trong Intra-only (`AI`). Hướng mở rộng tiếp theo là tỉa hướng chia ngang/dọc (`BTH/TTH` vs `BTV/TTV`), hỗ trợ khối $64\times 64$ CTU, tối ưu SIMD AVX2 cho trích xuất đặc trưng và mở rộng sang Inter-frame (RA/LDB).
 
-Chi tiết bảng số liệu đầy đủ của từng video xem tại [document/BENCHMARK_REPORT.md](file:///E:/VVCSoftware_VTM/document/BENCHMARK_REPORT.md) và [data/benchmark_results.csv](file:///E:/VVCSoftware_VTM/data/benchmark_results.csv).
+Chi tiết bảng số liệu đầy đủ xem tại [document/paper_review/PAPER_REVIEW_SUMMARY.md](file:///E:/VVCSoftware_VTM/document/paper_review/PAPER_REVIEW_SUMMARY.md), [document/paper_review/BENCHMARK_34SEQ_W1.md](file:///E:/VVCSoftware_VTM/document/paper_review/BENCHMARK_34SEQ_W1.md) và [data/paper_review/](file:///E:/VVCSoftware_VTM/data/paper_review).

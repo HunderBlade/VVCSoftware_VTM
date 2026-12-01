@@ -1,6 +1,12 @@
 # Tổng hợp kết quả benchmark HPC cho paper review
 
-Cập nhật: 2026-11-30 14:30 (+07) — **Track A (Leakage-free RF + `--workers 1`)**. Dữ liệu gốc nằm trong `data/paper_review/*.csv` và `document/paper_review/*.md`.
+Cập nhật: 2026-12-02 — **Track A (Leakage-free RF + `--workers 1`) + Phase 0 + B2 + B3**. Dữ liệu gốc nằm trong `data/paper_review/*.csv` và `document/paper_review/*.md`.
+
+## 0. Kiểm chứng kỹ thuật (Giai đoạn 0 — Hoàn tất)
+
+- **Bit-exact Parity (`227784` `VoQuangHung_parity`)**: `COMPLETED` (`ExitCode 0:0`), `PARITY_RESULT=PASS (all 16 cases bit-exact)` khi tắt cả hai cờ (`--FastSobelIntra=0 --FastAIQTMT=0`), đối chiếu `cmp -s` + `SHA-256` trên `BQSquare`, `BQMall`, `FourPeople`, `Cactus` $\times$ 4 QP (`22, 27, 32, 37`).
+- **`test_64x64.yuv` (~3 dB trên 1 CTU đơn lẻ)**: Đã xác minh không phải lỗi `InputBitDepth`; `AI-only` cho `1,736 bits / 44.4306 dB` (trùng Anchor), `Sobel-only` cho `1,552 bits / 41.4664 dB` (trùng Hybrid) do Sobel cắt tỉa mode trên 1 CTU đơn lẻ không có MPM lân cận.
+- **Biên `M* ± 2` & Tương đương C++/Python**: Đã xác minh `IntraSearch.cpp` kiểm tra `if (m >= 2 && m <= 66)` hợp lệ; `CuSplitPredictor.h` khớp `cu_early_split_model.joblib` trên 500 mẫu (`max diff = 0.000002`, đồng thuận `@0.60 = 100.00%`).
 
 ## 1. Môi trường thực nghiệm
 
@@ -31,11 +37,19 @@ Hai thành phần cộng dồn hiệu quả: 4.07% + 4.15% = 8.22% so với 8.41
 
 | Ngưỡng T | Tiết kiệm TB | Tăng tốc | BD-Rate TB | BD-PSNR TB |
 |---|---|---|---|---|
-| 0.60 | +8.41% | 1.09x | +0.96% | -0.058 dB |
+| 0.70 | +5.69% | 1.07x | +0.83% | -0.051 dB |
+| 0.65 | +6.38% | 1.08x | +0.75% | -0.047 dB |
+| **0.60** | **+8.41%** | **1.09x** | **+0.96%** | **-0.058 dB** |
 | 0.55 | +9.65% | 1.11x | +1.11% | -0.066 dB |
 | 0.50 | +13.16% | 1.15x | +1.39% | -0.080 dB |
 
-Hạ ngưỡng từ 0.60 xuống 0.50 tăng tiết kiệm thời gian lên 13.16% nhưng BD-Rate tăng từ +0.96% lên +1.39%. T=0.60 giữ BD-Rate dưới 1% với tỉ lệ đánh đổi cân bằng nhất.
+Hạ ngưỡng từ `0.60` xuống `0.50` tăng tiết kiệm thời gian lên `+13.16%` nhưng BD-Rate tăng lên `+1.39%`; nâng ngưỡng lên `0.65`/`0.70` giảm tiết kiệm xuống `+6.38%`/`+5.69%` với BD-Rate `+0.75%`/`+0.83%`. Điểm vận hành `T = 0.60` giữ BD-Rate dưới `1%` với tỉ lệ đánh đổi cân bằng nhất. Chi tiết: [THRESH_HYBRID_T050.md](THRESH_HYBRID_T050.md), [THRESH_HYBRID_T055.md](THRESH_HYBRID_T055.md), [THRESH_HYBRID_T065.md](THRESH_HYBRID_T065.md), [THRESH_HYBRID_T070.md](THRESH_HYBRID_T070.md).
+
+### Profiling Overhead (B3 — `b3_profiling.csv`)
+Đo trên `Vidyo1_QCIF`, `Mobcal_QCIF`, `BQSquare` (4 frames), và `FourPeople` (2 frames) qua 4 QP (`22, 27, 32, 37`): tổng overhead của Sobel + Random Forest chiếm **`0.167%–2.108%`** thời gian user (`AI RF`: `0.077–25.969 ms`; `Sobel`: `0.244–1057.838 ms`). Chi tiết: [B3_PROFILING.md](B3_PROFILING.md).
+
+### Thực nghiệm B1 (Multi-frame & 5-rep)
+Đang chạy trên HPC (`232977`, `232978` `RUNNING`; `243262` `PENDING` sau khi xử lý timeout `227785`). Sẽ bổ sung `b1_multiframe.csv` / `B1_MULTIFRAME.md` sau khi đủ `120/120` task.
 
 ## 4. JVET CTC 18 chuỗi, UHD 4K và 34 chuỗi (chạy đơn luồng `--workers 1`)
 

@@ -30,19 +30,23 @@ E:\VVCSoftware_VTM\
 │   └── models/                           # Mô hình scikit-learn đã lưu (.joblib)
 │
 ├── doc/                                  # Tài liệu kỹ thuật gốc của VTM / JVET
-├── document/                             # Tài liệu báo cáo & hướng dẫn đồ án
+├── document/                             # Tài liệu báo cáo, paper & hướng dẫn đồ án
 │   ├── BAO_CAO_DO_AN.md                  # Báo cáo đồ án đầy đủ
 │   ├── BAO_CAO_SO_SANH_VTM.md            # Báo cáo so sánh chi tiết với VTM 23.0 gốc
-│   ├── BENCHMARK_REPORT.md               # Báo cáo benchmark 34/34 video
+│   ├── HPC_SESSION_LOG.md                # Nhật ký thực nghiệm trên Slurm HPC
 │   ├── HUONG_DAN_DU_AN.md                # Tài liệu hướng dẫn vận hành (file này)
-│   └── HuongDan_VideoCoding.pdf          # Đề cương gốc
+│   ├── NEXT_SESSION_TODO.md              # Checklist bàn giao & công việc tiếp theo
+│   ├── PAPER_REVISION_PLAN.md            # Kế hoạch chỉnh sửa bài báo theo phản biện
+│   ├── paper/                            # Mã nguồn LaTeX (EN/VI), figures, generate_paper_assets.py
+│   └── paper_review/                     # Báo cáo thực nghiệm Track A, B2, B3 & PAPER_REVIEW_SUMMARY.md
 │
-├── scripts/                              # Bộ 5 script Python
+├── scripts/                              # Bộ script Python & Slurm HPC
 │   ├── extract_dataset.py                # Trích xuất dữ liệu CU chuẩn Anchor
-│   ├── train_cu_model.py                 # Làm sạch 4-QP, huấn luyện & sinh CuSplitPredictor.h
+│   ├── train_cu_model.py                 # Làm sạch 4-QP, GroupShuffleSplit & sinh CuSplitPredictor.h
 │   ├── benchmark_sobel.py                # Chạy benchmark đối chứng & xuất báo cáo
 │   ├── bd_rate.py                        # Tính BD-Rate / BD-PSNR (PCHIP & Poly3)
-│   └── play_yuv.py                       # Trình phát raw YUV Player GUI (Tkinter)
+│   ├── play_yuv.py                       # Trình phát raw YUV Player GUI (Tkinter)
+│   └── hpc/                              # Script Slurm cho Phase 0 parity, B1, B2, B3 profiling
 │
 ├── source/                               # Mã nguồn C++ VTM 23.0
 │   ├── App/EncoderApp/
@@ -143,7 +147,7 @@ python scripts\benchmark_sobel.py --mode hybrid --workers 3 --frame_skip 60 --fr
 python scripts\benchmark_sobel.py --mode sobel --workers 1 --frame_skip 60 --qps 22 27 32 37 --seq BQMall BUS MOBILE
 python scripts\benchmark_sobel.py --mode ai --workers 1 --frame_skip 60 --qps 22 27 32 37 --seq BQMall BUS MOBILE
 ```
-- Mặc định không truyền `--update_report`, script sẽ xuất bảng Markdown sang `document/BENCHMARK_REPORT_AUTO.md` để tránh ghi đè báo cáo chính [document/BENCHMARK_REPORT.md](file:///E:/VVCSoftware_VTM/document/BENCHMARK_REPORT.md).
+- Mặc định không truyền `--update_report`, script sẽ xuất bảng Markdown sang `document/BENCHMARK_REPORT_AUTO.md` để tránh ghi đè báo cáo tổng hợp.
 - Dữ liệu chi tiết từng QP luôn được lưu tại [data/benchmark_results.csv](file:///E:/VVCSoftware_VTM/data/benchmark_results.csv).
 - Thời gian trong benchmark được lấy theo `[user]` CPU time của VTM và truyền `-o ""` để giữ thư mục gốc sạch sẽ.
 
@@ -170,4 +174,4 @@ Hỗ trợ tự động quét danh sách 34 video trong `VideoSequences/`, tua t
 - **JVET CTC 18 chuỗi (100% unseen):** Tiết kiệm **+8.81%** (**1.10x**), BD-Rate **+0.73%**, BD-PSNR **-0.042 dB**.
 - **UHD 4K Xiph (2 chuỗi, 100% unseen):** Tiết kiệm **+6.73%** (**1.07x**), BD-Rate **+0.11%**, BD-PSNR **-0.004 dB**.
 - **Bộ 34 chuỗi (CIF/QCIF/WQVGA):** Tiết kiệm **+5.96%** (**1.06x**), BD-Rate **+0.70%**, BD-PSNR **-0.052 dB**.
-- Chi tiết xem tại [document/paper_review/PAPER_REVIEW_SUMMARY.md](file:///E:/VVCSoftware_VTM/document/paper_review/PAPER_REVIEW_SUMMARY.md), [document/BENCHMARK_REPORT.md](file:///E:/VVCSoftware_VTM/document/BENCHMARK_REPORT.md) và [document/BAO_CAO_DO_AN.md](file:///E:/VVCSoftware_VTM/document/BAO_CAO_DO_AN.md).
+- Chi tiết xem tại [document/paper_review/PAPER_REVIEW_SUMMARY.md](file:///E:/VVCSoftware_VTM/document/paper_review/PAPER_REVIEW_SUMMARY.md), [document/paper_review/BENCHMARK_34SEQ_W1.md](file:///E:/VVCSoftware_VTM/document/paper_review/BENCHMARK_34SEQ_W1.md) và [document/BAO_CAO_DO_AN.md](file:///E:/VVCSoftware_VTM/document/BAO_CAO_DO_AN.md).
