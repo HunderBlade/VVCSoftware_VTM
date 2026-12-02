@@ -759,6 +759,7 @@ def build_docx(df: pd.DataFrame, lang: str, out_path: Path):
             col_widths=[0.85, 0.65, 0.65, 0.70, 0.74],
             font_pt=7.5
         )
+        add_body_para(doc, "A 16-frame repeated-timing validation (TemporalSubsampleRatio=8, 5 alternating Anchor/Fast repetitions pinned to one core) across the six representative sequences confirms +9.94% +/- 1.06% overall time saving (reps: 10.13%, 9.38%, 10.29%, 8.54%, 11.37%), closely matching the 1-frame 6-sequence result (+8.41%) with tight HD variance (Traffic 10.19 +/- 0.53%, Cactus 11.13 +/- 0.61%, FourPeople 9.86 +/- 0.23%).")
 
     else:
         p_abs = doc.add_paragraph()
@@ -880,6 +881,7 @@ def build_docx(df: pd.DataFrame, lang: str, out_path: Path):
             col_widths=[0.95, 0.62, 0.62, 0.68, 0.72],
             font_pt=7.5
         )
+        add_body_para(doc, "Kiểm chứng đa frame lặp 5 lần (16 frame, TemporalSubsampleRatio=8, đảo thứ tự Anchor/Fast trên cùng 1 lõi CPU ghim cố định) qua 6 chuỗi đại diện đạt +9.94% +/- 1.06% Time Saving (các rep: 10.13%, 9.38%, 10.29%, 8.54%, 11.37%), nhất quán với kết quả 1 frame trên 6 chuỗi (+8.41%) và độ lệch chuẩn rất thấp trên nhóm HD (Traffic 10.19 +/- 0.53%, Cactus 11.13 +/- 0.61%, FourPeople 9.86 +/- 0.23%).")
 
     # Section 2: Full-width 1-Column Table III (all 34 sequences)
     add_continuous_section(doc, num_cols=1)

@@ -32,16 +32,9 @@ Nhánh Git hiện tại: `agent/2026-11-29-fix-sync-vtm`
 
 ## 2. Việc cần làm khi mở máy lại
 
-### Bước 1: Kiểm tra & thu kết quả Job `227785` (`VoQuangHung_b1`) trên HPC
-- SSH kiểm tra tiến độ trên `binhvp@10.204.2.109`:
-  ```bash
-  SLURM_CONF=/cm/shared/apps/slurm/etc/slurm/slurm.conf /cm/local/apps/slurm/current/bin/squeue -u binhvp
-  SLURM_CONF=/cm/shared/apps/slurm/etc/slurm/slurm.conf /cm/local/apps/slurm/current/bin/sacct -j 227785 --format=JobID,State,Elapsed,ExitCode
-  ls /datastore/binhvp/VoQuangHung/b1_queue/results | wc -l
-  ```
-- Tổng số task của B1 là **120** (`6 chuỗi × 4 QP × 5 reps`).
-  - **Nếu job bị `TIMEOUT` sau 24h mà chưa đủ 120 file `.json`:** xóa các thư mục lock mồ côi trong `b1_queue/locks/` (những `tid` chưa có file `tid.json` trong `b1_queue/results/`), rồi `sbatch /datastore/binhvp/VoQuangHung/hpc_scripts/run_b1.sh` để chạy tiếp phần còn lại.
-  - **Khi đủ 120/120 và có `b1_multiframe.csv` / `B1_MULTIFRAME.md`:** tải về `E:\VVCSoftware_VTM\data\paper_review\` và `E:\VVCSoftware_VTM\document\paper_review\`.
+### Bước 1: Kiểm tra & thu kết quả Job B1 trên HPC (Đã hoàn tất)
+- Các job `232977`, `232978`, `243262` đều đã `COMPLETED` (`ExitCode 0:0`), đạt `120/120` task.
+- Đã kéo [b1_multiframe.csv](file:///E:/VVCSoftware_VTM/data/paper_review/b1_multiframe.csv) và [B1_MULTIFRAME.md](file:///E:/VVCSoftware_VTM/document/paper_review/B1_MULTIFRAME.md) về local (`+9.94% ± 1.06%` qua 5 reps, 16 frames).
 
 ### Bước 2: Đưa số liệu `B1`, `B2`, `B3` vào `paper_en.tex` & `paper_vi.tex`
 1. **B1:** Thêm bảng/đoạn kết quả lặp 5 lần (mean $\pm$ std của $\Delta T$ theo từng cặp) và đa frame (16 frame, `TemporalSubsampleRatio=8`) trên 6 chuỗi đại diện.

@@ -1,6 +1,6 @@
 # Tổng hợp kết quả benchmark HPC cho paper review
 
-Cập nhật: 2026-12-02 — **Track A (Leakage-free RF + `--workers 1`) + Phase 0 + B2 + B3**. Dữ liệu gốc nằm trong `data/paper_review/*.csv` và `document/paper_review/*.md`.
+Cập nhật: 2026-12-02 — **Track A (Leakage-free RF + `--workers 1`) + Phase 0 + B1 + B2 + B3**. Dữ liệu gốc nằm trong `data/paper_review/*.csv` và `document/paper_review/*.md`.
 
 ## 0. Kiểm chứng kỹ thuật (Giai đoạn 0 — Hoàn tất)
 
@@ -48,8 +48,10 @@ Hạ ngưỡng từ `0.60` xuống `0.50` tăng tiết kiệm thời gian lên `
 ### Profiling Overhead (B3 — `b3_profiling.csv`)
 Đo trên `Vidyo1_QCIF`, `Mobcal_QCIF`, `BQSquare` (4 frames), và `FourPeople` (2 frames) qua 4 QP (`22, 27, 32, 37`): tổng overhead của Sobel + Random Forest chiếm **`0.167%–2.108%`** thời gian user (`AI RF`: `0.077–25.969 ms`; `Sobel`: `0.244–1057.838 ms`). Chi tiết: [B3_PROFILING.md](B3_PROFILING.md).
 
-### Thực nghiệm B1 (Multi-frame & 5-rep)
-Đang chạy trên HPC (`232977`, `232978` `RUNNING`; `243262` `PENDING` sau khi xử lý timeout `227785`). Sẽ bổ sung `b1_multiframe.csv` / `B1_MULTIFRAME.md` sau khi đủ `120/120` task.
+### Thực nghiệm B1 (Multi-frame & 5-rep — `b1_multiframe.csv`)
+Chạy lặp 5 lần xen kẽ Anchor/Fast (ghim 1 lõi `taskset`, đảo thứ tự `af`/`fa` theo chẵn lẻ rep) trên **16 frame** (`TemporalSubsampleRatio=8`, `-f 121`) qua 6 chuỗi đại diện (`120 / 120` task hoàn tất qua `232977`, `232978`, `243262`):
+- **Overall (TB 6 chuỗi, per-rep):** **`+9.94% ± 1.06%`** (các rep: `10.13%`, `9.38%`, `10.29%`, `8.54%`, `11.37%`).
+- Theo từng chuỗi (mean ± std qua 5 rep): `Traffic` `10.19 ± 0.53%` (`+0.64%` BD-Rate), `Cactus` `11.13 ± 0.61%` (`+0.62%`), `FourPeople` `9.86 ± 0.23%` (`+0.78%`), `BQMall` `9.33 ± 1.22%` (`+0.74%`), `BasketballDrill` `9.67 ± 0.94%` (`+1.33%`), `BQSquare` `9.48 ± 4.59%` (`+1.79%`). Chi tiết: [B1_MULTIFRAME.md](B1_MULTIFRAME.md).
 
 ## 4. JVET CTC 18 chuỗi, UHD 4K và 34 chuỗi (chạy đơn luồng `--workers 1`)
 

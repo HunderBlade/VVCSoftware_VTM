@@ -590,6 +590,32 @@ Nhóm & Phân loại & $\Delta T$ (\%) & Speedup & BD-Rate (\%) & BD-PSNR (dB) \
 }
 \end{table}
 
+\subsection{Kiểm chứng Đa Frame và Lặp Nhiều Lần}
+Để kiểm chứng rằng việc lấy mẫu 1 frame ($\text{FrameSkip}=60$, $\text{Frames}=1$) không làm sai lệch xu hướng thời gian chạy hay đánh đổi nén, chúng tôi thực hiện thêm thực nghiệm đa frame lặp lại trên 6 chuỗi JVET CTC đại diện với 16 frame ($\text{TemporalSubsampleRatio}=8$, 121 frame nguồn, $\text{FrameSkip}=0$) qua $\mathrm{QP} \in \{22, 27, 32, 37\}$. Mỗi cặp $(\text{chuỗi}, \text{QP})$ được chạy lặp 5 lần liên tiếp trên cùng 1 lõi CPU ghim cố định (\texttt{taskset}) với thứ tự Anchor/Fast đảo xen kẽ. Như trình bày ở Bảng~\ref{tab:b1_multiframe}, framework lai đạt mức tiết kiệm thời gian trung bình $\mathbf{+9.94\% \pm 1.06\%}$ qua 5 lần lặp ($10.13\%, 9.38\%, 10.29\%, 8.54\%, 11.37\%$), hoàn toàn nhất quán với kết quả 1 frame trên 6 chuỗi ($+8.41\%$) và có độ ổn định rất cao trên các chuỗi HD ($\pm 0.23\%$--$0.61\%$).
+
+\begin{table}[t]
+\centering
+\caption{Kiểm chứng Đa Frame (16 Frame, $\text{TemporalSubsampleRatio}=8$) và Lặp 5 Lần Ghim Lõi trên 6 Chuỗi Đại diện}
+\label{tab:b1_multiframe}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Chuỗi & $\Delta T$ TB $\pm$ Std (\%) & BD-Rate (\%) & BD-PSNR (dB) \\
+\midrule
+\texttt{Traffic} ($2560\times 1600$) & $+$10.19 $\pm$ 0.53 & $+$0.64 & $-$0.033 \\
+\texttt{Cactus} ($1920\times 1080$) & $+$11.13 $\pm$ 0.61 & $+$0.62 & $-$0.022 \\
+\texttt{FourPeople} ($1280\times 720$) & $+$9.86 $\pm$ 0.23 & $+$0.78 & $-$0.043 \\
+\texttt{BQMall} ($832\times 480$) & $+$9.33 $\pm$ 1.22 & $+$0.74 & $-$0.042 \\
+\texttt{BasketballDrill} ($832\times 480$) & $+$9.67 $\pm$ 0.94 & $+$1.33 & $-$0.063 \\
+\texttt{BQSquare} ($416\times 240$) & $+$9.48 $\pm$ 4.59 & $+$1.79 & $-$0.155 \\
+\midrule
+\textbf{Trung bình (5 Reps, 6 Chuỗi)} & $\boldsymbol{+}$\textbf{9.94} $\boldsymbol{\pm}$ \textbf{1.06} & \textbf{---} & \textbf{---} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
 \subsection{So sánh với Các Phương pháp Tiên tiến (SOTA)}
 Bảng~\ref{tab:sota} đối chiếu framework đề xuất với các nghiên cứu fast VVC intra tiêu biểu~\cite{park2019fastmtt,yang2020lowcomplexity,tissier2020cnn,saldanha2022lgbm}. Các công trình trước đo tốc độ trên các phiên bản VTM cũ hơn (VTM~2.0--10.0), đạt tỉ số $\Delta T / \text{BD-Rate}$ khoảng $32$--$43$ ở các điểm đại diện (Yang: $32.4$, Tissier: $42.5$, Saldanha trung bình: $33.8$, toàn dải $25$--$77$), so với khoảng $8.5$--$12.1$ của phương pháp đề xuất trên VTM~23.0 ($5.96/0.70 \approx 8.5$ trên 34 chuỗi và $8.81/0.73 \approx 12.1$ trên tập Modified CTC Subset 18 chuỗi). Tuy VTM~23.0 hiện đại tích hợp nhiều heuristic mặc định hơn các bản VTM cũ, chúng tôi ghi nhận hạn chế là chưa thực nghiệm đối chứng trực tiếp trên cùng một phiên bản VTM baseline với các công trình trước. Ngược lại, phương pháp lai của chúng tôi chạy trực tiếp trên VTM~23.0 mà không phụ thuộc thư viện suy luận ngoài, bảo toàn nghiêm ngặt Dual-Tree và MPM, đồng thời giữ mức tăng BD-Rate dưới $1\%$ ($+0.70\%$ trên 34 chuỗi, $+0.73\%$ trên tập Modified CTC Subset 18 chuỗi và $+0.11\%$ trên UHD 4K).
 

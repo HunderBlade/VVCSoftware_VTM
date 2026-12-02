@@ -581,6 +581,32 @@ Group & Category & $\Delta T$ (\%) & Speedup & BD-Rate (\%) & BD-PSNR (dB) \\
 }
 \end{table}
 
+\subsection{Multi-Frame and Repeated-Timing Validation}
+To confirm that single-frame sampling ($\text{FrameSkip}=60$, $\text{Frames}=1$) does not bias runtime or rate-distortion trends, we further conduct a multi-frame, repeated-timing evaluation on the six representative JVET CTC sequences over 16 frames ($\text{TemporalSubsampleRatio}=8$, 121 source frames, $\text{FrameSkip}=0$) across $\mathrm{QP} \in \{22, 27, 32, 37\}$. Each $(\text{sequence}, \text{QP})$ pair is executed five times back-to-back on a single pinned CPU core (\texttt{taskset}) with alternating Anchor/Fast execution order. As shown in Table~\ref{tab:b1_multiframe}, the proposed hybrid framework achieves a mean time saving of $\mathbf{+9.94\% \pm 1.06\%}$ across the five repetitions ($10.13\%, 9.38\%, 10.29\%, 8.54\%, 11.37\%$), closely aligning with the single-frame 6-sequence result ($+8.41\%$) while exhibiting tight run-to-run variance on HD sequences ($\pm 0.23\%$--$0.61\%$).
+
+\begin{table}[t]
+\centering
+\caption{Multi-Frame (16 Frames, $\text{TemporalSubsampleRatio}=8$) and 5-Repetition Pinned-Core Timing on Six Representative Sequences}
+\label{tab:b1_multiframe}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Sequence & $\Delta T$ Mean $\pm$ Std (\%) & BD-Rate (\%) & BD-PSNR (dB) \\
+\midrule
+\texttt{Traffic} ($2560\times 1600$) & $+$10.19 $\pm$ 0.53 & $+$0.64 & $-$0.033 \\
+\texttt{Cactus} ($1920\times 1080$) & $+$11.13 $\pm$ 0.61 & $+$0.62 & $-$0.022 \\
+\texttt{FourPeople} ($1280\times 720$) & $+$9.86 $\pm$ 0.23 & $+$0.78 & $-$0.043 \\
+\texttt{BQMall} ($832\times 480$) & $+$9.33 $\pm$ 1.22 & $+$0.74 & $-$0.042 \\
+\texttt{BasketballDrill} ($832\times 480$) & $+$9.67 $\pm$ 0.94 & $+$1.33 & $-$0.063 \\
+\texttt{BQSquare} ($416\times 240$) & $+$9.48 $\pm$ 4.59 & $+$1.79 & $-$0.155 \\
+\midrule
+\textbf{Overall (5 Reps, 6 Seqs)} & $\boldsymbol{+}$\textbf{9.94} $\boldsymbol{\pm}$ \textbf{1.06} & \textbf{---} & \textbf{---} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
 \subsection{Comparison with State-of-the-Art Methods}
 Table~\ref{tab:sota} positions the proposed framework against representative fast VVC intra algorithms~\cite{park2019fastmtt,yang2020lowcomplexity,tissier2020cnn,saldanha2022lgbm}. Earlier studies report higher raw time savings on earlier VTM releases (VTM~2.0--10.0), yielding $\Delta T / \text{BD-Rate}$ ratios of roughly $32$--$43$ for representative points (Yang: $32.4$, Tissier: $42.5$, Saldanha mean: $33.8$, full range $25$--$77$), compared with $8.5$--$12.1$ for our VTM~23.0 framework ($5.96/0.70 \approx 8.5$ on 34 sequences and $8.81/0.73 \approx 12.1$ on the 18-sequence Modified CTC Subset). While modern VTM~23.0 incorporates additional built-in fast heuristics compared with legacy VTM baselines, we note as a limitation that direct same-baseline benchmarking against these prior methods on identical VTM versions was not performed. In contrast, our hybrid approach operates directly inside VTM~23.0 with zero external neural-network or boosting runtime dependencies, enforces strict Dual-Tree and MPM safety, and keeps BD-Rate degradation below $1\%$ ($+0.70\%$ on 34 sequences, $+0.73\%$ on the 18-sequence Modified CTC Subset, and $+0.11\%$ on UHD 4K).
 

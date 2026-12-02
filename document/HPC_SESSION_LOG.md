@@ -146,7 +146,7 @@ Tất cả các job Track A đã chạy xong với `ExitCode 0:0`:
 
 Đã kéo `CuSplitPredictor.h`, `data/models/*.joblib`, `data/paper_review/*.csv`, và `document/paper_review/*.md` về local.
 
-## 4.7. Cập nhật 2026-12-02 — Phase 0, B2, B3 hoàn tất; B1 đang chạy trên HPC
+## 4.7. Cập nhật 2026-12-02 — Phase 0, B1, B2, B3 hoàn tất
 
 | Job ID | Tên job | Trạng thái | Elapsed | Kết quả chính |
 |---|---|---|---|---|
@@ -155,14 +155,14 @@ Tất cả các job Track A đã chạy xong với `ExitCode 0:0`:
 | `223756` | `VoQuangHung_b2_b3` | `COMPLETED` | `03:21:00` | B2 (`T=0.65`: `+6.38%`, BD-Rate `+0.75%`; `T=0.70`: `+5.69%`, `+0.83%`) & B3 (`0.167%–2.108%` overhead) |
 | `227784` | `VoQuangHung_parity` | `COMPLETED` | `00:46:27` | `PARITY_RESULT=PASS (all 16 cases bit-exact)` (`cmp -s` + `SHA-256`) |
 | `227785` | `VoQuangHung_b1` | `TIMEOUT` | `1-00:00:09` | Đã hoàn thành phần lớn, còn 4 lock mồ côi đã được dọn |
-| `232977` | `VoQuangHung_b1_w2` | `RUNNING` | ~`16:48+` | Đang chạy tiếp hàng đợi `b1_queue` |
-| `232978` | `VoQuangHung_b1_w3` | `RUNNING` | ~`16:48+` | Đang chạy tiếp hàng đợi `b1_queue` |
-| `243262` | `VoQuangHung_b1` | `PENDING` | `00:00:00` | Đã submit lại sau khi xóa 4 lock mồ côi của `227785` |
+| `232977` | `VoQuangHung_b1_w2` | `COMPLETED` | `18:20:21` | Hoàn tất hàng đợi `b1_queue` (`ExitCode 0:0`) |
+| `232978` | `VoQuangHung_b1_w3` | `COMPLETED` | `18:19:44` | Hoàn tất hàng đợi `b1_queue` (`ExitCode 0:0`) |
+| `243262` | `VoQuangHung_b1` | `COMPLETED` | `01:07:17` | Đạt `120/120`, tổng hợp `b1_multiframe.csv` & `B1_MULTIFRAME.md`: **+9.94% ± 1.06%** (5 reps, 16 frames) |
 
 ## 5. Việc cần làm tiếp
 
-1. Theo dõi `232977`, `232978`, `243262` đến khi `b1_queue/results` đạt `120 / 120` và sinh `b1_multiframe.csv` + `B1_MULTIFRAME.md`.
-2. Kéo kết quả B1 về local (`data/paper_review/` và `document/paper_review/`).
+1. ~~Theo dõi `232977`, `232978`, `243262` đến khi `b1_queue/results` đạt `120 / 120`~~ → Đã hoàn tất (`120/120`).
+2. ~~Kéo kết quả B1 về local (`data/paper_review/` và `document/paper_review/`).~~ → Đã kéo [b1_multiframe.csv](file:///E:/VVCSoftware_VTM/data/paper_review/b1_multiframe.csv) và [B1_MULTIFRAME.md](file:///E:/VVCSoftware_VTM/document/paper_review/B1_MULTIFRAME.md).
 3. Cập nhật số liệu B1 vào [paper_en.tex](file:///E:/VVCSoftware_VTM/document/paper/paper_en.tex), [paper_vi.tex](file:///E:/VVCSoftware_VTM/document/paper/paper_vi.tex), và chạy [generate_paper_assets.py](file:///E:/VVCSoftware_VTM/document/paper/generate_paper_assets.py).
 
 ## 6. Lệnh hay dùng
