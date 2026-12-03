@@ -174,4 +174,5 @@ Hỗ trợ tự động quét danh sách 34 video trong `VideoSequences/`, tua t
 - **JVET CTC 18 chuỗi (100% unseen):** Tiết kiệm **+8.81%** (**1.10x**), BD-Rate **+0.73%**, BD-PSNR **-0.042 dB**.
 - **UHD 4K Xiph (2 chuỗi, 100% unseen):** Tiết kiệm **+6.73%** (**1.07x**), BD-Rate **+0.11%**, BD-PSNR **-0.004 dB**.
 - **Bộ 34 chuỗi (CIF/QCIF/WQVGA):** Tiết kiệm **+5.96%** (**1.06x**), BD-Rate **+0.70%**, BD-PSNR **-0.052 dB**.
+- **Kiểm chứng đa frame (B1, 16 frame, 5 reps ghim lõi, 6 chuỗi):** Tiết kiệm **+9.69% ± 0.48%** (**1.11x**), BD-Rate **+0.98%**, BD-PSNR **-0.060 dB**; overhead Sobel + RF (B3): **0.167%–2.108%**.
 - Chi tiết xem tại [document/paper_review/PAPER_REVIEW_SUMMARY.md](file:///E:/VVCSoftware_VTM/document/paper_review/PAPER_REVIEW_SUMMARY.md), [document/paper_review/BENCHMARK_34SEQ_W1.md](file:///E:/VVCSoftware_VTM/document/paper_review/BENCHMARK_34SEQ_W1.md) và [document/BAO_CAO_DO_AN.md](file:///E:/VVCSoftware_VTM/document/BAO_CAO_DO_AN.md).

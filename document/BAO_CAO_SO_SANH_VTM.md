@@ -160,6 +160,8 @@ flowchart LR
 - **34 chuỗi theo độ phân giải:** Class D `416x240` (14 video) tiết kiệm **+6.92%** / BD-Rate **+0.90%**; Class CIF `352x288` (9 video) tiết kiệm **+5.64%** / BD-Rate **+0.65%**; Class QCIF `176x144` (11 video) tiết kiệm **+5.02%** / BD-Rate **+0.48%**.
 - **JVET CTC 18 chuỗi (`--workers 1`, 100% unseen):** Tiết kiệm trung bình **+8.81%** (`1.10x`), BD-Rate **+0.73%**, BD-PSNR **-0.042 dB**.
 - **UHD 4K 2 chuỗi Xiph (`--workers 1`, 100% unseen):** Tiết kiệm trung bình **+6.73%** (`1.07x`), BD-Rate **+0.11%**, BD-PSNR **-0.004 dB**.
+- **Kiểm chứng đa frame 16 frame lặp 5 lần ghim lõi (B1, 6 chuỗi, kèm recheck `250841`):** Tiết kiệm trung bình **+9.69% ± 0.48%** (`1.11x`), BD-Rate **+0.98%**, BD-PSNR **-0.060 dB**.
+- **Profiling overhead (B3):** Tổng thời gian trích xuất đặc trưng Sobel + suy luận Random Forest chỉ chiếm **0.167%–2.108%** thời gian user.
 - **4 video mới (`BUS` & `MOBILE`):** Đều giữ BD-Rate tốt (`+0.22%` đến `+0.77%`), và ở chế độ đơn luồng Track A cả 34/34 chuỗi đều tiết kiệm thời gian dương (`+0.88%` đến `+11.51%`).
 
 > **Đánh giá trung thực điểm mạnh & điểm cần nâng cấp tiếp:**

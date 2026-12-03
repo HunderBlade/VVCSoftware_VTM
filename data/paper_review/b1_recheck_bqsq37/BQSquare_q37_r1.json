@@ -1,0 +1,1 @@
+{"seq": "BQSquare", "qp": 37, "rep": 1, "order": ["anchor", "fast"], "host": "h200node01", "job": "250841", "core": 84, "span": 121, "ratio": 8, "anchor": {"user": 156.326, "elapsed": 156.391, "frames": 16, "kbps": 401.0288, "y_psnr": 30.4906}, "fast": {"user": 146.859, "elapsed": 146.872, "frames": 16, "kbps": 406.215, "y_psnr": 30.464}, "wall": 303.4381239414215}

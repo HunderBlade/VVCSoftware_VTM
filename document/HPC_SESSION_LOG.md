@@ -157,13 +157,14 @@ Tất cả các job Track A đã chạy xong với `ExitCode 0:0`:
 | `227785` | `VoQuangHung_b1` | `TIMEOUT` | `1-00:00:09` | Đã hoàn thành phần lớn, còn 4 lock mồ côi đã được dọn |
 | `232977` | `VoQuangHung_b1_w2` | `COMPLETED` | `18:20:21` | Hoàn tất hàng đợi `b1_queue` (`ExitCode 0:0`) |
 | `232978` | `VoQuangHung_b1_w3` | `COMPLETED` | `18:19:44` | Hoàn tất hàng đợi `b1_queue` (`ExitCode 0:0`) |
-| `243262` | `VoQuangHung_b1` | `COMPLETED` | `01:07:17` | Đạt `120/120`, tổng hợp `b1_multiframe.csv` & `B1_MULTIFRAME.md`: **+9.94% ± 1.06%** (5 reps, 16 frames) |
+| `243262` | `VoQuangHung_b1` | `COMPLETED` | `01:07:17` | Đạt `120/120`, tổng hợp `b1_multiframe.csv` & `B1_MULTIFRAME.md`: `+9.94% ± 1.06%` (còn nhiễu ở `BQSquare` QP37) |
+| `250841` | `VoQuangHung_b1_recheck` | `COMPLETED` | `~00:25:00` | Chạy lại đơn tiến trình `BQSquare` QP37 (5 reps, `core 84`): `6.08% ± 0.10%` → cập nhật `BQSquare` **`8.00% ± 0.45%`**, Overall B1 **`+9.69% ± 0.48%`** |
 
 ## 5. Việc cần làm tiếp
 
 1. ~~Theo dõi `232977`, `232978`, `243262` đến khi `b1_queue/results` đạt `120 / 120`~~ → Đã hoàn tất (`120/120`).
-2. ~~Kéo kết quả B1 về local (`data/paper_review/` và `document/paper_review/`).~~ → Đã kéo [b1_multiframe.csv](file:///E:/VVCSoftware_VTM/data/paper_review/b1_multiframe.csv) và [B1_MULTIFRAME.md](file:///E:/VVCSoftware_VTM/document/paper_review/B1_MULTIFRAME.md).
-3. Cập nhật số liệu B1 vào [paper_en.tex](file:///E:/VVCSoftware_VTM/document/paper/paper_en.tex), [paper_vi.tex](file:///E:/VVCSoftware_VTM/document/paper/paper_vi.tex), và chạy [generate_paper_assets.py](file:///E:/VVCSoftware_VTM/document/paper/generate_paper_assets.py).
+2. ~~Kéo kết quả B1 về local (`data/paper_review/` và `document/paper_review/`).~~ → Đã kéo [b1_multiframe.csv](file:///E:/VVCSoftware_VTM/data/paper_review/b1_multiframe.csv), [b1_recheck_bqsq37/](file:///E:/VVCSoftware_VTM/data/paper_review/b1_recheck_bqsq37/) và cập nhật [B1_MULTIFRAME.md](file:///E:/VVCSoftware_VTM/document/paper_review/B1_MULTIFRAME.md).
+3. ~~Cập nhật số liệu B1 vào [paper_en.tex](file:///E:/VVCSoftware_VTM/document/paper/paper_en.tex), [paper_vi.tex](file:///E:/VVCSoftware_VTM/document/paper/paper_vi.tex), và chạy [generate_paper_assets.py](file:///E:/VVCSoftware_VTM/document/paper/generate_paper_assets.py).~~ → Đã đồng bộ số liệu B1 mới nhất (`+9.69% ± 0.48%`) vào toàn bộ tài liệu trong `document/`. (Lưu ý: biên dịch lại `paper_en.pdf` / `paper_vi.pdf` cần thực hiện trên Overleaf hoặc môi trường có `pdflatex`.)
 
 ## 6. Lệnh hay dùng
 

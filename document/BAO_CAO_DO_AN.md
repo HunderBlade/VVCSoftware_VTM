@@ -206,6 +206,7 @@ Ba cờ mới được đăng ký chuẩn vào hệ thống cấu hình VTM ([En
 | **Threshold Sweep: Hybrid T=0.65** | 6 | **+6.38%** | 1.08x | +0.75% | -0.047 dB |
 | **Threshold Sweep: Hybrid T=0.55** | 6 | **+9.65%** | 1.11x | +1.11% | -0.066 dB |
 | **Threshold Sweep: Hybrid T=0.50** | 6 | **+13.16%** | 1.15x | +1.39% | -0.080 dB |
+| **Multi-frame 16f (B1, 5 reps, pinned core)** | 6 | **+9.69% ± 0.48%** | **1.11x** | +0.98% | -0.060 dB |
 | **Profiling Overhead (B3, `b3_profiling.csv`)** | 4 | **0.167%–2.108%** *(overhead)* | — | — | — |
 
 #### Phân tích bộ 34 chuỗi (`--workers 1`) theo nhóm độ phân giải & mức QP
@@ -219,45 +220,45 @@ Ba cờ mới được đăng ký chuẩn vào hệ thống cấu hình VTM ([En
 | **QP 32** | 34 | **+6.47%** *(agg)* | — | — |
 | **QP 37** | 34 | **+5.78%** *(agg)* | — | — |
 
-#### Bảng kết quả chi tiết 34 chuỗi video (Anchor vs Fast Hybrid)
+#### Bảng kết quả chi tiết 34 chuỗi video (Anchor vs Fast Hybrid, `--workers 1`)
 | STT | Tên Video | Độ phân giải | Thời gian Anchor | Thời gian Fast | % Tiết kiệm | **BD-Rate (%)** | **BD-PSNR (dB)** |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| 1 | `BasketballDrill_416x240_50.yuv` | 416x240 | 37.53s | 36.09s | +3.83% | +0.71% | -0.047 dB |
-| 2 | `BasketballDrive_416x240_50.yuv` | 416x240 | 33.09s | 32.32s | +2.32% | +1.01% | -0.064 dB |
-| 3 | `BasketballPass_416x240_50.yuv` | 416x240 | 21.77s | 19.75s | +9.30% | +0.65% | -0.042 dB |
-| 4 | `BigBuckBunny_176x144_12.yuv` | 176x144 | 7.21s | 7.15s | +0.85% | +1.06% | -0.079 dB |
-| 5 | `BigBuckBunny_176x144_24.yuv` | 176x144 | 4.55s | 4.01s | +11.91% | +1.18% | -0.095 dB |
-| 6 | `BigBuckBunny_352x288_24.yuv` | 352x288 | 10.86s | 10.37s | +4.48% | +0.46% | -0.036 dB |
-| 7 | `BQMall_416x240_60.yuv` | 416x240 | 52.92s | 38.61s | **+27.03%** | +0.93% | -0.070 dB |
-| 8 | `BQTerrace_416x240_50.yuv` | 416x240 | 45.16s | 37.05s | **+17.95%** | +0.89% | -0.069 dB |
-| 9 | `BUS_176x144_15_orig_01.yuv` *(mới)* | 176x144 | 14.66s | 13.97s | +4.71% | +0.61% | -0.048 dB |
-| 10 | `BUS_352x288_30_orig_01.yuv` *(mới)* | 352x288 | 51.09s | 52.20s | -2.18% | +0.52% | -0.043 dB |
-| 11 | `Cactus_416x240_60.yuv` | 416x240 | 59.14s | 54.05s | +8.61% | +0.89% | -0.061 dB |
-| 12 | `foreman_cif.yuv` | 352x288 | 35.22s | 30.68s | +12.87% | +1.12% | -0.056 dB |
-| 13 | `Kimono_416x240_24.yuv` | 416x240 | 56.16s | 54.72s | +2.55% | +0.61% | -0.038 dB |
-| 14 | `Mobcal_176x144_25.yuv` | 176x144 | 21.94s | 21.60s | +1.54% | +0.50% | -0.041 dB |
-| 15 | `Mobcal_176x144_50.yuv` | 176x144 | 23.65s | 23.26s | +1.65% | +0.63% | -0.048 dB |
-| 16 | `Mobcal_352x288_50.yuv` | 352x288 | 75.25s | 73.69s | +2.07% | +0.21% | -0.016 dB |
-| 17 | `MOBILE_176x144_15_orig_01.yuv` *(mới)* | 176x144 | 23.77s | 28.51s | -19.96% | +0.22% | -0.026 dB |
-| 18 | `MOBILE_352x288_30_orig_01.yuv` *(mới)* | 352x288 | 77.03s | 75.68s | +1.75% | +0.85% | -0.087 dB |
-| 19 | `Parkrun_176x144_25.yuv` | 176x144 | 26.46s | 21.55s | **+18.53%** | +0.05% | -0.001 dB |
-| 20 | `Parkrun_176x144_50.yuv` | 176x144 | 18.82s | 18.36s | +2.45% | **-0.04%** | +0.002 dB |
-| 21 | `Parkrun_352x288_50.yuv` | 352x288 | 73.79s | 67.97s | +7.88% | +0.17% | -0.015 dB |
-| 22 | `ParkScene_416x240_24.yuv` | 416x240 | 61.66s | 57.32s | +7.04% | +0.16% | -0.008 dB |
-| 23 | `S13.yuv` | 416x240 | 52.39s | 49.49s | +5.53% | +1.54% | -0.134 dB |
-| 24 | `S14.yuv` | 416x240 | 63.68s | 59.59s | +6.43% | +0.74% | -0.047 dB |
-| 25 | `S15.yuv` | 416x240 | 50.81s | 47.51s | +6.50% | +0.86% | -0.058 dB |
-| 26 | `Vidyo1_176x144_60.yuv` | 176x144 | 12.22s | 11.83s | +3.20% | +0.69% | -0.062 dB |
-| 27 | `Vidyo1_352x288_60.yuv` | 352x288 | 30.41s | 31.27s | -2.82% | +1.31% | -0.098 dB |
-| 28 | `Vidyo1_416x240_60.yuv` | 416x240 | 30.27s | 28.63s | +5.42% | +1.07% | -0.080 dB |
-| 29 | `Vidyo2_176x144_60.yuv` | 176x144 | 12.07s | 10.85s | +10.09% | +0.79% | -0.060 dB |
-| 30 | `Vidyo2_352x288_60.yuv` | 352x288 | 31.01s | 28.50s | +8.10% | +1.83% | -0.132 dB |
-| 31 | `Vidyo2_416x240_60.yuv` | 416x240 | 30.85s | 27.00s | +12.50% | +1.65% | -0.118 dB |
-| 32 | `Vidyo3_176x144_60.yuv` | 176x144 | 12.40s | 12.17s | +1.92% | +1.05% | -0.085 dB |
-| 33 | `Vidyo3_352x288_60.yuv` | 352x288 | 33.69s | 29.34s | +12.92% | +1.35% | -0.091 dB |
-| 34 | `Vidyo3_416x240_60.yuv` | 416x240 | 29.01s | 28.57s | +1.54% | +0.89% | -0.062 dB |
+| 1 | `BasketballDrill_416x240_50.yuv` | 416x240 | 12.70s | 12.18s | +4.08% | +0.74% | -0.049 dB |
+| 2 | `BasketballDrive_416x240_50.yuv` | 416x240 | 11.89s | 11.16s | +6.13% | +0.92% | -0.058 dB |
+| 3 | `BasketballPass_416x240_50.yuv` | 416x240 | 8.01s | 7.12s | **+11.16%** | +0.56% | -0.036 dB |
+| 4 | `BigBuckBunny_176x144_12.yuv` | 176x144 | 3.06s | 3.01s | +1.53% | +0.57% | -0.050 dB |
+| 5 | `BigBuckBunny_176x144_24.yuv` | 176x144 | 1.92s | 1.73s | +10.06% | **-0.24%** | +0.021 dB |
+| 6 | `BigBuckBunny_352x288_24.yuv` | 352x288 | 4.27s | 3.78s | **+11.51%** | +0.18% | -0.013 dB |
+| 7 | `BlowingBubbles_416x240_50.yuv` | 416x240 | 17.41s | 16.34s | +6.14% | +0.83% | -0.052 dB |
+| 8 | `BQMall_416x240_60.yuv` | 416x240 | 13.57s | 12.68s | +6.56% | +1.06% | -0.079 dB |
+| 9 | `BQSquare_416x240_60.yuv` | 416x240 | 14.32s | 13.46s | +6.04% | +1.69% | -0.148 dB |
+| 10 | `BQTerrace_416x240_50.yuv` | 416x240 | 12.06s | 11.26s | +6.70% | +0.87% | -0.067 dB |
+| 11 | `BUS_176x144_15_orig_01.yuv` | 176x144 | 4.39s | 4.11s | +6.31% | +0.67% | -0.053 dB |
+| 12 | `BUS_352x288_30_orig_01.yuv` | 352x288 | 16.50s | 15.85s | +3.94% | +0.39% | -0.030 dB |
+| 13 | `Cactus_416x240_60.yuv` | 416x240 | 14.25s | 13.27s | +6.90% | +0.81% | -0.055 dB |
+| 14 | `Foreman_352x288_30.yuv` | 352x288 | 10.71s | 10.35s | +3.33% | +0.53% | -0.026 dB |
+| 15 | `Kimono_416x240_24.yuv` | 416x240 | 13.20s | 12.25s | +7.17% | +0.77% | -0.048 dB |
+| 16 | `Mobcal_176x144_25.yuv` | 176x144 | 5.41s | 5.29s | +2.16% | +0.50% | -0.041 dB |
+| 17 | `Mobcal_176x144_50.yuv` | 176x144 | 5.82s | 5.59s | +3.94% | +0.63% | -0.048 dB |
+| 18 | `Mobcal_352x288_50.yuv` | 352x288 | 19.01s | 18.46s | +2.90% | +0.21% | -0.016 dB |
+| 19 | `MOBILE_176x144_15_orig_01.yuv` | 176x144 | 5.53s | 5.48s | +0.88% | +0.22% | -0.026 dB |
+| 20 | `MOBILE_352x288_30_orig_01.yuv` | 352x288 | 19.47s | 18.55s | +4.76% | +0.77% | -0.079 dB |
+| 21 | `Parkrun_176x144_25.yuv` | 176x144 | 5.78s | 5.43s | +6.14% | +0.11% | -0.009 dB |
+| 22 | `Parkrun_176x144_50.yuv` | 176x144 | 5.56s | 5.28s | +5.04% | **-0.03%** | +0.001 dB |
+| 23 | `Parkrun_352x288_50.yuv` | 352x288 | 20.16s | 19.62s | +2.71% | +0.20% | -0.018 dB |
+| 24 | `ParkScene_416x240_24.yuv` | 416x240 | 14.81s | 14.11s | +4.71% | +0.25% | -0.014 dB |
+| 25 | `RaceHorses_416x240_30.yuv` | 416x240 | 14.16s | 13.27s | +6.29% | +0.81% | -0.054 dB |
+| 26 | `Vidyo1_176x144_60.yuv` | 176x144 | 3.73s | 3.45s | +7.43% | +0.65% | -0.056 dB |
+| 27 | `Vidyo1_352x288_60.yuv` | 352x288 | 9.19s | 8.72s | +5.14% | +1.23% | -0.092 dB |
+| 28 | `Vidyo1_416x240_60.yuv` | 416x240 | 8.87s | 8.14s | +8.30% | +1.13% | -0.086 dB |
+| 29 | `Vidyo2_176x144_60.yuv` | 176x144 | 3.47s | 3.30s | +4.96% | +1.20% | -0.088 dB |
+| 30 | `Vidyo2_352x288_60.yuv` | 352x288 | 9.15s | 8.37s | +8.59% | +1.57% | -0.113 dB |
+| 31 | `Vidyo2_416x240_60.yuv` | 416x240 | 8.81s | 7.88s | **+10.50%** | +1.58% | -0.113 dB |
+| 32 | `Vidyo3_176x144_60.yuv` | 176x144 | 3.74s | 3.49s | +6.74% | +1.05% | -0.085 dB |
+| 33 | `Vidyo3_352x288_60.yuv` | 352x288 | 9.57s | 8.82s | +7.84% | +0.77% | -0.052 dB |
+| 34 | `Vidyo3_416x240_60.yuv` | 416x240 | 8.99s | 8.44s | +6.15% | +0.53% | -0.037 dB |
 
-> **Nhận xét kỹ thuật:** Với bộ lọc MPM + mô hình Track A không rò rỉ dữ liệu (`extra_y4m`, ngưỡng AI `0.60`), bản Hybrid đạt **+8.81%** tiết kiệm trên 18 chuỗi Modified CTC unseen (**+0.73%** BD-Rate) và **+5.96%** trên 34 chuỗi (**+0.70%** BD-Rate). Ngoài ra, Phase 0 (`227784`) đã xác nhận **16/16 trường hợp bit-exact** (`cmp -s` + `SHA-256`) khi tắt cả hai cờ, và B3 profiling xác nhận tổng overhead Sobel + RF chỉ chiếm **0.167%–2.108%** thời gian user. Bảng chi tiết 34 chuỗi xem tại [document/paper_review/BENCHMARK_34SEQ_W1.md](file:///E:/VVCSoftware_VTM/document/paper_review/BENCHMARK_34SEQ_W1.md).
+> **Nhận xét kỹ thuật:** Với bộ lọc MPM + mô hình Track A không rò rỉ dữ liệu (`extra_y4m`, ngưỡng AI `0.60`), bản Hybrid đạt **+8.81%** tiết kiệm trên 18 chuỗi Modified CTC unseen (**+0.73%** BD-Rate), **+5.96%** trên 34 chuỗi (**+0.70%** BD-Rate, toàn bộ 34/34 chuỗi đều tiết kiệm thời gian dương từ `+0.88%` đến `+11.51%`), và **+9.69% ± 0.48%** (**+0.98%** BD-Rate) trong kiểm chứng đa frame 16 frame lặp 5 lần ghim lõi (B1, kèm recheck `250841`). Ngoài ra, Phase 0 (`227784`) đã xác nhận **16/16 trường hợp bit-exact** (`cmp -s` + `SHA-256`) khi tắt cả hai cờ, và B3 profiling xác nhận tổng overhead Sobel + RF chỉ chiếm **0.167%–2.108%** thời gian user. Bảng chi tiết xem tại [document/paper_review/BENCHMARK_34SEQ_W1.md](file:///E:/VVCSoftware_VTM/document/paper_review/BENCHMARK_34SEQ_W1.md) và [document/paper_review/B1_MULTIFRAME.md](file:///E:/VVCSoftware_VTM/document/paper_review/B1_MULTIFRAME.md).
 
 ---
 
@@ -279,7 +280,7 @@ Xem chi tiết tại [document/HUONG_DAN_DU_AN.md](file:///E:/VVCSoftware_VTM/do
 - Làm sạch cấu trúc thư mục dự án, hợp nhất một file `EncoderApp.exe` điều khiển linh hoạt qua `--FastSobelIntra` và `--FastAIQTMT`.
 - Sửa triệt để các lỗi trong `IntraSearch.cpp`, `EncCu.cpp`, `train_cu_model.py`, `extract_dataset.py`, và `benchmark_sobel.py`.
 - Chuẩn hóa bộ dữ liệu sạch cân bằng 4 QP (`80,000` mẫu từ 21 chuỗi `extra_y4m` tách biệt theo `GroupShuffleSplit`) và nhúng thành công tập hợp 12 cây RandomForest C++ (Test Acc **79.22%** @0.50, Val SPLIT Recall **97.42%** @0.60, `qp` importance **0.0587**).
-- Đạt **+0.70% BD-Rate** (`-0.052 dB` BD-PSNR) và **+5.96%** tiết kiệm thời gian trung bình (đỉnh **+11.51%**) trên **34/34 chuỗi video** (`--workers 1`), đồng thời đạt **+8.81%** (`+0.73%` BD-Rate) trên **18 chuỗi JVET CTC** và **+6.73%** (`+0.11%` BD-Rate) trên **2 chuỗi UHD 4K**.
+- Đạt **+0.70% BD-Rate** (`-0.052 dB` BD-PSNR) và **+5.96%** tiết kiệm thời gian trung bình (đỉnh **+11.51%**) trên **34/34 chuỗi video** (`--workers 1`), **+8.81%** (`+0.73%` BD-Rate) trên **18 chuỗi JVET CTC**, **+6.73%** (`+0.11%` BD-Rate) trên **2 chuỗi UHD 4K**, và **+9.69% ± 0.48%** (`+0.98%` BD-Rate) trong kiểm chứng đa frame 16 frame lặp 5 lần ghim lõi (B1).
 
 ### 8.2. Hướng phát triển (Giai đoạn 2 & 3)
 1. **Tỉa hướng phân chia MTT (`BTH/TTH` vs `BTV/TTV`):** Khai thác mô hình đa lớp để loại bỏ sớm nhánh chia ngang hoặc chia dọc khi xác suất hướng đối nghịch thấp — chìa khóa đẩy mức tiết kiệm thời gian lên **25–45%** ngay cả trên các chuỗi kết cấu dày (`MOBILE`, `BUS`) mà vẫn giữ BD-Rate quanh **1.5–2.0%**.
