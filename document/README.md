@@ -7,6 +7,7 @@ Toàn bộ tài liệu dự án, báo cáo thực nghiệm, hướng dẫn vận
 ```text
 document/
 ├── README.md                          # Trang chỉ mục tài liệu (file này)
+├── thesis/                            # Báo cáo đồ án tốt nghiệp hoàn chỉnh (.docx, .md, figures/)
 ├── reports/                           # Báo cáo tổng hợp & kết quả đồ án
 ├── guides/                            # Hướng dẫn vận hành dự án & nhật ký HPC
 ├── paper/                             # Mã nguồn LaTeX (EN/VI), hình vẽ, script sinh asset
@@ -16,8 +17,9 @@ document/
 
 ## Danh mục tài liệu chính
 
-### 1. Báo cáo (`reports/`)
-- [BAO_CAO_DO_AN.md](reports/BAO_CAO_DO_AN.md) — Báo cáo đồ án đầy đủ.
+### 1. Báo cáo (`reports/` & `thesis/`)
+- [BAO_CAO_DO_AN_TOT_NGHIEP.docx](thesis/BAO_CAO_DO_AN_TOT_NGHIEP.docx) / [BAO_CAO_DO_AN_TOT_NGHIEP.md](thesis/BAO_CAO_DO_AN_TOT_NGHIEP.md) — Báo cáo đồ án tốt nghiệp đầy đủ (5 chương, chuẩn khuôn Word + Markdown nguồn).
+- [BAO_CAO_DO_AN.md](reports/BAO_CAO_DO_AN.md) — Báo cáo đồ án tóm tắt kỹ thuật.
 - [BAO_CAO_SO_SANH_VTM.md](reports/BAO_CAO_SO_SANH_VTM.md) — Báo cáo so sánh chi tiết với VTM 23.0 gốc.
 - [PAPER_REVIEW_SUMMARY.md](reports/PAPER_REVIEW_SUMMARY.md) — Tổng hợp kết quả thực nghiệm (Track A, Phase 0, B1, B2, B3).
 
