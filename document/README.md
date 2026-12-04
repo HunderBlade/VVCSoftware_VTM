@@ -23,6 +23,7 @@ document/
 
 ### 2. Hướng dẫn & Nhật ký (`guides/`)
 - [HUONG_DAN_DU_AN.md](guides/HUONG_DAN_DU_AN.md) — Hướng dẫn cài đặt, biên dịch và vận hành dự án.
+- [QA_BAO_VE_DO_AN.md](guides/QA_BAO_VE_DO_AN.md) — Bộ 38 câu hỏi & trả lời bảo vệ đồ án tốt nghiệp (kèm Cheat-sheet số liệu).
 - [HPC_SESSION_LOG.md](guides/HPC_SESSION_LOG.md) — Nhật ký thực nghiệm trên cụm Slurm HPC.
 - [HUONG_DAN_KET_NOI_HPC.pdf](guides/HUONG_DAN_KET_NOI_HPC.pdf) — Tài liệu hướng dẫn kết nối HPC.
 
