@@ -20,6 +20,7 @@ document/
 ### 1. Báo cáo (`reports/` & `thesis/`)
 - [BAO_CAO_DO_AN_TOT_NGHIEP.docx](thesis/BAO_CAO_DO_AN_TOT_NGHIEP.docx) / [BAO_CAO_DO_AN_TOT_NGHIEP.md](thesis/BAO_CAO_DO_AN_TOT_NGHIEP.md) — Báo cáo đồ án tốt nghiệp đầy đủ (5 chương, chuẩn khuôn Word + Markdown nguồn).
 - [SLIDE_BAO_VE_DO_AN.pptx](thesis/SLIDE_BAO_VE_DO_AN.pptx) — Slide thuyết trình bảo vệ đồ án tốt nghiệp (18 slide 16:9 kèm Speaker Notes).
+- [KICH_BAN_THUYET_TRINH.md](thesis/KICH_BAN_THUYET_TRINH.md) — Kịch bản thuyết trình chi tiết cho 18 slide (~15–17 phút, kèm mẹo trả lời nhanh).
 - [BAO_CAO_DO_AN.md](reports/BAO_CAO_DO_AN.md) — Báo cáo đồ án tóm tắt kỹ thuật.
 - [BAO_CAO_SO_SANH_VTM.md](reports/BAO_CAO_SO_SANH_VTM.md) — Báo cáo so sánh chi tiết với VTM 23.0 gốc.
 - [PAPER_REVIEW_SUMMARY.md](reports/PAPER_REVIEW_SUMMARY.md) — Tổng hợp kết quả thực nghiệm (Track A, Phase 0, B1, B2, B3).
