@@ -7,7 +7,8 @@ Reference software is useful in aiding users of a video coding standard to estab
 
 The software has been jointly developed by the ITU-T Video Coding Experts Group (VCEG, Question 6 of ITU-T Study Group 16) and the ISO/IEC Moving Picture Experts Group (MPEG Joint Video Coding Team(s) with ITU-T SG 16, Working Group 5 of Subcommittee 29 of ISO/IEC Joint Technical Committee 1).
 
-A software manual, which contains usage instructions, can be found in the "doc" subdirectory of this software package.
+A software manual, which contains usage instructions, can be found in the "document/vtm_ref" subdirectory of this software package.
+For project reports, guides, and paper assets, see [document/README.md](document/README.md).
 
 The source code is stored in a Git repository. The most recent version can be retrieved using the following commands:
 ```bash

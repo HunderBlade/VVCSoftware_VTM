@@ -14,7 +14,7 @@ deploy
 *.bbl
 *.pyc
 /out/
-/doc/_minted-software-manual/
+/document/vtm_ref/_minted-software-manual/
 /.idea/
 /cmake-build-*/
 __pycache__/
@@ -28,3 +28,5 @@ VideoSequences/
 vvc_cu_dataset.csv
 graphify-out/
 so_sanh/
+.agents
+.specify

@@ -64,11 +64,11 @@ build_vc192x:
 build_software-manual:
    extends: .build_template
    script:
-      - cd doc
+      - cd document/vtm_ref
       - make clean
       - make
    artifacts:
     paths:
-      - doc/software-manual.pdf
+      - document/vtm_ref/software-manual.pdf
    tags:
       - pdflatex

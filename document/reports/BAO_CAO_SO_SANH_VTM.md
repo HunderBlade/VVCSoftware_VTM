@@ -29,7 +29,7 @@ flowchart LR
 | **Phần lõi chuẩn VVC không sửa** | **100%** | `CommonLib/` (`0` sửa), `DecoderLib/` (`0` sửa), `Utilities/` (`0` sửa), `cfg/` (`0` sửa) | Bảo đảm **100% tương thích chuẩn ITU-T H.266 / VVC** |
 | **Cấu hình Git** | **1** | [.gitignore](file:///E:/VVCSoftware_VTM/.gitignore) (`+11/-0` dòng) | Bỏ qua file dữ liệu nặng, thư mục build, `VideoSequences/`, `so_sanh/`, `graphify-out/` |
 | **Script chạy nhanh (`.bat`)** | **3** | [build.bat](file:///E:/VVCSoftware_VTM/build.bat), [run_test.bat](file:///E:/VVCSoftware_VTM/run_test.bat), [play_video.bat](file:///E:/VVCSoftware_VTM/play_video.bat) | Biên dịch, kiểm thử nhanh và mở trình xem video chỉ bằng 1 click |
-| **Thư mục & công cụ mới** | **4** | [scripts/](file:///E:/VVCSoftware_VTM/scripts) (Python + `hpc/`), [data/](file:///E:/VVCSoftware_VTM/data), [document/](file:///E:/VVCSoftware_VTM/document) (`paper/`, `paper_review/`), [VideoSequences/](file:///E:/VVCSoftware_VTM/VideoSequences) | Trích xuất dữ liệu, huấn luyện AI, benchmark tự động (local & Slurm HPC) và tài liệu |
+| **Thư mục & công cụ mới** | **4** | [scripts/](file:///E:/VVCSoftware_VTM/scripts) (Python + `hpc/`), [data/](file:///E:/VVCSoftware_VTM/data), [document/](file:///E:/VVCSoftware_VTM/document) (`reports/`, `guides/`, `paper/`, `paper_review/`, `vtm_ref/`), [VideoSequences/](file:///E:/VVCSoftware_VTM/VideoSequences) | Trích xuất dữ liệu, huấn luyện AI, benchmark tự động (local & Slurm HPC) và tài liệu |
 
 ---
 
@@ -128,7 +128,7 @@ flowchart LR
     H --> B["build.bat<br/>(Biên dịch EncoderApp.exe AVX2)"]
     B --> BM["scripts/benchmark_sobel.py<br/>+ bd_rate.py"]
     V --> BM
-    BM --> R["document/paper_review/PAPER_REVIEW_SUMMARY.md<br/>+ data/paper_review/*.csv"]
+    BM --> R["document/reports/PAPER_REVIEW_SUMMARY.md<br/>+ data/paper_review/*.csv"]
 ```
 
 | Script / Tệp | Chức năng chính (giải thích đơn giản) |
@@ -168,4 +168,4 @@ flowchart LR
 > - **Điểm mạnh:** Bảo toàn chất lượng nén xuất sắc (`+0.70%` BD-Rate trên 34 chuỗi, `+0.73%` trên 18 chuỗi JVET CTC unseen, `+0.11%` trên UHD 4K), huấn luyện hoàn toàn không rò rỉ dữ liệu (`extra_y4m`), code sạch, tách biệt rõ ràng, không chạm `CommonLib`/`DecoderLib`, bật/tắt tức thời qua 3 cờ CLI.
 > - **Điểm hạn chế hiện tại:** Hiện mới tối ưu nhánh `NO_SPLIT` ở khối $16\times 16$–$32\times 32$ trong Intra-only (`AI`). Hướng mở rộng tiếp theo là tỉa hướng chia ngang/dọc (`BTH/TTH` vs `BTV/TTV`), hỗ trợ khối $64\times 64$ CTU, tối ưu SIMD AVX2 cho trích xuất đặc trưng và mở rộng sang Inter-frame (RA/LDB).
 
-Chi tiết bảng số liệu đầy đủ xem tại [document/paper_review/PAPER_REVIEW_SUMMARY.md](file:///E:/VVCSoftware_VTM/document/paper_review/PAPER_REVIEW_SUMMARY.md), [document/paper_review/BENCHMARK_34SEQ_W1.md](file:///E:/VVCSoftware_VTM/document/paper_review/BENCHMARK_34SEQ_W1.md) và [data/paper_review/](file:///E:/VVCSoftware_VTM/data/paper_review).
+Chi tiết bảng số liệu đầy đủ xem tại [document/reports/PAPER_REVIEW_SUMMARY.md](file:///E:/VVCSoftware_VTM/document/reports/PAPER_REVIEW_SUMMARY.md), [document/paper_review/BENCHMARK_34SEQ_W1.md](file:///E:/VVCSoftware_VTM/document/paper_review/BENCHMARK_34SEQ_W1.md) và [data/paper_review/](file:///E:/VVCSoftware_VTM/data/paper_review).

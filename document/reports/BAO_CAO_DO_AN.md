@@ -69,12 +69,13 @@ E:\VVCSoftware_VTM\
 │       ├── cu_early_split_model.joblib
 │       └── cu_qtmt_multiclass_model.joblib
 │
-├── doc/                                  # Tài liệu tham chiếu chính thức từ JVET VTM
-├── document/                             # Tài liệu báo cáo & hướng dẫn đồ án
-│   ├── BAO_CAO_DO_AN.md                  # Báo cáo đồ án (tài liệu này)
-│   ├── paper_review/                     # Báo cáo thực nghiệm Track A, B2, B3 & PAPER_REVIEW_SUMMARY.md
-│   ├── HUONG_DAN_DU_AN.md                # Hướng dẫn kỹ thuật & vận hành dự án
-│   └── HuongDan_VideoCoding.pdf          # Đề cương đề tài gốc
+├── document/                             # Toàn bộ tài liệu dự án & tham chiếu VTM
+│   ├── README.md                         # Trang chỉ mục tài liệu
+│   ├── reports/                          # Báo cáo tổng hợp (BAO_CAO_DO_AN, BAO_CAO_SO_SANH_VTM, PAPER_REVIEW_SUMMARY)
+│   ├── guides/                           # Hướng dẫn dự án, nhật ký HPC & tài liệu kết nối HPC
+│   ├── paper/                            # Mã nguồn LaTeX (EN/VI), figures, generate_paper_assets.py
+│   ├── paper_review/                     # Báo cáo thực nghiệm chi tiết Track A, B1, B2, B3
+│   └── vtm_ref/                          # Tài liệu tham chiếu chính thức từ JVET VTM (trước đây là doc/)
 │
 ├── scripts/                              # 5 module Python tự động hóa
 │   ├── extract_dataset.py                # Trích xuất dữ liệu CU chuẩn Anchor (auto env + -fs 60)
@@ -191,7 +192,7 @@ Ba cờ mới được đăng ký chuẩn vào hệ thống cấu hình VTM ([En
 
 ### 6.2. Benchmark đơn luồng Track A (`--workers 1`, `--mode hybrid`)
 - **Cấu hình:** `EncoderAppStatic` bản Anchor (`0/0`) vs bản Hybrid (`1/1`) trên **18 chuỗi JVET CTC (100% unseen)**, **2 chuỗi UHD 4K Xiph (100% unseen)**, **34 chuỗi benchmark**, và **6 chuỗi Ablation / Threshold Sweep**, 4 mức QP `[22, 27, 32, 37]`, `--frame_skip 60`, `--frames 1`, `--workers 1`, đo theo `[user]` CPU time, tính BD-Rate/BD-PSNR bằng PCHIP ([benchmark_sobel.py](file:///E:/VVCSoftware_VTM/scripts/benchmark_sobel.py)).
-- **Nguồn dữ liệu:** [data/paper_review/](file:///E:/VVCSoftware_VTM/data/paper_review), [document/paper_review/PAPER_REVIEW_SUMMARY.md](file:///E:/VVCSoftware_VTM/document/paper_review/PAPER_REVIEW_SUMMARY.md) và [document/paper_review/BENCHMARK_34SEQ_W1.md](file:///E:/VVCSoftware_VTM/document/paper_review/BENCHMARK_34SEQ_W1.md).
+- **Nguồn dữ liệu:** [data/paper_review/](file:///E:/VVCSoftware_VTM/data/paper_review), [document/reports/PAPER_REVIEW_SUMMARY.md](file:///E:/VVCSoftware_VTM/document/reports/PAPER_REVIEW_SUMMARY.md) và [document/paper_review/BENCHMARK_34SEQ_W1.md](file:///E:/VVCSoftware_VTM/document/paper_review/BENCHMARK_34SEQ_W1.md).
 
 #### Tổng hợp kết quả Track A (`--workers 1`)
 | Bộ thử nghiệm | Số chuỗi | Tiết kiệm thời gian TB | Tăng tốc | **BD-Rate TB** | **BD-PSNR TB** |
@@ -264,7 +265,7 @@ Ba cờ mới được đăng ký chuẩn vào hệ thống cấu hình VTM ([En
 
 ## 7. HƯỚNG DẪN VẬN HÀNH TÓM TẮT
 
-Xem chi tiết tại [document/HUONG_DAN_DU_AN.md](file:///E:/VVCSoftware_VTM/document/HUONG_DAN_DU_AN.md). Các lệnh cốt lõi:
+Xem chi tiết tại [document/guides/HUONG_DAN_DU_AN.md](file:///E:/VVCSoftware_VTM/document/guides/HUONG_DAN_DU_AN.md). Các lệnh cốt lõi:
 - **Biên dịch Release:** `build.bat`
 - **Quick test & kiểm tra giải mã:** `run_test.bat`
 - **Huấn luyện lại mô hình & cập nhật C++ header:** `python scripts\train_cu_model.py`

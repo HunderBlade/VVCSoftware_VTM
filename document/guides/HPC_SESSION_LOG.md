@@ -127,7 +127,7 @@ Dự kiến xong khoảng 01:00 ngày 2026-11-29.
 ## 4.5. Cập nhật 2026-11-29 01:50 (conversation `f5680c2d-3b1b-4d34-911a-29803bf70d8b`)
 
 - Job 193209 COMPLETED (8:09:10). Hybrid T=0.60: +8.02% / BD-Rate +0.90% / -0.055 dB; T=0.55: +8.21% / +1.01% / -0.059 dB; T=0.50: +9.32% / +1.10% / -0.065 dB.
-- Đã kéo `paper_review/` (csv + md) về local và viết bản tổng hợp `document/paper_review/PAPER_REVIEW_SUMMARY.md`. Bản HPC của `benchmark_sobel.py` được lưu ở local thành `scripts/benchmark_sobel_hpc.py`.
+- Đã kéo `paper_review/` (csv + md) về local và viết bản tổng hợp `document/reports/PAPER_REVIEW_SUMMARY.md` (trước đây đặt tại `document/paper_review/`). Bản HPC của `benchmark_sobel.py` được lưu ở local thành `scripts/benchmark_sobel_hpc.py`.
 - Đã `scancel 192566` (job train cũ bị treo).
 - **Phát hiện:** chạy 4 workers làm thời gian CPU tăng khoảng 1.85 lần và thổi phồng % tiết kiệm (Traffic: 31.78% khi chạy 4w so với 9.06% khi chạy 1w; BD-Rate không đổi). Vì vậy đã submit chạy lại ở chế độ đơn luồng:
   - **198448** `VoQuangHung_jvet_ctc_w1`: 18 chuỗi, `--workers 1` → `benchmark_jvet_ctc_18seq_w1.csv`, `BENCHMARK_JVET_CTC_18SEQ_W1.md`, log `logs/jvet_ctc_w1_198448.out`. Dự kiến mất khoảng 4-5 giờ.

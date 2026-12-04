@@ -29,16 +29,19 @@ E:\VVCSoftware_VTM\
 │   ├── benchmark_results.csv             # Số liệu đo chi tiết 34 video x 4 QP
 │   └── models/                           # Mô hình scikit-learn đã lưu (.joblib)
 │
-├── doc/                                  # Tài liệu kỹ thuật gốc của VTM / JVET
-├── document/                             # Tài liệu báo cáo, paper & hướng dẫn đồ án
-│   ├── BAO_CAO_DO_AN.md                  # Báo cáo đồ án đầy đủ
-│   ├── BAO_CAO_SO_SANH_VTM.md            # Báo cáo so sánh chi tiết với VTM 23.0 gốc
-│   ├── HPC_SESSION_LOG.md                # Nhật ký thực nghiệm trên Slurm HPC
-│   ├── HUONG_DAN_DU_AN.md                # Tài liệu hướng dẫn vận hành (file này)
-│   ├── NEXT_SESSION_TODO.md              # Checklist bàn giao & công việc tiếp theo
-│   ├── PAPER_REVISION_PLAN.md            # Kế hoạch chỉnh sửa bài báo theo phản biện
+├── document/                             # Toàn bộ tài liệu báo cáo, hướng dẫn, paper & tham chiếu VTM
+│   ├── README.md                         # Trang chỉ mục tài liệu
+│   ├── reports/                          # Báo cáo tổng hợp
+│   │   ├── BAO_CAO_DO_AN.md              # Báo cáo đồ án đầy đủ
+│   │   ├── BAO_CAO_SO_SANH_VTM.md        # Báo cáo so sánh chi tiết với VTM 23.0 gốc
+│   │   └── PAPER_REVIEW_SUMMARY.md       # Tổng hợp kết quả thực nghiệm (Track A, B1, B2, B3)
+│   ├── guides/                           # Tài liệu hướng dẫn & nhật ký
+│   │   ├── HUONG_DAN_DU_AN.md            # Tài liệu hướng dẫn vận hành (file này)
+│   │   ├── HPC_SESSION_LOG.md            # Nhật ký thực nghiệm trên Slurm HPC
+│   │   └── HUONG_DAN_KET_NOI_HPC.pdf     # Tài liệu hướng dẫn kết nối HPC
 │   ├── paper/                            # Mã nguồn LaTeX (EN/VI), figures, generate_paper_assets.py
-│   └── paper_review/                     # Báo cáo thực nghiệm Track A, B2, B3 & PAPER_REVIEW_SUMMARY.md
+│   ├── paper_review/                     # 12 báo cáo thực nghiệm chi tiết (Track A, B1, B2, B3)
+│   └── vtm_ref/                          # Tài liệu kỹ thuật gốc của VTM / JVET (trước đây là doc/)
 │
 ├── scripts/                              # Bộ script Python & Slurm HPC
 │   ├── extract_dataset.py                # Trích xuất dữ liệu CU chuẩn Anchor
@@ -175,4 +178,4 @@ Hỗ trợ tự động quét danh sách 34 video trong `VideoSequences/`, tua t
 - **UHD 4K Xiph (2 chuỗi, 100% unseen):** Tiết kiệm **+6.73%** (**1.07x**), BD-Rate **+0.11%**, BD-PSNR **-0.004 dB**.
 - **Bộ 34 chuỗi (CIF/QCIF/WQVGA):** Tiết kiệm **+5.96%** (**1.06x**), BD-Rate **+0.70%**, BD-PSNR **-0.052 dB**.
 - **Kiểm chứng đa frame (B1, 16 frame, 5 reps ghim lõi, 6 chuỗi):** Tiết kiệm **+9.69% ± 0.48%** (**1.11x**), BD-Rate **+0.98%**, BD-PSNR **-0.060 dB**; overhead Sobel + RF (B3): **0.167%–2.108%**.
-- Chi tiết xem tại [document/paper_review/PAPER_REVIEW_SUMMARY.md](file:///E:/VVCSoftware_VTM/document/paper_review/PAPER_REVIEW_SUMMARY.md), [document/paper_review/BENCHMARK_34SEQ_W1.md](file:///E:/VVCSoftware_VTM/document/paper_review/BENCHMARK_34SEQ_W1.md) và [document/BAO_CAO_DO_AN.md](file:///E:/VVCSoftware_VTM/document/BAO_CAO_DO_AN.md).
+- Chi tiết xem tại [document/reports/PAPER_REVIEW_SUMMARY.md](file:///E:/VVCSoftware_VTM/document/reports/PAPER_REVIEW_SUMMARY.md), [document/paper_review/BENCHMARK_34SEQ_W1.md](file:///E:/VVCSoftware_VTM/document/paper_review/BENCHMARK_34SEQ_W1.md) và [document/reports/BAO_CAO_DO_AN.md](file:///E:/VVCSoftware_VTM/document/reports/BAO_CAO_DO_AN.md).
