@@ -428,6 +428,7 @@ protected:
   bool      m_useFastLCTU;
   bool      m_usePbIntraFast;
   bool      m_useFastSobelIntra;
+  double    m_sobelSharpnessThresh;
   bool      m_useFastAIQTMT;
   double    m_fastAIQTMTThresh;
   bool      m_useAMaxBT;

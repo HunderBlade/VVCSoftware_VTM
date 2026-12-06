@@ -840,6 +840,7 @@ void EncApp::xInitLibCfg( int layerIdx )
   m_cEncLib.setMergeRdCandQuotaGpm                               ( m_mergeRdCandQuotaGpm );
   m_cEncLib.setUsePbIntraFast                                    ( m_usePbIntraFast );
   m_cEncLib.setUseFastSobelIntra                                 ( m_useFastSobelIntra );
+  m_cEncLib.setSobelSharpnessThresh                              ( m_sobelSharpnessThresh );
   m_cEncLib.setUseFastAIQTMT                                     ( m_useFastAIQTMT );
   m_cEncLib.setFastAIQTMTThresh                                  ( m_fastAIQTMTThresh );
   m_cEncLib.setUseAMaxBT                                         ( m_useAMaxBT );

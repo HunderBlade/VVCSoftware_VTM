@@ -417,6 +417,7 @@ protected:
   int       m_mergeRdCandQuotaGpm;
   bool      m_usePbIntraFast;
   bool      m_useFastSobelIntra = true;
+  double    m_sobelSharpnessThresh = 0.28;
   bool      m_useFastAIQTMT     = true;
   double    m_fastAIQTMTThresh  = 0.60;
   bool      m_useAMaxBT;
@@ -1603,6 +1604,8 @@ public:
   bool      getUsePbIntraFast               () const         { return m_usePbIntraFast; }
   void      setUseFastSobelIntra            ( bool  n )      { m_useFastSobelIntra = n; }
   bool      getUseFastSobelIntra            () const         { return m_useFastSobelIntra; }
+  void      setSobelSharpnessThresh         ( double v )     { m_sobelSharpnessThresh = v; }
+  double    getSobelSharpnessThresh         () const         { return m_sobelSharpnessThresh; }
   void      setUseFastAIQTMT                ( bool  n )      { m_useFastAIQTMT = n; }
   bool      getUseFastAIQTMT                () const         { return m_useFastAIQTMT; }
   void      setFastAIQTMTThresh             ( double v )     { m_fastAIQTMTThresh = v; }

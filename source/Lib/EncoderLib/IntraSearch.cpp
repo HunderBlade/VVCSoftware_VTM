@@ -110,7 +110,7 @@ static int mapEdgeVectorToVvcIntraMode(int gx, int gy)
   return mode;
 }
 
-static void deriveSobelIntraModes(const PelBuf& orgBuf, int qp, int bitDepth, double frameAvgGrad, std::vector<uint32_t>& candModes)
+static void deriveSobelIntraModes(const PelBuf& orgBuf, int qp, int bitDepth, double frameAvgGrad, double sharpnessThresh, std::vector<uint32_t>& candModes)
 {
   candModes.clear();
   candModes.push_back(PLANAR_IDX); // Chế độ 0: Planar
@@ -200,7 +200,7 @@ static void deriveSobelIntraModes(const PelBuf& orgBuf, int qp, int bitDepth, do
   double rSharpness = (totalGradient > 0.0) ? (maxWeight / totalGradient) : 0.0;
 
   std::vector<int> offsets;
-  if (rSharpness >= 0.28)
+  if (rSharpness >= sharpnessThresh)
   {
     offsets = { 0, -1, 1 };
   }
@@ -892,7 +892,7 @@ bool IntraSearch::estIntraPredLumaQT(CodingUnit &cu, Partitioner &partitioner, c
 
               int qp = (cu.qp >= 0) ? cu.qp : (cu.slice ? cu.slice->getSliceQp() : 32);
               std::vector<uint32_t> testModes;
-              deriveSobelIntraModes(piOrg, qp, bitDepth, m_sobelFrameAvgGrad, testModes);
+              deriveSobelIntraModes(piOrg, qp, bitDepth, m_sobelFrameAvgGrad, m_pcEncCfg->getSobelSharpnessThresh(), testModes);
 
               // Preserve MPMs on reference line 0 so probable modes are never dropped
               unsigned mpmList[NUM_MOST_PROBABLE_MODES];
