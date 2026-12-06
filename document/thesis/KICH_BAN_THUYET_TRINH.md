@@ -94,8 +94,8 @@
 > "Ở Phương pháp 1 trong `IntraSearch.cpp`, thay vì quét 67 chế độ bằng SATD, thuật toán dùng toán tử Sobel 3×3 qua 5 cơ chế chính như trên slide:
 > 1. **Chuẩn hóa 10-bit:** Độ lớn gradient được nhân với `0,25 × 2^(8−B)` để đưa từ thang 10-bit của VTM về thang 8-bit chuẩn.
 > 2. **Bộ đệm POC an toàn luồng:** Trung bình gradient toàn khung hình chỉ tính 1 lần cho mỗi ảnh và lưu vào biến thành viên của `IntraSearch`, không dùng biến `static`.
-> 3. **Ngưỡng động:** Các ngưỡng khối phẳng và điểm ảnh biên tự co giãn theo cả `QP` và độ phức tạp khung hình; khối phẳng được rút gọn ngay về 5 chế độ cơ bản.
-> 4. **Ánh xạ chính xác qua `kAngTable[17]`:** Từ vector cạnh `(-Gy, Gx)`, thuật toán đối chiếu độ dốc trực tiếp với bảng góc chuẩn VVC để chọn hướng chính `M*` cùng `±1` hoặc `±2` tùy độ sắc nét `R`.
+> 3. **Ngưỡng động thích ứng (`sQp`, `sContent`, `thPixel`, `thFlat`):** Thay vì một ngưỡng cứng dễ cắt nhầm ở cảnh đơn giản hoặc kém hiệu quả ở cảnh nhiễu, các ngưỡng tự co giãn theo cả mức nén `QP` lẫn độ phức tạp của khung hình; khối phẳng được rút gọn ngay về 5 chế độ cơ bản.
+> 4. **Ánh xạ chính xác qua `kAngTable[17]`:** Do VVC chia 65 góc theo độ dốc phi tuyến chứ không đều theo độ, thuật toán tra trực tiếp tỷ lệ cạnh trên bảng chuẩn `kAngTable[17]` thay vì `atan2()` chậm và bị lệch góc. Khi hướng chính `M*` chiếm từ `28%` tổng năng lượng trở lên (`rSharpness ≥ 0,28`), chỉ giữ 3 góc `{M*, M* ± 1}`; ngược lại khi vân phức tạp thì mở rộng ra 5 góc `{M*, M* ± 1, M* ± 2}`.
 > 5. **Bảo toàn MPM:** Luôn hợp nhất tối đa **6 chế độ MPM** từ Reference Line 0, bù dự phòng nếu thiếu, và bỏ qua vòng tinh chỉnh mode lẻ lần 2."
 
 ---
@@ -120,7 +120,7 @@
 >
 > Ở biểu đồ (a), ba đặc trưng đóng góp nhiều nhất là độ lệch chuẩn (`28,4%`), phương sai (`26,5%`) và tổng gradient (`17,2%`); đặc biệt biến **`qp` đứng thứ 5 (`5,9%`)**, chứng tỏ việc cân bằng 4 mức QP là thực sự cần thiết. Tại ngưỡng mặc định `0,50`, mô hình đạt Test Accuracy **79,22%** và **AUC = 0,8524**.
 >
-> Tuy nhiên, trong nén video, dự đoán nhầm một khối cần chia thành `NO_SPLIT` gây tăng BD-Rate nặng hơn nhiều so với việc bỏ lỡ cơ hội dừng sớm. Vì vậy, như biểu đồ (b), em quét ngưỡng bất đối xứng trên tập Validation và chọn điểm **`τ = 0,60`**: tại đây tỉ lệ giữ lại các phép chia thật (`SPLIT Recall`) tăng lên **97,42%** và độ chính xác dừng sớm (`NO_SPLIT Precision`) đạt **82,70%**, trên tập Held-out Test đạt **83,36%**."
+> Một câu hỏi quan trọng là: sai ~20% ở ngưỡng `0,50` tại sao không làm BD-Rate tăng vọt? Lý do là encoder thực tế **không chạy ở `0,50`**, và hai loại lỗi có tác động trái ngược nhau: đoán nhầm `NO_SPLIT` thành `SPLIT` gây `0%` tổn hao BD-Rate, chỉ có cắt nhầm `SPLIT` thành `NO_SPLIT` mới làm tăng bitrate. Vì vậy, như biểu đồ (b), em quét ngưỡng bất đối xứng trên tập Validation và chọn điểm **`τ = 0,60`**: chỉ dừng sớm khi mô hình chắc chắn từ `60%` trở lên. Nhờ đó, tỉ lệ giữ lại các phép chia thật (`SPLIT Recall`) tăng lên **97,42%** — tức chỉ còn vài phần trăm khối ranh giới sát nút bị cắt nhầm — còn độ chính xác dừng sớm (`NO_SPLIT Precision`) đạt **82,70%** trên Validation và **83,36%** trên Held-out Test."
 
 ---
 
@@ -130,10 +130,10 @@
 
 > "Mô hình 12 cây sau khi huấn luyện được sinh tự động thành tệp header thuần C++ `CuSplitPredictor.h` dung lượng **107,3 KB**, đối chiếu trên 500 mẫu cho độ đồng thuận **100%** với mô hình Python và không cần thư viện ngoài khi chạy.
 >
-> Khi nhúng vào `EncCu::xCompressCU` ở hình bên trái, em đặt ba chốt bảo vệ quan trọng:
-> - Chỉ xét khối **Luma** kích thước `16×16` đến `32×32` nằm trọn bên trong biên ảnh, giữ nguyên cây Chroma của `DualITree` và các khối biên.
-> - Chỉ đánh giá sau khi nhánh `NO_SPLIT` đã chạy xong hợp lệ.
-> - Dùng cờ **`aiSplitEvaluated`** làm single-pass cache để việc rút trích 16 đặc trưng và suy luận 12 cây chỉ chạy **đúng 1 lần cho mỗi CU**, dùng chung cho cả 5 nhánh chia `QT, BT_H, BT_V, TT_H, TT_V`. Ngoài ra, em cũng khắc phục lỗi công thức `Gy` của Sobel và lỗi `var_val` âm do sai số dấu phẩy động."
+> Khi nhúng vào `EncCu::xCompressCU` ở hình bên trái, để đảm bảo mô hình AI không bao giờ gây lỗi cấu trúc hay phình bitrate, em đặt ba cơ chế an toàn cốt lõi:
+> - **Bảo vệ Dual-Tree và biên ảnh:** Chỉ kích hoạt cho khối **Luma** kích thước `16×16` đến `32×32` nằm trọn bên trong biên ảnh; giữ nguyên hoàn toàn cây Chroma của `DualITree` và các khối chạm biên.
+> - **Đánh giá sau `NO_SPLIT`:** Chỉ chạy suy luận sau khi nhánh `NO_SPLIT` đã hoàn tất hợp lệ, bảo đảm luôn có ứng viên R-D an toàn trước khi quyết định cắt các nhánh chia tiếp theo.
+> - **Single-pass cache (`aiSplitEvaluated`) và xử lý biên số học:** Dùng cờ `aiSplitEvaluated` để trích xuất 16 đặc trưng và suy luận 12 cây **đúng 1 lần cho mỗi CU**, dùng chung cho cả 5 nhánh chia `QT, BT_H, BT_V, TT_H, TT_V`; đồng thời dừng chia ngay nếu khối phẳng tuyệt đối (`var_val == 0`), kẹp `var_val ≥ 0` chống sai số dấu phẩy động và sửa công thức `Gy` của Sobel."
 
 ---
 
@@ -155,9 +155,9 @@
 
 **Chỉ dẫn:** Chỉ 4 ô KPI bên phải trước, rồi chỉ hình phân bố 34 điểm (b) bên trái.
 
-> "Kết quả đầu tiên trên bộ **34 chuỗi chuẩn** (QCIF, CIF và Class D): framework lai giảm thời gian mã hóa trung bình từ `9,98` giây xuống `9,42` giây, đạt tiết kiệm trung bình **`+5,96%`** với tổn hao BD-Rate chỉ **`+0,70%`** (`-0,052 dB` BD-PSNR).
+> "Kết quả đầu tiên trên bộ **34 chuỗi chuẩn** gồm 3 lớp độ phân giải thấp (`QCIF`, `CIF` và `Class D`): framework lai giảm thời gian mã hóa trung bình từ `9,98` giây xuống `9,42` giây, đạt tiết kiệm trung bình **`+5,96%`** với tổn hao BD-Rate chỉ **`+0,70%`** (`-0,052 dB` BD-PSNR).
 >
-> Điểm đáng ghi nhận là **100% — tức toàn bộ 34/34 chuỗi đều tiết kiệm thời gian dương**, đỉnh cao nhất đạt **`+11,51%`**. Theo từng nhóm, Class D (`416×240`) tiết kiệm tốt hơn (`+6,92%`) so với QCIF (`+5,02%`) vì ở khung hình quá nhỏ như QCIF số lượng khối `16/32` nằm trọn trong ảnh rất ít. Theo QP, hiệu quả đạt đỉnh ở vùng QP trung bình `27` và `32` (`+6,2%` đến `+6,5%`)."
+> Điểm đáng ghi nhận là **100% — tức toàn bộ 34/34 chuỗi đều tiết kiệm thời gian dương**, đỉnh cao nhất đạt **`+11,51%`**. Xét theo **lớp độ phân giải**, Class D (`416×240`) tiết kiệm tốt hơn (`+6,92%`) so với QCIF (`+5,02%`) vì ở khung hình quá nhỏ như QCIF số lượng khối `16/32` nằm trọn trong ảnh rất ít. Còn xét theo **4 mức nén QP chuẩn** (`22, 27, 32, 37`) chạy trên mỗi chuỗi, hiệu quả đạt đỉnh ở vùng QP trung bình `27` và `32` (`+6,2%` đến `+6,5%`)."
 
 ---
 
@@ -165,9 +165,9 @@
 
 **Chỉ dẫn:** Chỉ hình cột + đường cam bên trái, rồi đọc các ô KPI bên phải.
 
-> "Để kiểm chứng khả năng tổng quát hóa trên video độ phân giải cao **100% chưa từng thấy** khi huấn luyện, em đánh giá trên **18 chuỗi Modified CTC** và **2 chuỗi UHD 4K**.
+> "Để kiểm chứng khả năng tổng quát hóa trên video độ phân giải cao **100% chưa từng thấy** khi huấn luyện, em đánh giá trên tập **18 chuỗi Modified CTC** (gồm các lớp độ phân giải `Class A, B, C, E`) và **2 chuỗi UHD 4K**.
 >
-> Trên 18 chuỗi Modified CTC, mức tiết kiệm thời gian tăng lên **`+8,81%`** (tăng tốc `1,10×`, cực đại **`+14,98%`** trên `BasketballDrive 1080p`), trong khi BD-Rate vẫn giữ ở mức rất thấp là **`+0,73%`**. Đặc biệt, nhóm Full HD 1080p và 720p đạt mức giảm thời gian hơn **`10%`**.
+> Trên 18 chuỗi Modified CTC, mức tiết kiệm thời gian tăng lên **`+8,81%`** (tăng tốc `1,10×`, cực đại **`+14,98%`** trên `BasketballDrive` thuộc `Class B 1080p`), trong khi BD-Rate vẫn giữ ở mức rất thấp là **`+0,73%`**. Đặc biệt, nhóm `Class B 1080p` (`+10,43%`) và `Class E 720p` (`+10,21%`) đều đạt mức giảm thời gian trên **`10%`**.
 >
 > Trên 2 chuỗi **UHD 4K (3840×2160)**, hệ thống tiết kiệm trung bình **`+6,73%`** thời gian với tổn hao BD-Rate gần như không đáng kể, chỉ **`+0,11%`**."
 
@@ -234,3 +234,7 @@
    - 21 chuỗi `extra_y4m` tách biệt hoàn toàn với 18 chuỗi CTC, 2 chuỗi 4K và 34 chuỗi benchmark; đồng thời bên trong 21 chuỗi còn dùng `GroupShuffleSplit` theo `seq_name` (14 Train / 3 Val / 4 Test), không để các khối của cùng một video lọt sang tập test.
 4. **Tại sao `test_64x64.yuv` lại lệch ~3 dB so với Anchor?**
    - Đã kiểm chứng thực nghiệm tách cờ: `AI-only` khớp hệt Anchor (`44,4306 dB`), chỉ `Sobel-only` cho `41,4664 dB` vì ảnh tổng hợp 64×64 chỉ có đúng 1 CTU cô lập nên không có MPM từ các khối hàng xóm lân cận. Trên video thực nhiều CTU và qua 16/16 test Phase 0, hệ thống hoàn toàn ổn định (`BD-Rate < 1%` và `16/16 bit-exact` khi tắt cờ).
+5. **Tại sao Test Accuracy `79,22%` (@0,50) không làm BD-Rate tăng vọt?**
+   - Thực tế encoder chạy ở ngưỡng bất đối xứng `τ = 0,60` chứ không chạy ở `0,50`. Tại `τ = 0,60`, `SPLIT Recall` đạt `97,42%` (chỉ vài phần trăm khối ranh giới sát nút bị cắt nhầm), còn lỗi đoán nhầm `NO_SPLIT → SPLIT` gây `0%` tổn hao BD-Rate.
+6. **Cơ sở nào chọn ngưỡng sắc nét Sobel `rSharpness = 0,28`?**
+   - Ngoài ý nghĩa trực giác (1 góc chiếm ≥ 28% tổng năng lượng 65 góc), kết quả quét vét cạn cục bộ qua 6 ngưỡng `0,15 → 0,40` trên 2 chuỗi Class D (`BQSquare`, `BasketballPass`, 4 QP) cho thấy `0,28` là điểm gãy cân bằng: BD-Rate giảm từ `+1,627%` (`0,15`) xuống `+1,222%` (`0,28`) trong khi vẫn tăng tốc dương (`+3,87%`), còn từ `0,32` trở đi tốc độ tụt xuống âm (`-4,93%` đến `-10,62%`).
